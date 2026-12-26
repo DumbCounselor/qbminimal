@@ -180,6 +180,16 @@ export function SidebarFilterButton({ label, active, children }: { label: string
   )
 }
 
+// A popup's first field takes the focus as it opens. On a touch screen a date field opens the calendar
+// with it, over the popup, so there the popup itself takes the focus and the calendar waits for a tap.
+function focusOnOpen(kind: FilterKind) {
+  return (event: Event) => {
+    if (kind !== 'date' || !window.matchMedia('(any-pointer: coarse)').matches) return
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).focus()
+  }
+}
+
 // The funnel in a column title. Faint until the title is hovered, and marked while a filter is set.
 export function ColumnFilterButton({ target, filter, onChange }: { target: FilterTarget; filter?: ColumnFilter; onChange: (filter: ColumnFilter | null) => void }) {
   const [open, setOpen] = useState(false)
@@ -198,7 +208,7 @@ export function ColumnFilterButton({ target, filter, onChange }: { target: Filte
           <Filter className={cn('size-3.5', active && 'fill-current')} />
         </button>
       </PopoverTrigger>
-      <PopoverContent {...KEPT_INSIDE}>
+      <PopoverContent {...KEPT_INSIDE} tabIndex={-1} onOpenAutoFocus={focusOnOpen(target.kind)}>
         {open && <ColumnFilterEditor target={target} filter={filter} onApply={(next) => { onChange(next); setOpen(false) }} />}
       </PopoverContent>
     </Popover>
@@ -217,7 +227,7 @@ function FilterChip({ target, filter, onChange }: { target: FilterTarget; filter
             <span className="truncate" dir="auto">{text}</span>
           </button>
         </PopoverTrigger>
-        <PopoverContent>
+        <PopoverContent tabIndex={-1} onOpenAutoFocus={focusOnOpen(target.kind)}>
           {open && <ColumnFilterEditor target={target} filter={filter} onApply={(next) => { onChange(next); setOpen(false) }} />}
         </PopoverContent>
       </Popover>
