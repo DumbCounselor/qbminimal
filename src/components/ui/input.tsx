@@ -157,7 +157,10 @@ function Input({ className, wrapperClassName, clearable: allowClear = true, icon
         withClear && (filled || invalid) && "pe-8",
         icon && "ps-8",
         // iPhone Safari draws its own, taller search field; this keeps the height set here.
-        kind === "search" && "appearance-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none"
+        kind === "search" && "appearance-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
+        // iPhone Safari's own date field takes the width it likes, over the field beside it, and
+        // centers the date. This one keeps to its place, like the other fields.
+        kind === "date" && "appearance-none px-2 [&::-webkit-date-and-time-value]:text-start"
       )}
       {...props}
       {...fieldProps}

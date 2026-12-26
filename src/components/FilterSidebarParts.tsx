@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { Check, ChevronDown, ChevronRight, Eye, EyeOff, Minus, Plus, X, type LucideIcon } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { useFocusReturn } from '@/hooks/useFocusReturn'
@@ -276,18 +276,27 @@ export function FilterSheet({ open, onOpenChange, list, children }: { open: bool
   const { present, panel } = useSlide(open)
   const box = useListBox(list, present)
   const { note, giveBack } = useFocusReturn()
+  // A tap on the filter button while the sheet slides out opens it again. The dialog hears of that tap
+  // too, as one outside, only after the button did: it began before the sheet was opened, so it doesn't count.
+  const openedAt = useRef(0)
+  useLayoutEffect(() => { if (open) openedAt.current = performance.now() }, [open])
+  const onInteractOutside = (event: Parameters<NonNullable<ComponentProps<typeof DialogPrimitive.Content>['onInteractOutside']>>[0]) => {
+    if (!open || event.detail.originalEvent.timeStamp < openedAt.current) event.preventDefault()
+    else keepOpenForNotices(event)
+  }
   return (
     <DialogPrimitive.Root open={present} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        {/* Not greyed out behind: the overlay only catches taps outside, which close it. */}
-        <DialogPrimitive.Overlay data-covers-page className="fixed inset-0 z-50" />
+        {/* Not greyed out behind: the overlay only catches taps outside, which close it. While the sheet
+            slides out, the page takes them again. */}
+        <DialogPrimitive.Overlay data-covers-page className="fixed inset-0 z-50" style={open ? undefined : { pointerEvents: 'none' }} />
         <DialogPrimitive.Content
           ref={panel}
           aria-describedby={undefined}
           // On the sheet itself, so the keyboard goes on in it: in its search field, a phone's own would open.
           onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus() }}
           onCloseAutoFocus={giveBack}
-          onInteractOutside={keepOpenForNotices}
+          onInteractOutside={onInteractOutside}
           style={box}
           // The same border and surface as the sidebar beside the list, the cards and the table.
           className="select-none fixed inset-y-0 end-0 z-50 w-72 max-w-[85vw] overflow-y-auto rounded-xl border bg-card p-3 outline-hidden"

@@ -69,3 +69,22 @@ describe('what the demo keeps', () => {
     expect((await demoClient.getRSS()).feeds[0].unreadCount).toBe(0)
   })
 })
+
+// Every torrent once had the same two peers, which looked as if the details mixed torrents up.
+describe('demo details', () => {
+  it('gives each torrent its own peers and trackers, as many as its row says', async () => {
+    const torrents = await demoClient.getTorrentsInfo()
+    const seen = new Set<string>()
+    for (const torrent of torrents) {
+      const { peers } = await demoClient.getTorrentPeers(torrent.hash)
+      expect(Object.keys(peers)).toHaveLength(torrent.num_seeds + torrent.num_leechs)
+      expect(Object.values(peers).every(peer => peer.files === torrent.name)).toBe(true)
+      const key = JSON.stringify(peers)
+      if (key !== '{}') expect(seen.has(key)).toBe(false)
+      seen.add(key)
+      const tracker = (await demoClient.getTorrentTrackers(torrent.hash)).at(-1)!
+      expect([tracker.url, tracker.num_seeds]).toEqual([torrent.tracker, torrent.num_complete])
+    }
+    expect(seen.size).toBeGreaterThan(5)
+  })
+})

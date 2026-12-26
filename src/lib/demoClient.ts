@@ -183,11 +183,61 @@ const lacksMetadata = (t: DemoTorrent) => (t.metadataAt ?? 0) > Date.now()
 const folderOf = (t: DemoTorrent) => t.savePath || (t.category ? `/downloads/${t.category.toLowerCase()}` : '/downloads')
 const hashOf = (t: DemoTorrent) => fakeHash(t.firstName ?? t.name)
 
+// Each torrent's own number, always the same, so its peers and trackers differ from the next one's.
+const ownNumber = (t: DemoTorrent, part: string, from: number, to: number) => from + parseInt(fakeHash(`${part} ${hashOf(t)}`).slice(0, 6), 16) % (to - from + 1)
+
+// How many peers a torrent is connected to, and how many its tracker knows of. A finished one isn't
+// connected to seeds, which have nothing to give or take.
+function swarmOf(t: DemoTorrent) {
+  const connected = !t.stopped && !lacksMetadata(t)
+  return {
+    seeds: connected && t.progress < 1 ? ownNumber(t, 'seeds', 3, 14) : 0,
+    leeches: connected && (t.up > 0 || t.down > 0) ? ownNumber(t, 'leeches', 1, 6) : 0,
+    allSeeds: ownNumber(t, 'all seeds', 20, 400),
+    allLeeches: ownNumber(t, 'all leeches', 8, 60),
+  }
+}
+
+const PEER_CLIENTS = ['qBittorrent 5.1.2', 'Transmission 4.0.6', 'Deluge 2.1.1', 'qBittorrent 5.0.5', 'libtorrent 2.0.11', 'KTorrent 24.12']
+const PEER_COUNTRIES = [['Germany', 'de'], ['Canada', 'ca'], ['France', 'fr'], ['Japan', 'jp'], ['Brazil', 'br'], ['Sweden', 'se'], ['Netherlands', 'nl']]
+// Addresses set aside for examples, so none is anyone's.
+const PEER_NETWORKS = ['203.0.113', '198.51.100', '192.0.2']
+
+// The peers of one torrent, as many as its row says, sharing its speeds.
+function peersOf(t: DemoTorrent): TorrentPeers['peers'] {
+  const { seeds, leeches } = swarmOf(t)
+  const count = seeds + leeches
+  const done = t.progress >= 1
+  // Each peer's part of a speed: more for some than for others.
+  const share = (i: number) => ownNumber(t, `share ${i}`, 1, 9)
+  const shares = Array.from({ length: count }, (_, i) => share(i))
+  const total = (from: number) => shares.slice(from).reduce((sum, one) => sum + one, 0)
+  return Object.fromEntries(Array.from({ length: count }, (_, i) => {
+    const own = (part: string, from: number, to: number) => ownNumber(t, `${part} ${i}`, from, to)
+    const isSeed = i < seeds
+    // Steps of 40 from the torrent's own start, so no address comes twice.
+    const ip = `${PEER_NETWORKS[i % 3]}.${1 + (ownNumber(t, 'ip', 0, 253) + Math.floor(i / 3) * 40) % 254}`
+    const port = own('port', 10_000, 60_000)
+    const client = PEER_CLIENTS[own('client', 0, PEER_CLIENTS.length - 1)]
+    const [country, country_code] = PEER_COUNTRIES[own('country', 0, PEER_COUNTRIES.length - 1)]
+    const progress = isSeed ? 1 : own('progress', 5, 95) / 100
+    const dl_speed = done ? 0 : Math.round(t.down * share(i) / total(0))
+    const up_speed = isSeed ? 0 : Math.round(t.up * share(i) / total(seeds))
+    const utp = own('connection', 0, 1) === 1
+    const flags = [dl_speed > 0 && ['D', 'Downloading from the peer'], up_speed > 0 && ['U', 'Uploading to the peer'], own('dht', 0, 1) === 1 && ['H', 'Peer from DHT'], utp && ['P', 'µTP connection']].filter(flag => flag !== false)
+    return [`${ip}:${port}`, {
+      ip, port, client, peer_id_client: client, country, country_code, progress, dl_speed, up_speed,
+      downloaded: dl_speed * own('time', 60, 900), uploaded: up_speed * own('time', 60, 900), relevance: done || isSeed ? 0 : 1 - progress,
+      connection: utp ? 'μTP' : 'BT', flags: flags.map(([flag]) => flag).join(' '), flags_desc: flags.map(([flag, meaning]) => `${flag} = ${meaning}`).join('\n'), files: t.name,
+    }]
+  }))
+}
+
 function toTorrent(t: DemoTorrent, jitter: number, queuePosition: number): Torrent {
   if (lacksMetadata(t)) {
     // What qBittorrent says of one: nothing to download yet, and -1 for what it can't know.
     const waiting = toTorrent({ ...t, metadataAt: undefined, size: 0, progress: 0, down: 0, up: 0 }, jitter, queuePosition)
-    return { ...waiting, state: t.stopped ? 'stoppedDL' : t.options?.force_start ? 'forcedMetaDL' : 'metaDL', has_metadata: false, total_size: -1, pieces_num: -1, pieces_have: 0, piece_size: -1, availability: 0 }
+    return { ...waiting, num_seeds: 0, num_leechs: 0, connections_count: 0, state: t.stopped ? 'stoppedDL' : t.options?.force_start ? 'forcedMetaDL' : 'metaDL', has_metadata: false, total_size: -1, pieces_num: -1, pieces_have: 0, piece_size: -1, availability: 0 }
   }
   const done = t.progress >= 1
   const running = !t.stopped
@@ -197,6 +247,7 @@ function toTorrent(t: DemoTorrent, jitter: number, queuePosition: number): Torre
   const state = !running ? (done ? 'stoppedUP' : 'stoppedDL') : t.options?.force_start ? (done ? 'forcedUP' : 'forcedDL') : done ? (upspeed > 0 ? 'uploading' : 'stalledUP') : dlspeed > 0 ? 'downloading' : 'stalledDL'
   const added = Math.round(NOW - t.addedDaysAgo * 86400)
   const downloaded = Math.round(t.size * t.progress)
+  const swarm = swarmOf(t)
   return {
     hash: hashOf(t), name: t.name, magnet_uri: `magnet:?xt=urn:btih:${hashOf(t)}`,
     category: t.category, tags: t.tags, tracker: t.tracker, trackers_count: 1, private: t.category === 'Movies', has_metadata: true,
@@ -207,7 +258,7 @@ function toTorrent(t: DemoTorrent, jitter: number, queuePosition: number): Torre
     seq_dl: false, f_l_piece_prio: false, super_seeding: false, force_start: false, auto_tmm: false, ...t.options, priority: done ? 0 : queuePosition, popularity: Math.round(t.ratio / Math.max(t.addedDaysAgo / 30, 1) * 100) / 100,
     dlspeed, upspeed, downloaded, uploaded: Math.round(downloaded * t.ratio), total_downloaded: downloaded, total_uploaded: Math.round(downloaded * t.ratio), total_wasted: 0,
     ratio: t.ratio, eta: dlspeed > 0 ? Math.round(left / dlspeed) : 8640000,
-    num_seeds: running ? 12 : 0, num_complete: 140, num_leechs: running ? 3 : 0, num_incomplete: 22, connections_count: running ? 15 : 0, connections_limit: 100,
+    num_seeds: swarm.seeds, num_complete: swarm.allSeeds, num_leechs: swarm.leeches, num_incomplete: swarm.allLeeches, connections_count: swarm.seeds + swarm.leeches, connections_limit: 100,
     dl_limit: 0, up_limit: 0, ratio_limit: t.limits?.ratioLimit ?? -2, max_ratio: Math.max(t.limits?.ratioLimit ?? -1, -1), seeding_time_limit: t.limits?.seedingTimeLimit ?? -2, inactive_seeding_time_limit: t.limits?.inactiveSeedingTimeLimit ?? -2, share_limit_action: t.limits?.shareLimitAction ?? 'Default', share_limits_mode: t.limits?.shareLimitsMode ?? 'Default',
     added_on: added, completion_on: done ? added + 3600 : 0, last_activity: running ? NOW : added, seen_complete: running || done ? NOW - 300 : added,
     downloaded_session: running ? Math.round(downloaded * 0.4) : 0, uploaded_session: running ? Math.round(downloaded * t.ratio * 0.4) : 0, time_active: Math.round(t.addedDaysAgo * 86400), seeding_time: done ? Math.round(t.addedDaysAgo * 80000) : 0, reannounce: 1200,
@@ -372,7 +423,7 @@ class DemoClient implements ApiClient {
       refresh_interval: 1500, connection_status: 'connected', dht_nodes: 312, dl_info_speed: dl, up_info_speed: ul,
       dl_info_data: 146 * GiB, up_info_data: 83 * GiB, dl_rate_limit: this.limits.down, up_rate_limit: this.limits.up,
       free_space_on_disk: 512 * GiB, alltime_dl: 4.1 * 1024 * GiB, alltime_ul: 8.6 * 1024 * GiB, global_ratio: '2.10',
-      total_peer_connections: 46, use_alt_speed_limits: this.altSpeed, session_state: this.sessionPaused,
+      total_peer_connections: list.reduce((sum, t) => sum + (t.connections_count ?? 0), 0), use_alt_speed_limits: this.altSpeed, session_state: this.sessionPaused,
       last_external_address_v4: '203.0.113.7', total_wasted_session: 212 * 1024 * 1024,
       read_cache_hits: '0', read_cache_overload: '0', write_cache_overload: '0', total_buffers_size: 0,
       queued_io_jobs: 0, average_time_queue: 0, total_queued_size: 0,
@@ -539,7 +590,9 @@ class DemoClient implements ApiClient {
   }
 
   async getPieceAvailability(hash: string) {
-    return (await this.getPieceStates(hash)).map((_, i) => (i % 97 === 0 ? 0 : 1 + (i % 4)))
+    const t = this.find(hash)
+    const shift = t ? ownNumber(t, 'availability', 0, 96) : 0
+    return (await this.getPieceStates(hash)).map((_, i) => ((i + shift) % 97 === 0 ? 0 : 1 + ((i + shift) % 4)))
   }
 
   async getSSLParameters() { return { ssl_certificate: '', ssl_private_key: '', ssl_dh_params: '' } }
@@ -547,13 +600,16 @@ class DemoClient implements ApiClient {
 
   async getTorrentTrackers(hash: string): Promise<TorrentTracker[]> {
     const torrent = this.find(hash)
-    const url = torrent?.tracker ?? ''
+    if (!torrent) return []
+    const url = torrent.tracker
+    const { allSeeds, allLeeches } = swarmOf(torrent)
+    const dht = ownNumber(torrent, 'dht', 0, 40)
     // The message a tracker with a problem would send.
     const messages: Record<string, string> = { unregistered: 'Unregistered torrent', error: 'Tracker error', down: 'Connection timed out', warning: 'Slow down' }
-    const msg = messages[torrent?.trackerIssue ?? ''] ?? ''
+    const msg = messages[torrent.trackerIssue ?? ''] ?? ''
     return [
-      { url: '** [DHT] **', status: 2, tier: '', num_peers: 40, num_seeds: 30, num_leeches: 10, num_downloaded: 0, msg: '' },
-      { url, status: torrent?.trackerIssue && torrent.trackerIssue !== 'warning' ? 4 : 2, tier: 0, num_peers: 160, num_seeds: 140, num_leeches: 20, num_downloaded: 900, msg },
+      { url: '** [DHT] **', status: 2, tier: '', num_peers: dht, num_seeds: Math.round(dht * 0.7), num_leeches: dht - Math.round(dht * 0.7), num_downloaded: 0, msg: '' },
+      { url, status: torrent.trackerIssue && torrent.trackerIssue !== 'warning' ? 4 : 2, tier: 0, num_peers: allSeeds + allLeeches, num_seeds: allSeeds, num_leeches: allLeeches, num_downloaded: ownNumber(torrent, 'downloads', 100, 5000), msg },
     ]
   }
 
@@ -561,24 +617,10 @@ class DemoClient implements ApiClient {
   async editTracker() {}
   async removeTrackers() {}
 
-  async getTorrentPeers(): Promise<TorrentPeers> {
-    return {
-      peers: {
-        '203.0.113.5:51413': {
-          ip: '203.0.113.5', port: 51413, client: 'qBittorrent 5.1.2', peer_id_client: 'qBittorrent 5.1.2', country: 'Germany', country_code: 'de',
-          progress: 1, dl_speed: 0, up_speed: 120_000, downloaded: 0, uploaded: 84_000_000, relevance: 0, connection: 'BT',
-          flags: 'u I H X E', flags_desc: 'u = Peer is interested and you are choked\nI = Incoming connection\nH = Peer from DHT\nX = Peer from PEX\nE = Encrypted traffic',
-          files: 'archlinux-2026.11.01-x86_64.iso',
-        },
-        '198.51.100.20:6881': {
-          ip: '198.51.100.20', port: 6881, client: 'Transmission 4.0.6', peer_id_client: 'Transmission 4.0.6', country: 'Canada', country_code: 'ca',
-          progress: 0.42, dl_speed: 80_000, up_speed: 0, downloaded: 31_000_000, uploaded: 0, relevance: 0.58, connection: 'μTP',
-          flags: 'D P', flags_desc: 'D = Downloading from the peer\nP = µTP connection',
-          files: 'Sintel.2010.1080p.mkv\nSintel.2010.1080p.srt',
-        },
-      },
-      showFlags: true,
-    }
+  async getTorrentPeers(hash: string): Promise<TorrentPeers> {
+    const torrent = this.find(hash)
+    const peers = Object.entries(torrent ? peersOf(torrent) : {}).filter(([, peer]) => !this.banned.includes(peer.ip ?? ''))
+    return { peers: Object.fromEntries(peers), showFlags: true }
   }
 
   async addPeers(hashes: string[], peers: string[]) {
