@@ -247,11 +247,10 @@ export function TrackersTab({ hash }: { hash: string }) {
         <div className="flex items-center gap-2 px-2 pb-1.5">
           <SearchInput aria-label={t('Search')} placeholder={t('Search')} value={search} onValueChange={setSearch} className="w-40 min-w-0 shrink sm:w-64" inputClassName="h-7 text-xs" />
           <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">{trackers && (all.length === 1 ? t('1 tracker') : t('{count} trackers', { count: all.length }))}</span>
-          {withKeys && (
-            <Button type="button" variant="outline" size="icon" className="size-7 shrink-0" aria-label={keysLabel} title={keysLabel} onClick={() => setShownKeys(!shownKeys)}>
-              {bare ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-            </Button>
-          )}
+          {/* The icon shows how they are now, the label what a click does. Greyed out with nothing to hide. */}
+          <Button type="button" variant="outline" size="icon" className="size-7 shrink-0" disabled={!withKeys} aria-label={keysLabel} title={keysLabel} onClick={() => setShownKeys(!shownKeys)}>
+            {bare ? <Eye className="size-3.5" /> : <EyeOff className="size-3.5" />}
+          </Button>
           <SortMenu fields={SORT_FIELDS()} sort={shownSort} onSort={sortBy} onReset={() => setSort(null)} isDefault={!sort} onResetWidths={table.resetWidths} />
         </div>
         {isLoading ? status(t('Loading trackers...'))

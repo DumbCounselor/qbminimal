@@ -68,6 +68,13 @@ export function SelectionBar({ label, count, total, pinned = [], inHeader, cente
 }) {
   const bar = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => { onPlace(inHeader) }, [inHeader, onPlace])
+  // Floating, it lies over the end of the filters beside the list, which then end above it.
+  useLayoutEffect(() => {
+    if (inHeader) return
+    const root = document.documentElement.style
+    root.setProperty('--floating-bar-room', '3.25rem')
+    return () => { root.removeProperty('--floating-bar-room') }
+  }, [inHeader])
   // The room it keeps in the header (below) goes with it.
   useLayoutEffect(() => {
     const place = bar.current?.parentElement

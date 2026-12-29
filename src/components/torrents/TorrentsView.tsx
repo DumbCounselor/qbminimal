@@ -119,6 +119,15 @@ export function TorrentsView() {
       removeEventListener('resize', measure)
     }
   }, [wide, listColumn, filtersOpen])
+  // The details open over the end of the list, which then ends above them: the row they're of stays in view.
+  const detailsOpen = wide && detailsHash !== null
+  const showOpenRow = useEffectEvent(() => document.querySelector(`[data-hash="${detailsHash}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' }))
+  useEffect(() => {
+    if (!detailsOpen) return
+    // Once the panel has taken its room.
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(showOpenRow) })
+    return () => cancelAnimationFrame(frame)
+  }, [detailsOpen])
   const [addOpen, setAddOpen] = useState(false)
   const [views, setViews] = useState<FilterView[]>(loadFilterViews)
   // Saving one may bring those another browser saved meanwhile.
@@ -276,6 +285,8 @@ export function TorrentsView() {
     remove: askToDelete,
   }
 
+  // Rows marked by hand stay marked while the keyboard moves on, until Escape or marking them again.
+  const keepsMarks = () => count > 1 || (count === 1 && selection.isMarked())
   const press = useRowPress<Torrent>({
     onPress: (event: MouseEvent, torrent, touch) => {
       const { hash } = torrent
@@ -301,7 +312,9 @@ export function TorrentsView() {
     },
     onLongPress: torrent => selection.toggle(torrent.hash),
     // The menu acts on the selection, so a row outside it becomes the selection.
+    // Opened with a key it's for what's marked, wherever the keyboard is.
     onMenu: torrent => {
+      if (keepsMarks() && !('pointer' in document.documentElement.dataset)) return
       if (!selection.selected.has(torrent.hash)) selection.only(torrent.hash)
     },
   })
@@ -324,11 +337,12 @@ export function TorrentsView() {
     if (!next) return true
     // A long list may not have drawn that row yet (Home, End).
     revealRow(target, next.hash, row => row.focus())
-    // Shift extends the selection, Ctrl or Cmd only moves, and a plain arrow selects the row,
-    // following with the details when they're open.
+    // Shift extends the selection, Ctrl or Cmd only moves, and a plain arrow selects the row, unless
+    // others are marked. The details follow when they're open.
     if (event.shiftKey) selection.extendTo(next.hash, from?.hash)
     else if (!event.metaKey && !event.ctrlKey) {
-      selection.only(next.hash)
+      if (keepsMarks()) selection.moveTo(next.hash)
+      else selection.only(next.hash)
       if (detailsHash) setDetailsHash(next.hash)
     }
     return true
@@ -340,7 +354,7 @@ export function TorrentsView() {
     if (moveFrom(event, torrent, event.currentTarget)) return
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (!selection.selected.has(torrent.hash)) selection.only(torrent.hash)
+      if (!selection.selected.has(torrent.hash) && !keepsMarks()) selection.only(torrent.hash)
       setDetailsHash(torrent.hash)
     } else if (event.key === ' ') {
       event.preventDefault()
@@ -381,7 +395,7 @@ export function TorrentsView() {
     // On from the torrent last gone to or selected, if it still shows. Ctrl or Cmd with an arrow is the browser's.
     move: (event) => {
       if (event.metaKey || event.ctrlKey) return
-      const from = list.matching.find(t => t.hash === focusHash && selection.selected.has(t.hash)) ?? selectedTorrents.at(-1)
+      const from = list.matching.find(t => t.hash === focusHash && (keepsMarks() || selection.selected.has(t.hash))) ?? selectedTorrents.at(-1)
       moveFrom(event, from, from ? document.querySelector<HTMLElement>(`[data-hash="${from.hash}"]`) : null)
     },
     toggleFilters: () => setFiltersOpen(open => !open),

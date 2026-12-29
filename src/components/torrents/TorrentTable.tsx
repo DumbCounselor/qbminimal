@@ -25,10 +25,6 @@ import type { ColumnFilter, ColumnFilters } from '@/lib/columnFilters'
 import { modKey, withKeys } from '@/lib/shortcutKeys'
 import { t } from '@/i18n'
 
-// The tick box's cell stays in place over the row, so it draws its part of the row's focus outline itself,
-// with the line below the row as its last pixel.
-const PINNED_FOCUS = 'group-focus-visible:border-b-primary! group-focus-visible:[border-image:none]! group-focus-visible:shadow-[inset_2px_2px_0_var(--primary),inset_0_-1px_0_var(--primary)] rtl:group-focus-visible:shadow-[inset_-2px_2px_0_var(--primary),inset_0_-1px_0_var(--primary)]'
-
 const SELECT_WIDTH = 40
 // Where the browser can, the column titles follow the rows sideways through a scroll timeline,
 // which moves them in the same frame as the rows. Otherwise they're scrolled to match on each
@@ -128,12 +124,14 @@ export function Cell({ torrent, id }: { torrent: Torrent; id: ColumnId }): React
 // One row. It draws again only when its own torrent, selection, open state, focus or the columns
 // change. When every row was drawn again for each one scrolled past, a fast scroll showed an empty
 // table until it stopped.
-const TorrentRow = memo(function TorrentRow({ torrent, columnIds, isSelected, isOpen, tabIndex, handlers }: {
+const TorrentRow = memo(function TorrentRow({ torrent, columnIds, isSelected, isOpen, tinted, tabIndex, handlers }: {
   torrent: Torrent
   // The ids joined by commas: text, so it only counts as changed when the columns do.
   columnIds: string
   isSelected: boolean
   isOpen: boolean
+  // Open, and not just passed by while others are marked: those would look alike.
+  tinted: boolean
   tabIndex: number | undefined
   handlers: RowHandlers
 }) {
@@ -146,13 +144,14 @@ const TorrentRow = memo(function TorrentRow({ torrent, columnIds, isSelected, is
       aria-selected={isSelected}
       aria-current={isOpen ? 'true' : undefined}
       className={cn(
-        'group cursor-pointer text-muted-foreground outline-hidden select-none hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-primary [-webkit-touch-callout:none]',
+        'group cursor-pointer text-muted-foreground outline-hidden select-none hover:bg-muted/50 [-webkit-touch-callout:none]',
         isSelected && 'bg-muted hover:bg-muted',
-        isOpen && 'list-row-tinted bg-primary/10 hover:bg-primary/15 shadow-[inset_3px_0_0_var(--open-line)] rtl:shadow-[inset_-3px_0_0_var(--open-line)]',
+        tinted && 'list-row-tinted bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] hover:bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))]',
+        isOpen && 'shadow-[inset_3px_0_0_var(--open-line)] rtl:shadow-[inset_-3px_0_0_var(--open-line)]',
       )}
     >
       {/* The whole cell toggles the tick box, without opening the details. */}
-      <td data-row-select onClick={(e) => { if (!(e.target as HTMLElement).closest('[role="checkbox"]')) onToggle(e.shiftKey) }} className={cn('cursor-pointer px-2 py-1.5', PINNED_LEFT, PINNED_FOCUS, isSelected && PINNED_SELECTED, isOpen && 'bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] group-hover:bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))]', isOpen && 'shadow-[inset_3px_0_0_var(--open-line)] rtl:shadow-[inset_-3px_0_0_var(--open-line)]')}>
+      <td data-row-select onClick={(e) => { if (!(e.target as HTMLElement).closest('[role="checkbox"]')) onToggle(e.shiftKey) }} className={cn('cursor-pointer px-2 py-1.5', 'row-ring', PINNED_LEFT, isSelected && PINNED_SELECTED, tinted && 'bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] group-hover:bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))]', isOpen && 'shadow-[inset_3px_0_0_var(--open-line)] rtl:shadow-[inset_-3px_0_0_var(--open-line)]')}>
         <Checkbox
           className="block"
           // As its row: Tab would stop at the box of every other row, too. Space ticks the row with the focus.
@@ -375,7 +374,7 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
       </table>
       </div>
       {/* Rows scroll here, both ways; the titles above follow sideways. */}
-      <div ref={scroller} data-row-scroller onScroll={LINKED_SCROLL ? undefined : titleScroll.follow} style={linked ? { scrollTimeline: '--table-x inline' } as CSSProperties : undefined} className="min-h-0 overflow-auto overscroll-x-none rounded-b-xl">
+      <div ref={scroller} data-row-scroller onScroll={LINKED_SCROLL ? undefined : titleScroll.follow} style={linked ? { scrollTimeline: '--table-x inline' } as CSSProperties : undefined} className="@container min-h-0 scroll-pb-3 overflow-auto overscroll-x-none rounded-b-xl">
       {/* Compact: the rows lose most of their padding (about 25px instead of 37px, as qui's dense
           rows), so more fit in the same height. */}
       {/* A grid, whose rows can be selected: screen readers say so only there. */}
@@ -392,6 +391,7 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
                 columnIds={columnKey}
                 isSelected={selected.has(torrent.hash)}
                 isOpen={openHash === torrent.hash}
+                tinted={openHash === torrent.hash && (selected.size === 0 || selected.has(torrent.hash))}
                 tabIndex={tabStops[i]}
                 handlers={handlersFor(torrent.hash)}
               />

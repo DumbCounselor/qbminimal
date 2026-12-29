@@ -94,7 +94,8 @@ function pageStart() {
 // with arrow keys of their own take them first. In a text they move the cursor, and leave it at its end or
 // start. A field reached this way is left with the next arrow too, so passing a number or a choice never
 // changes it; after any other key its own arrows work.
-// Shift+F10, on a Mac also Control+Enter, opens what a right-click there does: Macs have no key for it.
+// Ctrl+Enter opens what a right-click there does, on every system. Shift+F10 does so too: Windows and
+// Linux browsers do that themselves.
 export function useArrowKeys() {
   useEffect(() => {
     let passing: EventTarget | null = null
@@ -121,11 +122,13 @@ export function useArrowKeys() {
       if (!(event.key in SIDES)) passing = null
       const target = event.target as HTMLElement
       // Here too, as Enter on a row opens its details.
-      if (isMac && ((event.key === 'F10' && event.shiftKey) || (event.key === 'Enter' && event.ctrlKey)) && !target.closest?.('input, textarea, select, [role="menu"]') && target !== document.body) {
+      if (((isMac && event.key === 'F10' && event.shiftKey) || (event.key === 'Enter' && event.ctrlKey && !event.altKey && !event.metaKey)) && !target.closest?.('input, textarea, select, form, [role="menu"]') && target !== document.body) {
+        const box = target.getBoundingClientRect()
+        const asked = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: box.left + Math.min(24, box.width / 2), clientY: box.top + box.height / 2 })
+        // Where nothing opens, the key does what it does anyway.
+        if (target.dispatchEvent(asked)) return
         event.preventDefault()
         event.stopPropagation()
-        const box = target.getBoundingClientRect()
-        target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: box.left + Math.min(24, box.width / 2), clientY: box.top + box.height / 2 }))
         return
       }
       const side = arrowOf(event)

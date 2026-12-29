@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { MENU_PAGES } from '@/components/navigation'
-import { ALT, isMac, MOD } from '@/lib/shortcutKeys'
+import { ALT, MOD } from '@/lib/shortcutKeys'
 import { cn } from '@/lib/utils'
 import { perLanguage, t } from '@/i18n'
 
@@ -36,7 +36,7 @@ const GROUPS = perLanguage((): { title: string; keys: [string[], string][] }[] =
       [[MOD, 'A'], t('Select every torrent')],
       [[MOD, t('Shift'), 'A'], t('Unselect every torrent')],
       [[MOD, 'I'], t('Select the others instead')],
-      [isMac ? ['Ctrl', t('Enter')] : [t('Shift'), 'F10'], t('Actions for the selection')],
+      [['Ctrl', t('Enter')], t('Actions for the selection')],
       [['S'], t('Search')],
       [['F'], t('Show or hide the filters')],
       [['N'], t('Add torrents, a feed or a rule')],

@@ -61,12 +61,14 @@ const MAY_LACK: ReadonlySet<CardField> = new Set(['category', 'tags', 'tracker',
 // One card. It draws again only when its own torrent, selection, open state or focus changes, so a
 // click redraws the two or three cards it affects, not the whole page of them. Its handlers stay
 // the same and pass each event on to the list's current ones.
-const TorrentCard = memo(function TorrentCard({ torrent, fields, isSelected, isOpen, showCheckboxes, tabIndex, handlers }: {
+const TorrentCard = memo(function TorrentCard({ torrent, fields, isSelected, isOpen, tinted, showCheckboxes, tabIndex, handlers }: {
   torrent: Torrent
   // Joined by commas: text, so it only counts as changed when the fields do.
   fields: string
   isSelected: boolean
   isOpen: boolean
+  // Open, and not just passed by while others are marked: those would look alike.
+  tinted: boolean
   showCheckboxes: boolean
   tabIndex: number | undefined
   handlers: RowHandlers
@@ -87,7 +89,8 @@ const TorrentCard = memo(function TorrentCard({ torrent, fields, isSelected, isO
         'flex cursor-pointer touch-manipulation items-start gap-2 rounded-xl border bg-card px-2.5 py-2.5 outline-hidden select-none focus-visible:ring-2 focus-visible:ring-ring [-webkit-touch-callout:none]',
         // Selected or open, a card only gets a stronger border all round, the same everywhere. It's
         // drawn inside the card (inset), so it never reaches past it, as beside the docked details.
-        (isSelected || isOpen) && 'border-primary ring-1 ring-inset ring-primary',
+        (isSelected || isOpen) && 'border-primary',
+        (isSelected || tinted) && 'ring-1 ring-inset ring-primary',
       )}
     >
       <div role="gridcell" className="@container min-w-0 flex-1">
@@ -180,6 +183,7 @@ export function TorrentCards({ torrents, fields, selected, showCheckboxes, onTog
           fields={fields.join()}
           isSelected={selected.has(torrent.hash)}
           isOpen={openHash === torrent.hash}
+          tinted={openHash === torrent.hash && (selected.size === 0 || selected.has(torrent.hash))}
           showCheckboxes={showCheckboxes}
           tabIndex={rowProps(torrent).tabIndex}
           handlers={handlersFor(torrent.hash)}

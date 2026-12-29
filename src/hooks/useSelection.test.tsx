@@ -32,3 +32,22 @@ it('unselects again what a range had added when it comes back, but nothing selec
   const extend = (key: string) => { act(() => result.current.extendTo(key)); return [...result.current.selected].sort().join('') }
   expect(['c', 'd', 'c', 'b', 'a', 'b'].map(extend)).toEqual(['bce', 'bcde', 'bce', 'be', 'abe', 'be'])
 })
+
+it('keeps what is marked while moving on, adds from there with Shift, and unmarks marked rows gone over again', () => {
+  const { result } = renderHook(() => useSelection(['a', 'b', 'c', 'd', 'e', 'f']))
+  const extend = (key: string, from: string) => { act(() => result.current.extendTo(key, from)); return [...result.current.selected].sort().join('') }
+  act(() => result.current.only('a'))
+  expect(result.current.isMarked()).toBe(false)
+  expect(extend('b', 'a')).toBe('ab')
+  expect(result.current.isMarked()).toBe(true)
+  act(() => result.current.moveTo('d'))
+  expect(extend('e', 'd')).toBe('abde')
+  expect(extend('f', 'e')).toBe('abdef')
+  expect(extend('e', 'f')).toBe('abde')
+  act(() => result.current.moveTo('b'))
+  expect(extend('a', 'b')).toBe('de')
+  // At the end of the list nothing changes, and going back over marked rows unmarks them.
+  act(() => result.current.moveTo('e'))
+  expect(extend('e', 'e')).toBe('de')
+  expect(extend('d', 'e')).toBe('')
+})

@@ -100,9 +100,9 @@ export function FilterItem({ label, icon: Icon, count, slides, checked, mixed, e
           <DropdownMenuContent align="start" aria-label={t('More actions for {name}', { name: label })}>
             {onExclude && (
               <>
-                {/* With a mouse Ctrl or ⌘ and a click does this; a touch screen's hold opens this menu. */}
-                <DropdownMenuItem className="pointer-fine:hidden" onClick={onExclude}>{excluded ? <><Eye />{t('Show again')}</> : <><EyeOff />{t('Hide these')}</>}</DropdownMenuItem>
-                <DropdownMenuSeparator className="pointer-fine:hidden" />
+                {/* With a mouse Ctrl or ⌘ and a click does this; a touch screen's hold and the keyboard open this menu. */}
+                <DropdownMenuItem className="pointer-fine:in-data-pointer:hidden" onClick={onExclude}>{excluded ? <><Eye />{t('Show again')}</> : <><EyeOff />{t('Hide these')}</>}</DropdownMenuItem>
+                <DropdownMenuSeparator className="pointer-fine:in-data-pointer:hidden" />
               </>
             )}
             {menu}
@@ -258,22 +258,20 @@ export function FilterLayout({ sideBySide, open, sheetOpen = open, onSheetOpenCh
     <div className={cn('frame:flex frame:min-h-0 frame:flex-1', sideBySide && 'flex items-start frame:items-stretch')}>
       {!sideBySide && <FilterSheet open={sheetOpen} onOpenChange={onSheetOpenChange} list={column}>{sidebar}</FilterSheet>}
       {children}
-      {sideBySide && <FilterAside open={open}>{sidebar}</FilterAside>}
+      {sideBySide && open && <FilterAside>{sidebar}</FilterAside>}
     </div>
   )
 }
 
-// Beside the list, which takes its new width at once: the sidebar slides into the room left for it,
-// and out over the list. On its way out it takes no room (the negative margin is its width).
-function FilterAside({ open, children }: { open: boolean; children: ReactNode }) {
-  const { present, panel } = useSlide(open)
-  if (!present) return null
+// Beside the list: there and gone at once, like the torrent details. Sliding, it and the list never
+// looked like one movement, and it felt slow.
+function FilterAside({ children }: { children: ReactNode }) {
   return (
     // No text here is selectable: a double click on a filter marked the title of another section.
     // Sticks at the top of the scrolling area, whose own padding already leaves the gap; an offset
     // would add to it and push the sidebar below what's beside it. Where the window scrolls, it
     // sticks below the header, which lies over the page.
-    <aside ref={panel} data-pane inert={!open} aria-label={t('Filters')} className={cn('select-none sticky top-0 max-h-[calc(100dvh-var(--header-height,3rem)-2rem)] w-66 shrink-0 min-[1048px]:w-72 overflow-y-auto rounded-xl border bg-card p-3 window-scroll:top-[calc(var(--header-height,3rem)+1rem)] window-scroll:max-h-[calc(100dvh-var(--header-height,3rem)-var(--bottom-nav-height,0px)-2rem)]', open ? 'ms-4' : 'z-30 -ms-66 min-[1048px]:-ms-72')}>
+    <aside data-pane aria-label={t('Filters')} className="ms-4 select-none sticky top-0 max-h-[calc(100dvh-var(--header-height,3rem)-2rem)] w-66 shrink-0 min-[1048px]:w-72 overflow-y-auto rounded-xl border bg-card p-3 window-scroll:top-[calc(var(--header-height,3rem)+1rem)] window-scroll:max-h-[calc(100dvh-var(--header-height,3rem)-var(--bottom-nav-height,0px)-var(--floating-bar-room,0px)-2rem)]">
       {children}
     </aside>
   )

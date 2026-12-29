@@ -562,6 +562,28 @@
   border-collapse: separate;
   border-spacing: 0;
 }
+/* The ring around the row the keyboard is on. The tick box's cell draws it, as that stays in place: as
+   wide as what shows of the table (its scroller is the container), so all four sides show however far
+   it's scrolled sideways, and the last row's follows the table's corners. */
+.row-ring::after {
+  content: '';
+  position: absolute;
+  inset-block: 0 -1px;
+  inset-inline-start: 0;
+  width: 100cqw;
+  border: 2px solid var(--primary);
+  pointer-events: none;
+  display: none;
+}
+tr:last-child > .row-ring::after {
+  bottom: 0;
+  border-end-start-radius: calc(var(--radius-xl) - 1px);
+  border-end-end-radius: calc(var(--radius-xl) - 1px);
+}
+:root:not([data-pointer]) tr:focus-visible > .row-ring::after,
+:root:not([data-pointer]) tr:not([data-hash]) > .row-ring:has(:focus-visible)::after {
+  display: block;
+}
 .list-table > tbody > tr:not(:last-child) > td,
 .list-lines > :not(:last-child) {
   border-bottom: 1px solid var(--separator);

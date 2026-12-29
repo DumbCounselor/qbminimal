@@ -443,7 +443,7 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
             </ContextMenu>
           </table>
         </div>
-        <div ref={scroller} onScroll={titleScroll.follow} className="min-h-0 overflow-auto overscroll-x-none rounded-b-xl">
+        <div ref={scroller} onScroll={titleScroll.follow} className="@container min-h-0 scroll-pb-3 overflow-auto overscroll-x-none rounded-b-xl">
           <table className={cn('list-table table-fixed text-sm tabular-nums', compact && COMPACT_ROWS)} style={{ width: `max(100%, ${total}px)` }}>
             {colgroup}
             <tbody>
@@ -456,11 +456,11 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
                   // Shift ticks a range, where the browser would select the text in between.
                   onMouseDown={(e) => { if (e.shiftKey) e.preventDefault() }}
                   onClick={(e) => { if (result.fileUrl && !window.getSelection()?.toString()) toggle(resultKey(result), e.shiftKey) }}
-                  className={cn('group text-muted-foreground', result.fileUrl && 'cursor-pointer', selected.has(resultKey(result)) ? 'list-row-tinted bg-primary/10 hover:bg-primary/15' : 'hover:bg-muted/50')}
+                  className={cn('group text-muted-foreground', result.fileUrl && 'cursor-pointer', selected.has(resultKey(result)) ? 'list-row-tinted bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] hover:bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))]' : 'hover:bg-muted/50')}
                 >
                   {/* Pinned while the other columns scroll sideways, as on the torrent table: a solid
                       background that mixes the row's tint into the card. */}
-                  <td className={cn('sticky start-0 z-10 px-2 py-1.5', selected.has(resultKey(result))
+                  <td className={cn('row-ring sticky start-0 z-10 px-2 py-1.5', selected.has(resultKey(result))
                     ? 'bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] group-hover:bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))]'
                     : 'bg-card group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]')}>
                     {result.fileUrl && (
