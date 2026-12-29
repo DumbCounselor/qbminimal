@@ -12,7 +12,7 @@ const api = vi.hoisted(() => ({
   startSearch: vi.fn(),
   getSearchStatus: vi.fn(),
   deleteSearch: vi.fn(async () => undefined),
-  addTorrentUrl: vi.fn(),
+  addTorrents: vi.fn(),
   downloadSearchTorrent: vi.fn(),
 }))
 vi.mock('@/lib/api', async (importOriginal) => {
@@ -73,8 +73,8 @@ it('keeps results ticked while others were still being added', async () => {
   await userEvent.click(screen.getByRole('checkbox', { name: 'Select new-b' }))
   api.downloadSearchTorrent.mockImplementation(() => new Promise<void>(resolve => { answer = resolve }))
   await userEvent.click(within(screen.getByRole('toolbar', { name: 'Selected results' })).getByRole('button', { name: 'Add' }))
-  await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Add' }))
-  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
+  await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /^Add/ }))
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
   await userEvent.click(screen.getByRole('checkbox', { name: 'Select new-c' }))
   answer()
   await waitFor(() => expect(api.downloadSearchTorrent).toHaveBeenCalledTimes(2))

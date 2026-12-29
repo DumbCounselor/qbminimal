@@ -86,11 +86,7 @@
   "Search": "Buscar",
   "Settings": "Ajustes",
   "Torrents": "Torrents",
-  "Add the torrent": "Añadir el torrent",
-  "Download {title}": "Descargar {title}",
   "No articles": "No hay artículos",
-  "Open article": "Abrir artículo",
-  "Open {title}": "Abrir {title}",
   "Read": "Leído",
   "Unread": "No leídos",
   "Actions": "Acciones",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "No se puede renombrar: algunos nombres quedarían vacíos o iguales a otro. Están marcados en rojo.",
   "Enter a folder. Without one, this entry isn't saved.": "Introduce una carpeta. Sin ella, esta entrada no se guarda.",
   "Enter the folder to save to.": "Introduce la carpeta de destino.",
-  "Searches all your plugins at once. The results show here.": "Busca en todos tus plugins a la vez. Los resultados aparecen aquí.",
+  "Searches all your plugins at once. The results are shown here.": "Busca en todos tus plugins a la vez. Los resultados aparecen aquí.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Guarda el tema, el idioma, las columnas, las vistas y el diseño en qBittorrent. Los teléfonos tienen sus propios ajustes.",
   "Encryption": "Cifrado",
   "Command": "Comando",
@@ -1562,5 +1558,11 @@
   "Card fields": "Campos de las tarjetas",
   "What each card shows besides its name, status and progress.": "Lo que muestra cada tarjeta además del nombre, el estado y el progreso.",
   "Go through a page's fields, buttons and lists": "Recorrer los campos, botones y listas de una página",
-  "Make a table's column narrower or wider, on its title": "Estrechar o ensanchar una columna de la tabla, en su título"
+  "Make a table's column narrower or wider, on its title": "Estrechar o ensanchar una columna de la tabla, en su título",
+  "Selected articles": "Artículos seleccionados",
+  "All feeds": "Todos los feeds",
+  "Unread only": "Solo no leídos",
+  "Mark as read": "Marcar como leído",
+  "No unread articles": "No hay artículos sin leer",
+  "Create download rule": "Crear regla de descarga"
 }

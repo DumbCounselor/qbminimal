@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { Copy, Eraser, Eye, MoreVertical, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { Copy, Eraser, Eye, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { RowMenu } from '@/components/RowMenu'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { toast, reportFailure } from '@/hooks/use-toast'
 import { useWhileShown } from '@/hooks/useWhileShown'
@@ -141,22 +142,15 @@ export function RuleMenu({ name, rule, existing, onEdit, onDelete }: { name: str
   const [open, setOpen] = useState<'matches' | 'rename' | 'clone' | 'clear' | null>(null)
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label={t('Actions for {label}', { label: name })} title={t('Actions')}>
-            <MoreVertical className="size-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => setOpen('matches')}><Eye className="size-4" />{t('Show matching articles')}</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setOpen('rename')}><Pencil className="size-4" />{t('Rename')}</DropdownMenuItem>
-          {/* Not the pencil, which renames, as everywhere else. */}
-          <DropdownMenuItem onClick={onEdit}><SlidersHorizontal className="size-4" />{t('Edit')}</DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setOpen('clone')}><Copy className="size-4" />{t('Copy rule')}</DropdownMenuItem>
-          {(rule.previouslyMatchedEpisodes?.length ?? 0) > 0 && <DropdownMenuItem onClick={() => setOpen('clear')}><Eraser className="size-4" />{t('Clear downloaded episodes')}</DropdownMenuItem>}
-          <DropdownMenuItem variant="destructive" onClick={onDelete}><Trash2 className="size-4" />{t('Delete')}</DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <RowMenu label={name}>
+        <DropdownMenuItem onClick={() => setOpen('matches')}><Eye className="size-4" />{t('Show matching articles')}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setOpen('rename')}><Pencil className="size-4" />{t('Rename')}</DropdownMenuItem>
+        {/* Not the pencil, which renames, as everywhere else. */}
+        <DropdownMenuItem onClick={onEdit}><SlidersHorizontal className="size-4" />{t('Edit')}</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setOpen('clone')}><Copy className="size-4" />{t('Copy rule')}</DropdownMenuItem>
+        {(rule.previouslyMatchedEpisodes?.length ?? 0) > 0 && <DropdownMenuItem onClick={() => setOpen('clear')}><Eraser className="size-4" />{t('Clear downloaded episodes')}</DropdownMenuItem>}
+        <DropdownMenuItem variant="destructive" onClick={onDelete}><Trash2 className="size-4" />{t('Delete')}</DropdownMenuItem>
+      </RowMenu>
       {open === 'matches' && <MatchesDialog name={name} onClose={() => setOpen(null)} />}
       {open === 'rename' && <NameDialog name={name} existing={existing} onClose={() => setOpen(null)} />}
       {open === 'clone' && <NameDialog name={name} existing={existing} clone={rule} onClose={() => setOpen(null)} />}

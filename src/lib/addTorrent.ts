@@ -94,6 +94,16 @@ export function picksFolders({ autoTMM, savePath, useDownloadPath, downloadPath 
   return prefs?.auto_tmm_enabled === true && !savePath.trim() && !(useDownloadPath === 'true' && downloadPath.trim())
 }
 
+export const SPEED_LIMIT_HELP = () => t('Speed limits must be 0 or higher')
+export const SHARE_LIMIT_HELP = () => t('Check the seeding limits: use 0 or higher, with whole minutes')
+
+// A limit typed in KiB/s as qBittorrent takes it for a new torrent, in bytes: blank or 0 is no limit. Null when it can't be read.
+export function parseSpeedLimit(text: string): number | null {
+  const kib = Number(text.trim())
+  if (!Number.isFinite(kib) || kib < 0) return null
+  return kib > 0 ? fromKiB(kib) : NO_LIMIT
+}
+
 // Builds torrents/add's text fields. Returns a message instead when an option can't be used.
 export function buildAddParams(options: AddTorrentOptions, links: string[], sourceCount: number): Record<string, string> | string {
   const params: Record<string, string> = {}
@@ -125,17 +135,15 @@ export function buildAddParams(options: AddTorrentOptions, links: string[], sour
   if (options.forced) params.forced = 'true'
 
   for (const [field, key] of [['dlLimitKiB', 'dlLimit'], ['upLimitKiB', 'upLimit']] as const) {
-    const text = options[field].trim()
-    if (!text) continue
-    const kib = Number(text)
-    if (!Number.isFinite(kib) || kib < 0) return t('Speed limits must be 0 or higher')
-    // qBittorrent takes bytes per second, and 0 or less means no limit.
-    params[key] = kib > 0 ? String(fromKiB(kib)) : String(NO_LIMIT)
+    if (!options[field].trim()) continue
+    const limit = parseSpeedLimit(options[field])
+    if (limit === null) return SPEED_LIMIT_HELP()
+    params[key] = String(limit)
   }
 
   if (options.shareLimits.mode !== 'global') {
     const limits = parseShareLimits(options.shareLimits)
-    if (!limits) return t('Check the seeding limits: use 0 or higher, with whole minutes')
+    if (!limits) return SHARE_LIMIT_HELP()
     params.ratioLimit = String(limits.ratioLimit)
     params.seedingTimeLimit = String(limits.seedingTimeLimit)
     params.inactiveSeedingTimeLimit = String(limits.inactiveSeedingTimeLimit)

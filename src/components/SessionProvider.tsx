@@ -15,7 +15,7 @@ import { refreshLanguage, t } from '@/i18n'
 
 // What was typed but not saved yet. Like what's entered on Add, it's still wanted when a session
 // just expires or qBittorrent restarts.
-const TYPED = ['settings.edits', 'settings.cookies', 'settings.cookiesBase', 'creator.form']
+const TYPED = ['settings.edits', 'settings.cookies', 'settings.cookiesBase', 'creator.form', 'ask-to-add.options', 'ask-to-add.more']
 
 // How long the pages wait for the settings kept in qBittorrent, which usually come with the answer
 // about the session. After that they open with this browser's own.

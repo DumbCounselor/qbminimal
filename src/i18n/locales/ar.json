@@ -86,11 +86,7 @@
   "Search": "البحث",
   "Settings": "الإعدادات",
   "Torrents": "التورنتات",
-  "Add the torrent": "إضافة التورنت",
-  "Download {title}": "تنزيل {title}",
   "No articles": "لا توجد مقالات",
-  "Open article": "فتح المقالة",
-  "Open {title}": "فتح {title}",
   "Read": "مقروءة",
   "Unread": "غير مقروء",
   "Actions": "الإجراءات",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "تتعذر إعادة التسمية: ستكون بعض الأسماء فارغة أو مطابقة لاسم آخر. وهي مميزة باللون الأحمر.",
   "Enter a folder. Without one, this entry isn't saved.": "أدخل مجلدًا. من دونه لن يُحفظ هذا الإدخال.",
   "Enter the folder to save to.": "أدخل المجلد المراد الحفظ فيه.",
-  "Searches all your plugins at once. The results show here.": "يبحث في جميع ملحقاتك دفعة واحدة. تظهر النتائج هنا.",
+  "Searches all your plugins at once. The results are shown here.": "يبحث في جميع ملحقاتك دفعة واحدة. تظهر النتائج هنا.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "يحفظ السمة واللغة والأعمدة وطرق العرض والتخطيط في qBittorrent. للهواتف إعداداتها الخاصة.",
   "Encryption": "التشفير",
   "Command": "الأمر",
@@ -1562,5 +1558,11 @@
   "Card fields": "حقول البطاقات",
   "What each card shows besides its name, status and progress.": "ما تعرضه كل بطاقة إلى جانب الاسم والحالة والتقدّم.",
   "Go through a page's fields, buttons and lists": "التنقل بين حقول الصفحة وأزرارها وقوائمها",
-  "Make a table's column narrower or wider, on its title": "تضييق عمود الجدول أو توسيعه، على عنوانه"
+  "Make a table's column narrower or wider, on its title": "تضييق عمود الجدول أو توسيعه، على عنوانه",
+  "Selected articles": "المقالات المحددة",
+  "All feeds": "كل الخلاصات",
+  "Unread only": "غير المقروءة فقط",
+  "Mark as read": "تعليم كمقروء",
+  "No unread articles": "لا توجد مقالات غير مقروءة",
+  "Create download rule": "إنشاء قاعدة تنزيل"
 }

@@ -41,3 +41,5 @@ export function withoutRepeats(results: SearchResult[]): SearchResult[] {
 }
 
 export const isMagnet = (url: string) => /^magnet:/i.test(url)
+// The plugin that fetches a result's .torrent, for sites that need its login. A magnet link needs none.
+export const downloaderOf = (result: SearchResult) => (isMagnet(result.fileUrl) ? undefined : result.engineName || undefined)

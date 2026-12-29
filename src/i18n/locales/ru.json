@@ -86,11 +86,7 @@
   "Search": "Поиск",
   "Settings": "Настройки",
   "Torrents": "Торренты",
-  "Add the torrent": "Добавить торрент",
-  "Download {title}": "Загрузить {title}",
   "No articles": "Нет статей",
-  "Open article": "Открыть статью",
-  "Open {title}": "Открыть {title}",
   "Read": "Прочитано",
   "Unread": "Непрочитанные",
   "Actions": "Действия",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Не удаётся переименовать: некоторые имена стали бы пустыми или совпали бы с другими. Они выделены красным.",
   "Enter a folder. Without one, this entry isn't saved.": "Укажите папку. Без неё эта запись не сохранится.",
   "Enter the folder to save to.": "Укажите папку для сохранения.",
-  "Searches all your plugins at once. The results show here.": "Ищет сразу во всех ваших плагинах. Результаты появятся здесь.",
+  "Searches all your plugins at once. The results are shown here.": "Ищет сразу во всех ваших плагинах. Результаты появятся здесь.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Хранит тему, язык, столбцы, виды и расположение в qBittorrent. У телефонов свои настройки.",
   "Encryption": "Шифрование",
   "Command": "Команда",
@@ -1562,5 +1558,11 @@
   "Card fields": "Поля карточек",
   "What each card shows besides its name, status and progress.": "Что показывает каждая карточка, кроме имени, состояния и прогресса.",
   "Go through a page's fields, buttons and lists": "Переход по полям, кнопкам и спискам страницы",
-  "Make a table's column narrower or wider, on its title": "Сузить или расширить столбец таблицы, на его заголовке"
+  "Make a table's column narrower or wider, on its title": "Сузить или расширить столбец таблицы, на его заголовке",
+  "Selected articles": "Выбранные статьи",
+  "All feeds": "Все ленты",
+  "Unread only": "Только непрочитанные",
+  "Mark as read": "Отметить как прочитанное",
+  "No unread articles": "Нет непрочитанных статей",
+  "Create download rule": "Создать правило загрузки"
 }

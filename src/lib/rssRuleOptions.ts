@@ -1,4 +1,7 @@
 import type { RSSRule } from '@/types'
+import { parseSpeedLimit, SHARE_LIMIT_HELP, SPEED_LIMIT_HELP } from './addTorrent'
+import { toKiB } from './format'
+import { getShareLimitForm, parseShareLimits, type ShareLimitForm } from './shareLimits'
 import { parseTags } from './torrentFilters'
 
 // A rule's episodes as qBittorrent reads them, such as "1x2;8-15;30-;". Without the last semicolon, or
@@ -21,11 +24,42 @@ export interface RuleAdding {
   // '' follows qBittorrent's global setting.
   addStopped: Choice3
   contentLayout: ContentLayout
+  // Blank: no limit.
+  dlLimitKiB: string
+  upLimitKiB: string
+  shareLimits: ShareLimitForm
 }
 
 const LAYOUTS: ContentLayout[] = ['Original', 'Subfolder', 'NoSubfolder']
 
-export function ruleAdding(rule: RSSRule): RuleAdding {
+// What a rule without limits of its own has: qBittorrent's.
+const USUAL_LIMITS = { ratio_limit: -2, seeding_time_limit: -2, inactive_seeding_time_limit: -2, share_limit_action: 'Default' }
+const speedText = (limit: unknown) => (typeof limit === 'number' && limit > 0 ? toKiB(limit) : '')
+
+// What's wrong with the limits typed for a rule, or null.
+export function ruleLimitProblem(adding: RuleAdding): string | null {
+  if (parseSpeedLimit(adding.dlLimitKiB) === null || parseSpeedLimit(adding.upLimitKiB) === null) return SPEED_LIMIT_HELP()
+  return adding.shareLimits.mode === 'custom' && !parseShareLimits(adding.shareLimits) ? SHARE_LIMIT_HELP() : null
+}
+
+// The limits as a rule stores them. Those it neither has nor is given are left out.
+function limitParams(adding: RuleAdding, params: Record<string, unknown>): Record<string, unknown> {
+  const share = parseShareLimits(adding.shareLimits)
+  return {
+    ...((adding.dlLimitKiB.trim() || 'download_limit' in params) && { download_limit: parseSpeedLimit(adding.dlLimitKiB) }),
+    ...((adding.upLimitKiB.trim() || 'upload_limit' in params) && { upload_limit: parseSpeedLimit(adding.upLimitKiB) }),
+    ...(share && (adding.shareLimits.mode !== 'global' || 'ratio_limit' in params) && {
+      ratio_limit: share.ratioLimit,
+      seeding_time_limit: share.seedingTimeLimit,
+      inactive_seeding_time_limit: share.inactiveSeedingTimeLimit,
+      share_limit_action: share.shareLimitAction,
+      ...(share.shareLimitsMode !== undefined && { share_limits_mode: share.shareLimitsMode }),
+    }),
+  }
+}
+
+// `limitsMode`: qBittorrent lets a rule choose whether any or every seeding limit counts.
+export function ruleAdding(rule: RSSRule, limitsMode = false): RuleAdding {
   const params = rule.torrentParams ?? {}
   const stopped = 'stopped' in params ? params.stopped : rule.addPaused
   const layout = String(('content_layout' in params ? params.content_layout : rule.torrentContentLayout) ?? '')
@@ -33,6 +67,9 @@ export function ruleAdding(rule: RSSRule): RuleAdding {
     tags: Array.isArray(params.tags) ? params.tags.join(', ') : '',
     addStopped: typeof stopped === 'boolean' ? String(stopped) as Choice3 : '',
     contentLayout: LAYOUTS.includes(layout as ContentLayout) ? layout as ContentLayout : '',
+    dlLimitKiB: speedText(params.download_limit),
+    upLimitKiB: speedText(params.upload_limit),
+    shareLimits: getShareLimitForm({ ...USUAL_LIMITS, ...(limitsMode && { share_limits_mode: 'Default' }), ...(params as Partial<typeof USUAL_LIMITS>) }),
   }
 }
 
@@ -56,6 +93,7 @@ export function withRuleAdding(rule: RSSRule, adding: RuleAdding): RSSRule {
       tags: parseTags(adding.tags),
       ...(stopped !== null && { stopped }),
       ...(layout && { content_layout: layout }),
+      ...limitParams(adding, params),
     },
   }
 }

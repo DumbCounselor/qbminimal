@@ -86,11 +86,7 @@
   "Search": "Caută",
   "Settings": "Configurări",
   "Torrents": "Torente",
-  "Add the torrent": "Adaugă torentul",
-  "Download {title}": "Descarcă {title}",
   "No articles": "Niciun articol",
-  "Open article": "Deschide articolul",
-  "Open {title}": "Deschide {title}",
   "Read": "Citit",
   "Unread": "Necitite",
   "Actions": "Acțiuni",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Nu se poate redenumi: unele nume ar fi goale sau identice cu altul. Sunt marcate cu roșu.",
   "Enter a folder. Without one, this entry isn't saved.": "Introduceți un dosar. Fără el, această intrare nu se salvează.",
   "Enter the folder to save to.": "Introduceți dosarul în care se salvează.",
-  "Searches all your plugins at once. The results show here.": "Caută în toate pluginurile odată. Rezultatele apar aici.",
+  "Searches all your plugins at once. The results are shown here.": "Caută în toate pluginurile odată. Rezultatele apar aici.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Păstrează tema, limba, coloanele, vizualizările și aspectul în qBittorrent. Telefoanele au propriile setări.",
   "Encryption": "Criptare",
   "Command": "Comandă",
@@ -1562,5 +1558,11 @@
   "Card fields": "Câmpurile cardurilor",
   "What each card shows besides its name, status and progress.": "Ce arată fiecare card pe lângă nume, stare și progres.",
   "Go through a page's fields, buttons and lists": "Parcurge câmpurile, butoanele și listele unei pagini",
-  "Make a table's column narrower or wider, on its title": "Îngustează sau lățește o coloană a tabelului, pe titlul ei"
+  "Make a table's column narrower or wider, on its title": "Îngustează sau lățește o coloană a tabelului, pe titlul ei",
+  "Selected articles": "Articole selectate",
+  "All feeds": "Toate fluxurile",
+  "Unread only": "Doar necitite",
+  "Mark as read": "Marchează ca citit",
+  "No unread articles": "Niciun articol necitit",
+  "Create download rule": "Creează regulă de descărcare"
 }

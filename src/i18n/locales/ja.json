@@ -86,11 +86,7 @@
   "Search": "検索",
   "Settings": "設定",
   "Torrents": "トレント",
-  "Add the torrent": "トレントを追加",
-  "Download {title}": "{title} をダウンロード",
   "No articles": "記事はありません",
-  "Open article": "記事を開く",
-  "Open {title}": "{title} を開く",
   "Read": "既読",
   "Unread": "未読",
   "Actions": "操作",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "名前を変更できません: 空になる名前か、ほかと同じになる名前があります。赤で表示されています。",
   "Enter a folder. Without one, this entry isn't saved.": "フォルダーを入力してください。入力しないと、この項目は保存されません。",
   "Enter the folder to save to.": "保存先のフォルダーを入力してください。",
-  "Searches all your plugins at once. The results show here.": "すべてのプラグインを一度に検索します。結果はここに表示されます。",
+  "Searches all your plugins at once. The results are shown here.": "すべてのプラグインを一度に検索します。結果はここに表示されます。",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "テーマ、言語、列、ビュー、レイアウトを qBittorrent に保存します。スマートフォンの設定は別です。",
   "Encryption": "暗号化",
   "Command": "コマンド",
@@ -1562,5 +1558,11 @@
   "Card fields": "カードの項目",
   "What each card shows besides its name, status and progress.": "名前、状態、進捗のほかに各カードに表示する内容。",
   "Go through a page's fields, buttons and lists": "ページ内の入力欄、ボタン、リストを移動",
-  "Make a table's column narrower or wider, on its title": "表の列の幅を狭く、または広くする(列の見出しで)"
+  "Make a table's column narrower or wider, on its title": "表の列の幅を狭く、または広くする(列の見出しで)",
+  "Selected articles": "選択した記事",
+  "All feeds": "すべてのフィード",
+  "Unread only": "未読のみ",
+  "Mark as read": "既読にする",
+  "No unread articles": "未読の記事はありません",
+  "Create download rule": "ダウンロードのルールを作成"
 }

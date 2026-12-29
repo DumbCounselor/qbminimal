@@ -24,7 +24,9 @@ const api = vi.hoisted(() => {
     getSearchStatus: vi.fn(async () => api.state.searches),
     getSearchResults: vi.fn(async () => ({ results, status: state.status })),
     downloadSearchTorrent: vi.fn(async () => undefined),
-    addTorrentUrl: vi.fn(async (): Promise<unknown> => ({ pending_count: 1 })),
+    addTorrents: vi.fn(async (): Promise<unknown> => ({ pending_count: 1 })),
+    // Not found yet, unless a test says otherwise.
+    fetchMetadata: vi.fn(async (): Promise<unknown> => ({ hash: 'abc' })),
     getWebApiVersion: vi.fn(async () => '2.16.2'),
     getCategories: vi.fn(async () => ({ linux: { name: 'linux', savePath: '' } })),
   }
@@ -38,6 +40,7 @@ vi.mock('@/lib/api', async (importOriginal) => {
 
 const { SearchView } = await import('./SearchView')
 const { forgetShownSearch } = await import('@/hooks/useSearchJob')
+const { forgetPages } = await import('@/hooks/useRemembered')
 
 function renderView() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -313,16 +316,18 @@ describe('search', () => {
       return screen.findByRole('dialog')
     }
     let dialog = await ask()
+    await userEvent.click(within(dialog).getByRole('button', { name: 'More options' }))
     await within(dialog).findByRole('option', { name: 'linux' })
     await userEvent.selectOptions(within(dialog).getByLabelText('Category'), 'linux')
     await userEvent.type(within(dialog).getByLabelText(/^Save path/), '/data/iso')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
-    await waitFor(() => expect(api.addTorrentUrl).toHaveBeenCalledWith('https://example.org/0.torrent', { savePath: '/data/iso', category: 'linux', downloader: 'demo' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Add/ }))
+    await waitFor(() => expect(api.addTorrents).toHaveBeenCalledWith({ urls: 'https://example.org/0.torrent', savepath: '/data/iso', category: 'linux', downloader: 'demo' }, [], undefined))
     expect(api.downloadSearchTorrent).not.toHaveBeenCalled()
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     dialog = await ask()
     expect(within(dialog).getByLabelText(/^Save path/)).toHaveValue('/data/iso')
     localStorage.removeItem('qbminimal.addPlace')
+    forgetPages()
   })
 
   it('asks for no folder where qBittorrent takes none for a plugin\'s download', async () => {
@@ -332,7 +337,7 @@ describe('search', () => {
     await screen.findAllByText('ubuntu-desktop.iso')
     await userEvent.click(screen.getAllByRole('button', { name: /^Add/ }).filter(button => !button.closest('[role="toolbar"]'))[0])
     const dialog = await screen.findByRole('dialog')
-    expect(within(dialog).queryByLabelText('Category')).toBeNull()
+    expect(within(dialog).queryByRole('button', { name: 'More options' })).toBeNull()
     expect(within(dialog).getByText(/default settings/)).toBeInTheDocument()
   })
 
@@ -346,7 +351,7 @@ describe('search', () => {
     const bar = screen.getByRole('toolbar', { name: 'Selected results' })
     await userEvent.click(within(bar).getByRole('button', { name: 'Add' }))
     expect(screen.getByRole('heading', { name: 'Add 2 torrents?' })).toBeInTheDocument()
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add' }))
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Add/ }))
     await waitFor(() => expect(api.downloadSearchTorrent).toHaveBeenCalledTimes(2))
     expect(api.downloadSearchTorrent).toHaveBeenCalledWith('https://example.org/1.torrent', 'demo')
     await waitFor(() => expect(screen.queryByRole('toolbar', { name: 'Selected results' })).not.toBeInTheDocument())
@@ -367,11 +372,47 @@ describe('search', () => {
     await userEvent.keyboard('{Enter}')
     await waitFor(() => expect(api.downloadSearchTorrent).toHaveBeenCalledTimes(1))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
-    api.addTorrentUrl.mockClear()
+    api.addTorrents.mockClear()
     await userEvent.click(screen.getAllByRole('button', { name: /^Add/ }).find(button => button.closest('table'))!)
-    await userEvent.type(within(await screen.findByRole('dialog')).getByLabelText(/^Save path/), '/data/iso{Enter}')
-    await waitFor(() => expect(api.addTorrentUrl).toHaveBeenCalledTimes(1))
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'More options' }))
+    await userEvent.type(within(screen.getByRole('dialog')).getByLabelText(/^Save path/), '/data/iso{Enter}')
+    await waitFor(() => expect(api.addTorrents).toHaveBeenCalledTimes(1))
     localStorage.removeItem('qbminimal.addPlace')
+    forgetPages()
+  })
+
+  it('adds with more options, which stay for the next one except the new name', async () => {
+    localStorage.removeItem('qbminimal.addPlace')
+    api.addTorrents.mockClear()
+    const ask = () => userEvent.click(screen.getAllByRole('button', { name: /^Add/ }).find(button => button.closest('table'))!)
+    let dialog = within(await askToAdd())
+    await userEvent.click(dialog.getByRole('button', { name: 'More options' }))
+    await userEvent.type(dialog.getByLabelText(/^Tags/), 'iso')
+    await userEvent.selectOptions(dialog.getByLabelText('When added'), 'false')
+    await userEvent.type(dialog.getByLabelText(/^Rename torrent/), 'mine')
+    await userEvent.click(dialog.getByRole('button', { name: /^Add/ }))
+    await waitFor(() => expect(api.addTorrents).toHaveBeenCalledWith({ urls: 'https://example.org/0.torrent', tags: 'iso', stopped: 'true', rename: 'mine', downloader: 'demo' }, [], undefined))
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await ask()
+    dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByLabelText(/^Tags/)).toHaveValue('iso')
+    expect(dialog.getByLabelText(/^Rename torrent/)).toHaveValue('')
+    forgetPages()
+  })
+
+  it('reads the file list through the plugin and adds only the chosen files', async () => {
+    localStorage.removeItem('qbminimal.addPlace')
+    api.addTorrents.mockClear()
+    api.downloadSearchTorrent.mockClear()
+    api.fetchMetadata.mockResolvedValue({ hash: 'abc', info: { name: 'Two files', length: 2, files: [{ path: 'a', length: 1 }, { path: 'b', length: 1 }] } })
+    const dialog = within(await askToAdd())
+    await userEvent.click(await dialog.findByText(/ selected$/))
+    expect(api.fetchMetadata).toHaveBeenCalledWith(expect.stringContaining('example.org'), 'demo')
+    await userEvent.click(dialog.getByRole('checkbox', { name: 'Download b' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Add torrent' }))
+    await waitFor(() => expect(api.addTorrents).toHaveBeenCalledWith({ urls: 'https://example.org/0.torrent', downloader: 'demo' }, [], [1, 0]))
+    expect(api.downloadSearchTorrent).not.toHaveBeenCalled()
+    api.fetchMetadata.mockResolvedValue({ hash: 'abc' })
   })
 
   it('keeps the remembered category and folder when qBittorrent takes none', async () => {
@@ -380,7 +421,7 @@ describe('search', () => {
     api.getWebApiVersion.mockResolvedValue('2.11.4')
     const dialog = await askToAdd()
     await within(dialog).findByText(/default settings/)
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Add' }))
+    await userEvent.click(within(dialog).getByRole('button', { name: /^Add/ }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     expect(localStorage.getItem('qbminimal.addPlace')).toBe(place)
     api.getWebApiVersion.mockResolvedValue('2.16.2')
@@ -401,7 +442,7 @@ describe('search', () => {
     api.downloadSearchTorrent.mockImplementation(async (url?: string) => { if (url !== 'https://example.org/1.torrent') throw new Error('Refused') })
     try {
       await userEvent.click(within(screen.getByRole('toolbar', { name: 'Selected results' })).getByRole('button', { name: 'Add' }))
-      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add' }))
+      await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Add/ }))
       expect(await screen.findByRole('heading', { name: 'Add this torrent?' })).toBeInTheDocument()
       expect(within(screen.getByRole('dialog')).queryByText('ubuntu-server.iso')).not.toBeInTheDocument()
       expect(api.downloadSearchTorrent).toHaveBeenCalledTimes(2)
@@ -419,8 +460,8 @@ describe('search', () => {
     await search()
     await screen.findAllByText('ubuntu-desktop.iso')
     const widths = [...document.querySelectorAll('colgroup')[0].children].map(col => (col as HTMLElement).style.width)
-    // The tick boxes first and the buttons before the filler, both 125%.
-    expect([widths[0], widths.at(-2)]).toEqual(['50px', '120px'])
+    // The tick boxes first and the buttons last, both 125%.
+    expect([widths[0], widths.at(-1)]).toEqual(['50px', '120px'])
     // A click on a column's edge, without a drag, keeps the widths as they are.
     vi.spyOn(HTMLElement.prototype, 'setPointerCapture').mockImplementation(() => {})
     const edge = screen.getByRole('separator', { name: 'Resize Name' })
@@ -512,11 +553,11 @@ describe('search', () => {
     api.downloadSearchTorrent.mockImplementationOnce(() => new Promise(resolve => { answer = () => resolve(undefined) }))
     const table = () => within(screen.getAllByRole('table').at(-1)!)
     await userEvent.click(table().getByRole('button', { name: 'Add ubuntu-desktop.iso' }))
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add' }))
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Add/ }))
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }))
     await userEvent.click(table().getByRole('button', { name: 'Add ubuntu-server.iso' }))
     answer()
-    await waitFor(() => expect(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add' })).toBeEnabled())
+    await waitFor(() => expect(within(screen.getByRole('dialog')).getByRole('button', { name: /^Add/ })).toBeEnabled())
     expect(screen.getByRole('dialog')).toHaveTextContent('ubuntu-server.iso')
   })
 
@@ -609,6 +650,6 @@ it('unticks a single result once it is added', async () => {
   await screen.findAllByText('ubuntu-desktop.iso')
   await userEvent.click(screen.getAllByRole('checkbox', { name: 'Select ubuntu-desktop.iso' })[0])
   await userEvent.click(within(screen.getByRole('toolbar', { name: 'Selected results' })).getByRole('button', { name: 'Add' }))
-  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Add' }))
+  await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^Add/ }))
   await waitFor(() => expect(screen.queryByRole('toolbar', { name: 'Selected results' })).not.toBeInTheDocument())
 })

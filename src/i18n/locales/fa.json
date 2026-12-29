@@ -86,11 +86,7 @@
   "Search": "جستجو",
   "Settings": "تنظیمات",
   "Torrents": "تورنت‌ها",
-  "Add the torrent": "افزودن تورنت",
-  "Download {title}": "دانلود {title}",
   "No articles": "مقاله‌ای نیست",
-  "Open article": "باز کردن مقاله",
-  "Open {title}": "باز کردن {title}",
   "Read": "خوانده‌شده",
   "Unread": "خوانده‌نشده",
   "Actions": "اقدام‌ها",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "تغییر نام ممکن نیست: برخی نام‌ها خالی یا مانند نامی دیگر می‌شوند. آن‌ها با رنگ قرمز مشخص شده‌اند.",
   "Enter a folder. Without one, this entry isn't saved.": "یک پوشه وارد کنید. بدون آن، این مورد ذخیره نمی‌شود.",
   "Enter the folder to save to.": "پوشه‌ای را که باید در آن ذخیره شود وارد کنید.",
-  "Searches all your plugins at once. The results show here.": "همهٔ افزونه‌های شما را یک‌جا جستجو می‌کند. نتایج اینجا نمایش داده می‌شوند.",
+  "Searches all your plugins at once. The results are shown here.": "همهٔ افزونه‌های شما را یک‌جا جستجو می‌کند. نتایج اینجا نمایش داده می‌شوند.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "پوسته، زبان، ستون‌ها، نماها و چیدمان را در qBittorrent نگه می‌دارد. تلفن‌ها تنظیمات خودشان را دارند.",
   "Encryption": "رمزگذاری",
   "Command": "فرمان",
@@ -1562,5 +1558,11 @@
   "Card fields": "فیلدهای کارت‌ها",
   "What each card shows besides its name, status and progress.": "آنچه هر کارت در کنار نام، وضعیت و پیشرفت نشان می‌دهد.",
   "Go through a page's fields, buttons and lists": "رفتن میان فیلدها، دکمه‌ها و فهرست‌های صفحه",
-  "Make a table's column narrower or wider, on its title": "باریک‌تر یا پهن‌تر کردن ستون جدول، روی عنوان آن"
+  "Make a table's column narrower or wider, on its title": "باریک‌تر یا پهن‌تر کردن ستون جدول، روی عنوان آن",
+  "Selected articles": "مقاله‌های انتخاب‌شده",
+  "All feeds": "همه فیدها",
+  "Unread only": "فقط خوانده‌نشده‌ها",
+  "Mark as read": "علامت‌گذاری به‌عنوان خوانده‌شده",
+  "No unread articles": "مقاله خوانده‌نشده‌ای نیست",
+  "Create download rule": "ایجاد قانون دانلود"
 }

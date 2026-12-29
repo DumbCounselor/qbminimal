@@ -86,11 +86,7 @@
   "Search": "חיפוש",
   "Settings": "הגדרות",
   "Torrents": "טורנטים",
-  "Add the torrent": "הוספת הטורנט",
-  "Download {title}": "הורדת {title}",
   "No articles": "אין מאמרים",
-  "Open article": "פתיחת מאמר",
-  "Open {title}": "פתיחת {title}",
   "Read": "נקרא",
   "Unread": "לא נקרא",
   "Actions": "פעולות",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "לא ניתן לשנות שם: חלק מהשמות יהיו ריקים או זהים לשם אחר. הם מסומנים באדום.",
   "Enter a folder. Without one, this entry isn't saved.": "יש להזין תיקייה. בלעדיה הרשומה לא נשמרת.",
   "Enter the folder to save to.": "יש להזין את התיקייה לשמירה.",
-  "Searches all your plugins at once. The results show here.": "מחפש בכל התוספים שלך בבת אחת. התוצאות מופיעות כאן.",
+  "Searches all your plugins at once. The results are shown here.": "מחפש בכל התוספים שלך בבת אחת. התוצאות מופיעות כאן.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "שומר את ערכת הנושא, השפה, העמודות, התצוגות והפריסה ב-qBittorrent. לטלפונים יש הגדרות משלהם.",
   "Encryption": "הצפנה",
   "Command": "פקודה",
@@ -1562,5 +1558,11 @@
   "Card fields": "שדות הכרטיסים",
   "What each card shows besides its name, status and progress.": "מה כל כרטיס מציג מלבד השם, המצב וההתקדמות.",
   "Go through a page's fields, buttons and lists": "מעבר בין השדות, הכפתורים והרשימות בדף",
-  "Make a table's column narrower or wider, on its title": "הצרה או הרחבה של עמודה בטבלה, על הכותרת שלה"
+  "Make a table's column narrower or wider, on its title": "הצרה או הרחבה של עמודה בטבלה, על הכותרת שלה",
+  "Selected articles": "מאמרים שנבחרו",
+  "All feeds": "כל ההזנות",
+  "Unread only": "רק מה שלא נקרא",
+  "Mark as read": "סימון כנקרא",
+  "No unread articles": "אין מאמרים שלא נקראו",
+  "Create download rule": "יצירת כלל הורדה"
 }

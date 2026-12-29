@@ -86,11 +86,7 @@
   "Search": "Търсене",
   "Settings": "Настройки",
   "Torrents": "Торенти",
-  "Add the torrent": "Добавяне на торента",
-  "Download {title}": "Изтегляне на {title}",
   "No articles": "Няма статии",
-  "Open article": "Отваряне на статията",
-  "Open {title}": "Отваряне на {title}",
   "Read": "Прочетени",
   "Unread": "Непрочетен",
   "Actions": "Действия",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Преименуването не е възможно: някои имена биха били празни или еднакви с друго. Отбелязани са в червено.",
   "Enter a folder. Without one, this entry isn't saved.": "Въведете папка. Без нея този запис не се запазва.",
   "Enter the folder to save to.": "Въведете папката, в която да се записва.",
-  "Searches all your plugins at once. The results show here.": "Търси във всичките ви добавки наведнъж. Резултатите се показват тук.",
+  "Searches all your plugins at once. The results are shown here.": "Търси във всичките ви добавки наведнъж. Резултатите се показват тук.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Пази темата, езика, колоните, изгледите и подредбата в qBittorrent. Телефоните имат собствени настройки.",
   "Encryption": "Кодиране",
   "Command": "Команда",
@@ -1562,5 +1558,11 @@
   "Card fields": "Полета на картите",
   "What each card shows besides its name, status and progress.": "Какво показва всяка карта освен име, състояние и напредък.",
   "Go through a page's fields, buttons and lists": "Преминаване през полетата, бутоните и списъците на страница",
-  "Make a table's column narrower or wider, on its title": "Стесняване или разширяване на колона в таблицата, върху заглавието ѝ"
+  "Make a table's column narrower or wider, on its title": "Стесняване или разширяване на колона в таблицата, върху заглавието ѝ",
+  "Selected articles": "Избрани статии",
+  "All feeds": "Всички емисии",
+  "Unread only": "Само непрочетените",
+  "Mark as read": "Отбелязване като прочетено",
+  "No unread articles": "Няма непрочетени статии",
+  "Create download rule": "Създаване на правило за изтегляне"
 }

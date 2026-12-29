@@ -15,7 +15,7 @@ import { finishNoticesOn, notifyInBackground, useFinishNotices } from '@/lib/not
 import { PIECE_DONE } from '@/lib/pieces'
 import { isErrored } from '@/lib/statusNotes'
 import { recordSpeeds, recordTorrentSpeeds } from '@/lib/speedHistory'
-import { plainText, type RSSData } from '@/lib/rss'
+import { allArticles, type RSSData } from '@/lib/rss'
 import type { RSSRule, Torrent, TorrentPeers } from '@/types'
 import { t } from '@/i18n'
 
@@ -348,8 +348,9 @@ const RSS = {
   refetchInterval: (query: { state: { data?: RSSData } }) => (query.state.data?.feeds.some(feed => feed.isLoading) ? FAST : RSS_IDLE),
 }
 export const useRSSFeeds = () => useQuery(RSS)
-export function useRSSItems(feedUid: string) {
-  const select = useCallback((data: RSSData) => (data.articles[feedUid] ?? []).map(article => ({ ...article, description: article.description && plainText(article.description) })), [feedUid])
+// One feed's articles, or with null those of every feed in a folder, or of all ('').
+export function useRSSItems(feedUid: string | null, folder = '') {
+  const select = useCallback((data: RSSData) => (feedUid === null ? allArticles(data, folder) : data.articles[feedUid] ?? []), [feedUid, folder])
   return useQuery({ ...RSS, select })
 }
 export const useRSSRules = () => useQuery({ queryKey: ['rss', 'rules'], queryFn: () => qbitClient.getRSSRules() })

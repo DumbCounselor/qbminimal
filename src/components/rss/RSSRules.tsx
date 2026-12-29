@@ -1,5 +1,5 @@
 import { compareNumbered, foldCase, sortNames } from '@/lib/collate'
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Download, Plus, Save, Trash2, Upload } from 'lucide-react'
 import { BrowseButton } from '@/components/BrowseButton'
@@ -8,16 +8,20 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { useCategories, useRemoveRSSRule, useRSSFeeds, useRSSRules, useSetRSSRule } from '@/hooks/useApi'
+import { Switch } from '@/components/ui/switch'
+import { ShareLimitDetails, ShareModeOptions } from '@/components/torrents/ShareLimitsForm'
+import type { ShareLimitMode } from '@/lib/shareLimits'
+import { useApiFeature, useCategories, useRemoveRSSRule, useRSSFeeds, useRSSRules, useSetRSSRule } from '@/hooks/useApi'
 import { toast, reportFailure } from '@/hooks/use-toast'
-import type { RSSRule } from '@/types'
+import { useRemembered } from '@/hooks/useRemembered'
+import type { RSSFeed, RSSRule } from '@/types'
 import { RuleMenu } from './RuleExtras'
 import { SearchInput } from '@/components/SearchInput'
 import { SwitchedOffNote } from './SwitchedOffNote'
 import { RSS_LIST, RSS_SEARCH, RSS_TOOLS } from './rssActions'
 import { exportRules, parseRulesFile } from '@/lib/rssRulesFile'
 import { withKeys } from '@/lib/shortcutKeys'
-import { changedOnTop, episodeFilter, ruleAdding, withRuleAdding, type Choice3, type ContentLayout, type RuleAdding } from '@/lib/rssRuleOptions'
+import { changedOnTop, episodeFilter, ruleAdding, ruleLimitProblem, withRuleAdding, type Choice3, type ContentLayout, type RuleAdding } from '@/lib/rssRuleOptions'
 import { qbitClient } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { saveFile } from '@/lib/fileDownloads'
@@ -42,25 +46,65 @@ function lastMatchText(lastMatch: string | undefined) {
   return date && !Number.isNaN(date.getTime()) ? formatDateTime(date.getTime() / 1000) : t('Never')
 }
 
-export function RSSRules() {
+// A new rule made from an article.
+export type RuleDraft = Pick<RSSRule, 'mustContain' | 'affectedFeeds'> & { name: string }
+
+const NO_FEEDS: RSSFeed[] = []
+
+// With a `draft` it starts with the editor open on that rule.
+export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | null; onDraftOpened?: () => void }) {
   const { data: rules, isLoading } = useRSSRules()
   const { data: feedsData, isError: feedsFailed } = useRSSFeeds()
   const { data: categories } = useCategories()
   const queryClient = useQueryClient()
   const setRule = useSetRSSRule()
   const removeRule = useRemoveRSSRule()
-  const [editing, setEditing] = useState<Editing | null>(null)
-  const [editorOpen, setEditorOpen] = useState(false)
+  const limitsMode = useApiFeature('shareLimitsMode')
+  // qBittorrent before 5.1 leaves out what a rule's torrents do at a limit.
+  const limitAction = useApiFeature('addForced')
+  const newRule = (name = '', given: Partial<RSSRule> = {}): Editing => {
+    const rule = { ...EMPTY_RULE, ...given }
+    return { name, isNew: true, rule, adding: ruleAdding(rule, limitsMode) }
+  }
+  const [editing, setEditing] = useState<Editing | null>(() => draft && newRule(draft.name, { mustContain: draft.mustContain, affectedFeeds: draft.affectedFeeds }))
+  const [editorOpen, setEditorOpen] = useState(!!draft)
+  // Opened once: coming back to the rules later doesn't open it again.
+  useEffect(() => { if (draft) onDraftOpened?.() }, [draft, onDraftOpened])
   const [removing, setRemoving] = useState<string | null>(null)
   const [removeOpen, setRemoveOpen] = useState(false)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useRemembered('rss.ruleSearch', '')
   // Counts what was opened: a slow answer mustn't close the dialog opened since.
   const opening = useRef(0)
   // The rule as the editor opened with it, to tell what was changed here.
-  const opened = useRef<Editing | null>(null)
+  const opened = useRef<Editing | null>(editing)
   const [saving, setSaving] = useState(false)
 
-  const feeds = feedsData?.feeds ?? []
+  const feeds = feedsData?.feeds ?? NO_FEEDS
+  // Every known feed, for the box that ticks them all. Others the rule names, since deleted, stay.
+  const chosenFeeds = editing ? feeds.filter(feed => editing.rule.affectedFeeds.includes(feed.url)).length : 0
+  const toggleAllFeeds = () => {
+    if (!editing) return
+    const known = feeds.map(feed => feed.url)
+    const others = editing.rule.affectedFeeds.filter(url => !known.includes(url))
+    update({ affectedFeeds: chosenFeeds ? others : [...others, ...known] })
+  }
+
+  // The rule being switched on or off, shown that way while qBittorrent answers.
+  const [switching, setSwitching] = useState<{ name: string; on: boolean } | null>(null)
+  const switchRule = async (name: string, on: boolean) => {
+    setSwitching({ name, on })
+    try {
+      // As the rule is now: it may have added torrents or been changed elsewhere since.
+      const now = (await qbitClient.getRSSRules())[name]
+      if (now) await setRule.mutateAsync({ name, rule: { ...now, enabled: on } })
+      else toast.error(t('Failed to save rule'))
+      await queryClient.invalidateQueries({ queryKey: ['rss', 'rules'] })
+    } catch (error) {
+      reportFailure(t('Failed to save rule'), error)
+    } finally {
+      setSwitching(null)
+    }
+  }
   const importInput = useRef<HTMLInputElement>(null)
   const [importing, setImporting] = useState(false)
 
@@ -109,6 +153,11 @@ export function RSSRules() {
     const episodes = episodeFilter(editing.rule.episodeFilter ?? '')
     if (episodes === null) {
       toast.error(t('Episode filter'), { description: EPISODE_HELP() })
+      return
+    }
+    const problem = ruleLimitProblem(editing.adding)
+    if (problem) {
+      toast.error(problem)
       return
     }
     const turn = opening.current
@@ -179,7 +228,7 @@ export function RSSRules() {
         <Button variant="outline" size="icon" className="shrink-0" aria-label={t('Export rules')} title={t('Export rules to a file')} disabled={!rules || Object.keys(rules).length === 0} onClick={download}>
           <Download />
         </Button>
-        <Button variant="outline" size="icon" className="shrink-0" aria-label={t('Add rule')} title={withKeys(t('Add rule'), 'N')} data-key="n" onClick={() => open({ name: '', isNew: true, rule: EMPTY_RULE, adding: ruleAdding(EMPTY_RULE) })}>
+        <Button variant="outline" size="icon" className="shrink-0" aria-label={t('Add rule')} title={withKeys(t('Add rule'), 'N')} data-key="n" onClick={() => open(newRule())}>
           <Plus />
         </Button>
         </div>
@@ -195,18 +244,21 @@ export function RSSRules() {
         <p className="py-8 text-center text-sm text-muted-foreground">{t('No matching entries')}</p>
       ) : (
         <ul className="list-lines">
-        {shownRules.map(([name, rule]) => (
+        {shownRules.map(([name, rule]) => {
+          const on = switching?.name === name ? switching.on : rule.enabled
+          return (
           <li key={name} className="flex items-center gap-2 px-2 py-2 hover:bg-muted/60">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{name}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {rule.enabled ? t('On') : t('Off')}{rule.mustContain ? t(' · Must contain: {mustContain}', { mustContain: rule.mustContain }) : ''}
+                  {on ? t('On') : t('Off')}{rule.mustContain ? t(' · Must contain: {mustContain}', { mustContain: rule.mustContain }) : ''}
                 </p>
               </div>
+              <Switch aria-label={name} checked={on} disabled={!!switching} onCheckedChange={(next) => void switchRule(name, next)} />
               <RuleMenu name={name} rule={rule} existing={Object.keys(rules ?? {})} onDelete={() => { opening.current++; setRemoving(name); setRemoveOpen(true) }} onEdit={() => open({
                 name,
                 isNew: false,
-                adding: ruleAdding(rule),
+                adding: ruleAdding(rule, limitsMode),
                 rule: {
                   ...EMPTY_RULE,
                   ...rule,
@@ -215,7 +267,8 @@ export function RSSRules() {
                 },
               })} />
           </li>
-        ))}
+          )
+        })}
         </ul>
       )}
       </div>
@@ -292,6 +345,25 @@ export function RSSRules() {
                 <Input id="rule-ignore" type="number" min={0} step={1} value={editing.rule.ignoreDays ?? 0} onChange={(e) => update({ ignoreDays: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
                 {!editing.isNew && <p className="text-xs text-muted-foreground">{t('Last match: {date}', { date: lastMatchText(editing.rule.lastMatch) })}</p>}
               </div>
+              <div className="@container space-y-3">
+                <div className="grid grid-cols-2 items-end gap-3">
+                  <div className="space-y-1">
+                    <Label htmlFor="rule-dl-limit">{t('Download limit (KiB/s)')}</Label>
+                    <Input id="rule-dl-limit" type="number" min={0} placeholder={t('No limit')} value={editing.adding.dlLimitKiB} onChange={(e) => updateAdding({ dlLimitKiB: e.target.value })} />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="rule-up-limit">{t('Upload limit (KiB/s)')}</Label>
+                    <Input id="rule-up-limit" type="number" min={0} placeholder={t('No limit')} value={editing.adding.upLimitKiB} onChange={(e) => updateAdding({ upLimitKiB: e.target.value })} />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="rule-share-mode">{t('Seeding limits')}</Label>
+                  <select id="rule-share-mode" value={editing.adding.shareLimits.mode} onChange={(e) => updateAdding({ shareLimits: { ...editing.adding.shareLimits, mode: e.target.value as ShareLimitMode } })} className={selectClass}>
+                    <ShareModeOptions />
+                  </select>
+                </div>
+                {editing.adding.shareLimits.mode === 'custom' && <ShareLimitDetails idPrefix="rule-share" form={editing.adding.shareLimits} onChange={(shareLimits) => updateAdding({ shareLimits })} supportsAction={limitAction} warnings={{}} roomy />}
+              </div>
               <div className="flex items-center gap-2">
                 <Checkbox id="rule-regex" checked={editing.rule.useRegex} onCheckedChange={(checked) => update({ useRegex: !!checked })} />
                 <Label htmlFor="rule-regex">{t('Use regular expressions')}</Label>
@@ -303,6 +375,12 @@ export function RSSRules() {
               <fieldset className="space-y-1">
                 <legend className="text-sm font-medium">{t('Feeds')}</legend>
                 {feeds.length === 0 && <p className="text-xs text-muted-foreground">{feedsData ? t('Add a feed first, so this rule has something to match.') : feedsFailed ? t('Couldn\'t load RSS') : t('Loading...')}</p>}
+                {feeds.length > 1 && (
+                  <div className="relative flex items-center gap-2">
+                    <Checkbox id="rule-all-feeds" checked={chosenFeeds === 0 ? false : chosenFeeds === feeds.length ? true : 'indeterminate'} onCheckedChange={toggleAllFeeds} />
+                    <Label htmlFor="rule-all-feeds">{t('All feeds')}</Label>
+                  </div>
+                )}
                 {feeds.map(feed => (
                   <div key={feed.uid} className="flex items-center gap-2">
                     <Checkbox

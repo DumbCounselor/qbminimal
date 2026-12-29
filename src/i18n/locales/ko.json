@@ -86,11 +86,7 @@
   "Search": "검색",
   "Settings": "설정",
   "Torrents": "토렌트",
-  "Add the torrent": "토렌트 추가",
-  "Download {title}": "{title} 다운로드",
   "No articles": "글 없음",
-  "Open article": "글 열기",
-  "Open {title}": "{title} 열기",
   "Read": "읽음",
   "Unread": "읽지 않음",
   "Actions": "작업",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "이름을 바꿀 수 없습니다. 비어 있거나 다른 이름과 같아지는 이름이 있습니다. 빨간색으로 표시됩니다.",
   "Enter a folder. Without one, this entry isn't saved.": "폴더를 입력하세요. 입력하지 않으면 이 항목은 저장되지 않습니다.",
   "Enter the folder to save to.": "저장할 폴더를 입력하세요.",
-  "Searches all your plugins at once. The results show here.": "모든 플러그인을 한 번에 검색합니다. 결과는 여기에 표시됩니다.",
+  "Searches all your plugins at once. The results are shown here.": "모든 플러그인을 한 번에 검색합니다. 결과는 여기에 표시됩니다.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "테마, 언어, 열, 보기, 레이아웃을 qBittorrent에 저장합니다. 휴대폰 설정은 따로 저장됩니다.",
   "Encryption": "암호화",
   "Command": "명령",
@@ -1562,5 +1558,11 @@
   "Card fields": "카드 항목",
   "What each card shows besides its name, status and progress.": "이름, 상태, 진행률 외에 각 카드에 표시할 내용입니다.",
   "Go through a page's fields, buttons and lists": "페이지의 입력란, 버튼, 목록 사이를 이동",
-  "Make a table's column narrower or wider, on its title": "표의 열 너비를 좁히거나 넓히기(열 제목에서)"
+  "Make a table's column narrower or wider, on its title": "표의 열 너비를 좁히거나 넓히기(열 제목에서)",
+  "Selected articles": "선택한 글",
+  "All feeds": "모든 피드",
+  "Unread only": "읽지 않은 글만",
+  "Mark as read": "읽음으로 표시",
+  "No unread articles": "읽지 않은 글 없음",
+  "Create download rule": "다운로드 규칙 만들기"
 }

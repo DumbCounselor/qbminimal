@@ -86,11 +86,7 @@
   "Search": "Пошук",
   "Settings": "Налаштування",
   "Torrents": "Торенти",
-  "Add the torrent": "Додати торент",
-  "Download {title}": "Завантажити {title}",
   "No articles": "Немає статей",
-  "Open article": "Відкрити статтю",
-  "Open {title}": "Відкрити {title}",
   "Read": "Прочитані",
   "Unread": "Непрочитані",
   "Actions": "Дії",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Не вдається перейменувати: деякі назви стали б порожніми або збіглися б з іншими. Їх позначено червоним.",
   "Enter a folder. Without one, this entry isn't saved.": "Вкажіть папку. Без неї цей запис не збережеться.",
   "Enter the folder to save to.": "Вкажіть папку для збереження.",
-  "Searches all your plugins at once. The results show here.": "Шукає одразу в усіх ваших плагінах. Результати з'являться тут.",
+  "Searches all your plugins at once. The results are shown here.": "Шукає одразу в усіх ваших плагінах. Результати з'являться тут.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Зберігає тему, мову, стовпці, вигляди та розташування в qBittorrent. У телефонів свої налаштування.",
   "Encryption": "Шифрування",
   "Command": "Команда",
@@ -1562,5 +1558,11 @@
   "Card fields": "Поля карток",
   "What each card shows besides its name, status and progress.": "Що показує кожна картка, крім назви, стану та прогресу.",
   "Go through a page's fields, buttons and lists": "Перехід по полях, кнопках і списках сторінки",
-  "Make a table's column narrower or wider, on its title": "Звузити або розширити стовпець таблиці, на його заголовку"
+  "Make a table's column narrower or wider, on its title": "Звузити або розширити стовпець таблиці, на його заголовку",
+  "Selected articles": "Вибрані статті",
+  "All feeds": "Усі стрічки",
+  "Unread only": "Лише непрочитані",
+  "Mark as read": "Позначити як прочитане",
+  "No unread articles": "Немає непрочитаних статей",
+  "Create download rule": "Створити правило завантаження"
 }

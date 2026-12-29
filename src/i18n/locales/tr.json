@@ -86,11 +86,7 @@
   "Search": "Arama",
   "Settings": "Ayarlar",
   "Torrents": "Torrentler",
-  "Add the torrent": "Torrenti ekle",
-  "Download {title}": "İndir: {title}",
   "No articles": "Makale yok",
-  "Open article": "Makaleyi aç",
-  "Open {title}": "Aç: {title}",
   "Read": "Okundu",
   "Unread": "Okunmadı",
   "Actions": "Eylemler",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Yeniden adlandırılamıyor: bazı adlar boş ya da başka biriyle aynı olurdu. Bunlar kırmızıyla işaretli.",
   "Enter a folder. Without one, this entry isn't saved.": "Bir klasör girin. Klasör olmadan bu kayıt kaydedilmez.",
   "Enter the folder to save to.": "Kaydedilecek klasörü girin.",
-  "Searches all your plugins at once. The results show here.": "Tüm eklentilerinizde aynı anda arar. Sonuçlar burada görünür.",
+  "Searches all your plugins at once. The results are shown here.": "Tüm eklentilerinizde aynı anda arar. Sonuçlar burada görünür.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Temayı, dili, sütunları, görünümleri ve yerleşimi qBittorrent'te tutar. Telefonların kendi ayarları vardır.",
   "Encryption": "Şifreleme",
   "Command": "Komut",
@@ -1562,5 +1558,11 @@
   "Card fields": "Kart alanları",
   "What each card shows besides its name, status and progress.": "Her kartın ad, durum ve ilerleme dışında gösterdikleri.",
   "Go through a page's fields, buttons and lists": "Bir sayfanın alanları, düğmeleri ve listeleri arasında gezin",
-  "Make a table's column narrower or wider, on its title": "Tablo sütununu daralt veya genişlet, başlığının üzerindeyken"
+  "Make a table's column narrower or wider, on its title": "Tablo sütununu daralt veya genişlet, başlığının üzerindeyken",
+  "Selected articles": "Seçili makaleler",
+  "All feeds": "Tüm beslemeler",
+  "Unread only": "Yalnızca okunmamışlar",
+  "Mark as read": "Okundu olarak işaretle",
+  "No unread articles": "Okunmamış makale yok",
+  "Create download rule": "İndirme kuralı oluştur"
 }

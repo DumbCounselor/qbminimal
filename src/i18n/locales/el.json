@@ -86,11 +86,7 @@
   "Search": "Αναζήτηση",
   "Settings": "Ρυθμίσεις",
   "Torrents": "Torrents",
-  "Add the torrent": "Προσθήκη του torrent",
-  "Download {title}": "Λήψη του {title}",
   "No articles": "Κανένα άρθρο",
-  "Open article": "Άνοιγμα άρθρου",
-  "Open {title}": "Άνοιγμα του {title}",
   "Read": "Αναγνωσμένο",
   "Unread": "Μη αναγνωσμένα",
   "Actions": "Ενέργειες",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Δεν είναι δυνατή η μετονομασία: κάποια ονόματα θα ήταν κενά ή ίδια με άλλο. Επισημαίνονται με κόκκινο.",
   "Enter a folder. Without one, this entry isn't saved.": "Εισαγάγετε έναν φάκελο. Χωρίς αυτόν, η καταχώριση δεν αποθηκεύεται.",
   "Enter the folder to save to.": "Εισαγάγετε τον φάκελο αποθήκευσης.",
-  "Searches all your plugins at once. The results show here.": "Αναζητά σε όλα τα πρόσθετά σας ταυτόχρονα. Τα αποτελέσματα εμφανίζονται εδώ.",
+  "Searches all your plugins at once. The results are shown here.": "Αναζητά σε όλα τα πρόσθετά σας ταυτόχρονα. Τα αποτελέσματα εμφανίζονται εδώ.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Κρατά το θέμα, τη γλώσσα, τις στήλες, τις προβολές και τη διάταξη στο qBittorrent. Τα τηλέφωνα έχουν τις δικές τους ρυθμίσεις.",
   "Encryption": "Κρυπτογράφηση",
   "Command": "Εντολή",
@@ -1562,5 +1558,11 @@
   "Card fields": "Πεδία καρτών",
   "What each card shows besides its name, status and progress.": "Τι δείχνει κάθε κάρτα εκτός από όνομα, κατάσταση και πρόοδο.",
   "Go through a page's fields, buttons and lists": "Μετακίνηση στα πεδία, τα κουμπιά και τις λίστες μιας σελίδας",
-  "Make a table's column narrower or wider, on its title": "Στένεμα ή φάρδεμα μιας στήλης του πίνακα, στον τίτλο της"
+  "Make a table's column narrower or wider, on its title": "Στένεμα ή φάρδεμα μιας στήλης του πίνακα, στον τίτλο της",
+  "Selected articles": "Επιλεγμένα άρθρα",
+  "All feeds": "Όλες οι ροές",
+  "Unread only": "Μόνο μη αναγνωσμένα",
+  "Mark as read": "Σήμανση ως αναγνωσμένου",
+  "No unread articles": "Κανένα μη αναγνωσμένο άρθρο",
+  "Create download rule": "Δημιουργία κανόνα λήψης"
 }

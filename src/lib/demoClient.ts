@@ -2,8 +2,6 @@ import type {
   Cookie,
   LogEntry,
   PeerLogEntry,
-  RSSFeed,
-  RSSItem,
   RSSRule,
   SearchResult,
   Torrent,
@@ -20,6 +18,7 @@ import { isApiAtLeast } from './apiVersion'
 import { categoryParams, type CategoryExtras } from './categoryOptions'
 import { currentLanguage, qbittorrentLocale } from '@/i18n'
 import type { MainDataUpdate, ServerState } from './mainData'
+import { getRSSParent, isInFolder, joinRSSPath, readRSSTree, type RawArticle, type RawFeed, type RawRSSTree } from './rss'
 import { STAND_INS } from './incognito'
 import type { PrefDef } from './preferences'
 import type { ShareLimits } from './shareLimits'
@@ -286,20 +285,26 @@ async function samplePreferences(): Promise<Record<string, unknown>> {
 }
 
 // With a long torrent list (as by default) many feeds, articles and download rules too; with just a
-// few torrents (?torrents=13) two feeds of four articles.
+// few torrents (?torrents=13) three feeds of four articles, two of them in a folder.
 const MANY = DEMO_COUNT > 40
-const FEEDS: { feed: RSSFeed; articles: RSSItem[] }[] = [
-  { name: 'Distro releases', url: 'https://example.org/distros.xml' },
-  { name: 'Open movies', url: 'https://example.org/movies.xml' },
-  ...(MANY ? Array.from({ length: 30 }, (_, i) => ({ name: `Feed ${i + 3}`, url: `https://example.org/feed-${i + 3}.xml` })) : []),
-].map(({ name, url }, index) => {
+type DemoFeed = RawFeed & { path: string; articles: RawArticle[] }
+function demoFeed(path: string, url: string, index: number, count = MANY ? 80 : 4): DemoFeed {
   const uid = `{demo-feed-${index}}`
-  const articles: RSSItem[] = Array.from({ length: MANY ? 80 : 4 }, (_, n) => ({
-    id: `${uid}-${n}`, feedUID: uid, title: `${name}: item ${n + 1}`, torrentUrl: `https://example.org/${index}/${n}.torrent`,
-    date: new Date((NOW - n * 86400) * 1000).toUTCString(), isRead: n > 1,
-  }))
-  return { feed: { uid, path: name, url, title: name, unreadCount: articles.filter(a => !a.isRead).length, hasError: false }, articles }
-})
+  const title = path.includes('://') ? new URL(url).hostname : path.split('\\').at(-1)!
+  return {
+    path, uid, url, title,
+    articles: Array.from({ length: count }, (_, n) => ({
+      id: `${uid}-${n}`, title: `${title}: item ${n + 1}`, torrentURL: `https://example.org/${index}/${n}.torrent`, link: `https://example.org/${index}/${n}`, author: index ? undefined : 'Release team',
+      date: new Date((NOW - n * 86400) * 1000).toUTCString(), isRead: n > 1,
+    })),
+  }
+}
+const DEMO_FEEDS = [
+  demoFeed('Distro releases', 'https://example.org/distros.xml', 0),
+  demoFeed('Movies\\Open movies', 'https://example.org/movies.xml', 1),
+  demoFeed('Movies\\Short films', 'https://example.org/shorts.xml', 2),
+  ...(MANY ? Array.from({ length: 30 }, (_, i) => demoFeed(`Feed ${i + 4}`, `https://example.org/feed-${i + 4}.xml`, i + 3)) : []),
+]
 
 // One result per sample torrent, so the long torrent list also gives a long list of results.
 const SEARCH_HITS: SearchResult[] = demoTorrents().map((t, i) => ({
@@ -321,7 +326,9 @@ class DemoClient implements ApiClient {
   private searches: { id: number; endsAt: number }[] = []
   // Tags made in the filters, before any torrent has them.
   private madeTags = new Set<string>()
-  private feeds = FEEDS
+  private feeds = DEMO_FEEDS
+  private rssFolders = ['Movies']
+  private feedCount = DEMO_FEEDS.length
   // The names of .torrent files read on Add, which sends only their hash when files are chosen.
   private readNames = new Map<string, string>()
   private rules: Record<string, RSSRule> = MANY ? Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`Rule ${i + 1}`, { enabled: i % 3 > 0, mustContain: `show ${i + 1}` } as RSSRule])) : {}
@@ -460,7 +467,7 @@ class DemoClient implements ApiClient {
   // What a link's torrent is called: as the search result, article or magnet link says.
   private nameFor(url: string): string {
     return SEARCH_HITS.find(hit => hit.fileUrl === url)?.fileName
-      ?? FEEDS.flatMap(f => f.articles).find(article => article.torrentUrl === url)?.title
+      ?? this.feeds.flatMap(f => f.articles).find(article => article.torrentURL === url)?.title
       ?? this.readNames.get(url)
       ?? (/^magnet:/i.test(url) ? new URLSearchParams(url.slice(url.indexOf('?') + 1)).get('dn') || /btih:([^&]+)/i.exec(url)?.[1] || url : url.split('/').pop()?.replace(/\.torrent$/i, '') || url)
   }
@@ -483,10 +490,6 @@ class DemoClient implements ApiClient {
   async getTorrentsInfo() {
     const unfinished = this.torrents.filter(t => t.progress < 1)
     return this.torrents.map(t => toTorrent(t, 1, unfinished.indexOf(t) + 1))
-  }
-
-  async addTorrentUrl(url: string, options: { savePath?: string; category?: string } = {}) {
-    return this.addTorrents({ urls: url, category: options.category ?? '', ...(options.savePath && { savepath: options.savePath }) }, [])
   }
 
   async parseMetadata(files: File[]) {
@@ -689,20 +692,58 @@ class DemoClient implements ApiClient {
   async getTorrentCreatorTasks() { return this.creatorTasks }
   async deleteTorrentCreatorTask(taskID: string) { this.creatorTasks = this.creatorTasks.filter(task => task.taskID !== taskID) }
 
-  async getRSS() { return { feeds: this.feeds.map(f => f.feed), folders: [], articles: Object.fromEntries(this.feeds.map(f => [f.feed.uid, f.articles])) } }
-  async addRSSFeed() {}
-  async addRSSFolder() {}
-  async removeRSSFeed() {}
-  async moveRSSItem() {}
+  async getRSS() {
+    const tree: RawRSSTree = {}
+    // The part of the tree a path is in. A folder comes before what's in it.
+    const place = (path: string) => getRSSParent(path).split('\\').filter(Boolean).reduce<RawRSSTree>((level, name) => level[name] as RawRSSTree, tree)
+    const name = (path: string) => path.split('\\').at(-1)!
+    for (const path of [...this.rssFolders].sort((a, b) => a.split('\\').length - b.split('\\').length)) place(path)[name(path)] = {}
+    for (const { path, ...feed } of this.feeds) place(path)[name(path)] = feed
+    return readRSSTree(tree)
+  }
+  // As qBittorrent refuses it: a name that's taken, or a folder that's gone.
+  private checkRSSPath(path: string) {
+    if (this.rssFolders.includes(path) || this.feeds.some(feed => feed.path === path)) throw new Error('RSS item with given path already exists')
+    const parent = getRSSParent(path)
+    if (parent && !this.rssFolders.includes(parent)) throw new Error('Parent folder doesn\'t exist')
+  }
+  private checkRSSURL(url: string) {
+    if (this.feeds.some(feed => feed.url === url)) throw new Error('RSS feed with given URL already exists')
+  }
+  async addRSSFeed(url: string, folder = '') {
+    const path = joinRSSPath(folder, url.replaceAll('\\', '/'))
+    this.checkRSSURL(url)
+    this.checkRSSPath(path)
+    this.feeds = [...this.feeds, demoFeed(path, url, this.feedCount++, 4)]
+  }
+  async addRSSFolder(path: string) {
+    this.checkRSSPath(path)
+    this.rssFolders = [...this.rssFolders, path]
+  }
+  async removeRSSFeed(path: string) {
+    const stays = (other: string) => other !== path && !isInFolder(other, path)
+    this.rssFolders = this.rssFolders.filter(stays)
+    this.feeds = this.feeds.filter(feed => stays(feed.path))
+  }
+  // A folder takes along what's in it.
+  async moveRSSItem(itemPath: string, destPath: string) {
+    this.checkRSSPath(destPath)
+    const moved = (path: string) => (path === itemPath || isInFolder(path, itemPath) ? destPath + path.slice(itemPath.length) : path)
+    this.rssFolders = this.rssFolders.map(moved)
+    this.feeds = this.feeds.map(feed => ({ ...feed, path: moved(feed.path) }))
+  }
   async refreshRSSItem() {}
-  async setRSSFeedURL() {}
-  async setRSSFeedRefreshInterval() {}
+  async setRSSFeedURL(path: string, url: string) {
+    this.checkRSSURL(url)
+    this.feeds = this.feeds.map(feed => (feed.path === path ? { ...feed, url } : feed))
+  }
+  async setRSSFeedRefreshInterval(path: string, refreshInterval: number) {
+    this.feeds = this.feeds.map(feed => (feed.path === path ? { ...feed, refreshInterval } : feed))
+  }
   async markAsRead(itemPath: string, articleId?: string) {
-    this.feeds = this.feeds.map(({ feed, articles }) => {
-      if (itemPath && feed.path !== itemPath) return { feed, articles }
-      const read = articles.map(article => (articleId === undefined || article.id === articleId ? { ...article, isRead: true } : article))
-      return { feed: { ...feed, unreadCount: read.filter(article => !article.isRead).length }, articles: read }
-    })
+    this.feeds = this.feeds.map(feed => (feed.path === itemPath || isInFolder(feed.path, itemPath)
+      ? { ...feed, articles: feed.articles.map(article => (articleId === undefined || article.id === articleId ? { ...article, isRead: true } : article)) }
+      : feed))
   }
   async getRSSRules() { return { ...this.rules } }
   async setRSSRule(name: string, rule: RSSRule) { this.rules = { ...this.rules, [name]: rule } }

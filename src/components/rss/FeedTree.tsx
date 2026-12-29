@@ -1,25 +1,29 @@
+import type { KeyboardEvent } from 'react'
 import { foldCase } from '@/lib/collate'
 import { copyAndSay } from '@/components/CopyButton'
-import { CheckCheck, Clock, Copy, Folder, FolderInput, Link, MoreVertical, Pencil, RefreshCw, Trash2, type LucideIcon } from 'lucide-react'
+import { CheckCheck, Clock, Copy, Folder, FolderInput, Link, Pencil, RefreshCw, Trash2, type LucideIcon } from 'lucide-react'
 import { SlidingCountText } from '@/components/SlidingCount'
-import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { RowMenu } from '@/components/RowMenu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { useApiFeature } from '@/hooks/useApi'
-import { getRSSParent } from '@/lib/rss'
+import { folderSource, getRSSParent } from '@/lib/rss'
 import { cn } from '@/lib/utils'
 import type { RSSFeed } from '@/types'
 import { rssName, type Prompt } from './rssActions'
 import { t } from '@/i18n'
 
 const STEP = 12
+const ROW = 'flex cursor-pointer gap-1 px-2 py-2 outline-hidden hover:bg-muted/60 focus-visible:bg-muted/60'
+const SELECTED = 'bg-muted hover:bg-muted'
 
 interface FeedTreeProps {
   feeds: RSSFeed[]
   folders: string[]
+  // The feed's uid, or a folder's folderSource.
   selected: string | null
   // Shows the matching feeds by name or address, without their folders.
   search?: string
-  onSelect: (uid: string) => void
+  onSelect: (source: string) => void
   onRefresh: (path: string, label: string) => void
   onMarkRead: (path: string) => void
   onPrompt: (prompt: Prompt) => void
@@ -30,28 +34,26 @@ export function FeedTree({ feeds, folders, selected, search = '', onSelect, onRe
   // qBittorrent before 5.2 has one refresh time for all feeds, in Settings.
   const canSetInterval = useApiFeature('feedInterval')
   const menu = (label: string, items: [text: string, icon: LucideIcon, run: () => void, danger?: boolean, disabled?: boolean][]) => (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="size-7 shrink-0" aria-label={t('Actions for {label}', { label })} title={t('Actions')} onClick={(e) => e.stopPropagation()}>
-          <MoreVertical className="size-4" />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-        {items.map(([text, Icon, run, danger, disabled]) => <DropdownMenuItem key={text} disabled={disabled} variant={danger ? 'destructive' : 'default'} onClick={run}><Icon className="size-4" />{text}</DropdownMenuItem>)}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <RowMenu label={label}>
+      {items.map(([text, Icon, run, danger, disabled]) => <DropdownMenuItem key={text} disabled={disabled} variant={danger ? 'destructive' : 'default'} onClick={run}><Icon className="size-4" />{text}</DropdownMenuItem>)}
+    </RowMenu>
   )
+
+  // A row that shows its articles when picked.
+  const picks = (source: string) => ({
+    role: 'button',
+    tabIndex: 0,
+    'aria-pressed': selected === source,
+    onClick: () => onSelect(source),
+    // Not from the menu's button or the menu, whose keys come through here too.
+    onKeyDown: (e: KeyboardEvent) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(source) } },
+  })
 
   const feedRow = (feed: RSSFeed, depth: number) => (
     <li key={feed.uid}>
       <div
-        role="button"
-        tabIndex={0}
-        aria-pressed={selected === feed.uid}
-        onClick={() => onSelect(feed.uid)}
-        // Not from the menu's button or the menu, whose keys come through here too.
-        onKeyDown={(e) => { if (e.target !== e.currentTarget) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(feed.uid) } }}
-        className={cn('flex cursor-pointer items-start gap-1 px-2 py-2 outline-hidden hover:bg-muted/60 focus-visible:bg-muted/60', selected === feed.uid && 'bg-muted hover:bg-muted')}
+        {...picks(feed.uid)}
+        className={cn(ROW, 'items-start', selected === feed.uid && SELECTED)}
         style={{ marginInlineStart: depth * STEP }}
       >
         <span className="min-w-0 flex-1">
@@ -87,7 +89,7 @@ export function FeedTree({ feeds, folders, selected, search = '', onSelect, onRe
     <>
       {folders.filter(path => getRSSParent(path) === parent).map(path => (
         <li key={`folder:${path}`}>
-          <div className="flex items-center gap-1 px-2 py-2 text-sm font-medium" style={{ marginInlineStart: depth * STEP }}>
+          <div {...picks(folderSource(path))} className={cn(ROW, 'items-center text-sm font-medium', selected === folderSource(path) && SELECTED)} style={{ marginInlineStart: depth * STEP }}>
             <Folder className="size-4 text-yellow-500" />
             <span className="min-w-0 flex-1 truncate">{rssName(path)}</span>
             {menu(t('folder {name}', { name: rssName(path) }), [

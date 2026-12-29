@@ -86,11 +86,7 @@
   "Search": "Sök",
   "Settings": "Inställningar",
   "Torrents": "Torrenter",
-  "Add the torrent": "Lägg till torrenten",
-  "Download {title}": "Ladda ner {title}",
   "No articles": "Inga artiklar",
-  "Open article": "Öppna artikel",
-  "Open {title}": "Öppna {title}",
   "Read": "Läst",
   "Unread": "Oläst",
   "Actions": "Åtgärder",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Kan inte byta namn: vissa namn skulle bli tomma eller samma som ett annat. De är markerade i rött.",
   "Enter a folder. Without one, this entry isn't saved.": "Ange en mapp. Utan den sparas inte posten.",
   "Enter the folder to save to.": "Ange mappen att spara i.",
-  "Searches all your plugins at once. The results show here.": "Söker i alla dina plugin samtidigt. Resultaten visas här.",
+  "Searches all your plugins at once. The results are shown here.": "Söker i alla dina plugin samtidigt. Resultaten visas här.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Sparar tema, språk, kolumner, vyer och layout i qBittorrent. Telefoner har egna inställningar.",
   "Encryption": "Kryptering",
   "Command": "Kommando",
@@ -1562,5 +1558,11 @@
   "Card fields": "Fält på korten",
   "What each card shows besides its name, status and progress.": "Vad varje kort visar utöver namn, status och framsteg.",
   "Go through a page's fields, buttons and lists": "Gå genom en sidas fält, knappar och listor",
-  "Make a table's column narrower or wider, on its title": "Gör en tabellkolumn smalare eller bredare, på dess rubrik"
+  "Make a table's column narrower or wider, on its title": "Gör en tabellkolumn smalare eller bredare, på dess rubrik",
+  "Selected articles": "Markerade artiklar",
+  "All feeds": "Alla flöden",
+  "Unread only": "Endast olästa",
+  "Mark as read": "Markera som läst",
+  "No unread articles": "Inga olästa artiklar",
+  "Create download rule": "Skapa nedladdningsregel"
 }

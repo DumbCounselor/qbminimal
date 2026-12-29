@@ -48,8 +48,8 @@ describe('what the demo keeps', () => {
     await demoClient.downloadSearchTorrent(hit.fileUrl)
     expect(await names()).toContain(hit.fileName)
     const article = Object.values((await demoClient.getRSS()).articles).flat()[0]
-    await demoClient.addTorrentUrl(article.torrentUrl!)
-    await demoClient.addTorrentUrl(`magnet:?xt=urn:btih:${'a'.repeat(40)}&dn=Some+name`)
+    await demoClient.addTorrents({ urls: article.torrentUrl! }, [])
+    await demoClient.addTorrents({ urls: `magnet:?xt=urn:btih:${'a'.repeat(40)}&dn=Some+name` }, [])
     expect(await names()).toEqual(expect.arrayContaining([article.title, 'Some name']))
   })
 
@@ -86,5 +86,22 @@ describe('demo details', () => {
       expect([tracker.url, tracker.num_seeds]).toEqual([torrent.tracker, torrent.num_complete])
     }
     expect(seen.size).toBeGreaterThan(5)
+  })
+})
+
+describe('demo feeds', () => {
+  it('keeps folders and what is moved into them', async () => {
+    const paths = async () => { const { feeds, folders } = await demoClient.getRSS(); return [...folders, ...feeds.map(feed => feed.path)] }
+    await demoClient.addRSSFolder('Linux')
+    await demoClient.moveRSSItem('Distro releases', 'Linux\\Distro releases')
+    expect(await paths()).toEqual(expect.arrayContaining(['Linux', 'Linux\\Distro releases']))
+    // A folder takes its feeds along, and a taken name is refused.
+    await demoClient.moveRSSItem('Linux', 'Movies\\Unix')
+    expect(await paths()).toEqual(expect.arrayContaining(['Movies\\Unix', 'Movies\\Unix\\Distro releases']))
+    await expect(demoClient.addRSSFolder('Movies')).rejects.toThrow('already exists')
+    await demoClient.addRSSFeed('https://a.test/feed', 'Movies')
+    expect((await demoClient.getRSS()).feeds.find(feed => feed.url === 'https://a.test/feed')).toMatchObject({ title: 'a.test', unreadCount: 2 })
+    await demoClient.removeRSSFeed('Movies')
+    expect((await paths()).filter(path => path.startsWith('Movies'))).toEqual([])
   })
 })

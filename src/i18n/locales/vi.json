@@ -86,11 +86,7 @@
   "Search": "Tìm kiếm",
   "Settings": "Cài đặt",
   "Torrents": "Torrent",
-  "Add the torrent": "Thêm torrent",
-  "Download {title}": "Tải xuống {title}",
   "No articles": "Không có bài viết",
-  "Open article": "Mở bài viết",
-  "Open {title}": "Mở {title}",
   "Read": "Đã đọc",
   "Unread": "Chưa đọc",
   "Actions": "Thao tác",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Không thể đổi tên: một số tên sẽ trống hoặc trùng với tên khác. Chúng được đánh dấu màu đỏ.",
   "Enter a folder. Without one, this entry isn't saved.": "Nhập một thư mục. Nếu không có, mục này sẽ không được lưu.",
   "Enter the folder to save to.": "Nhập thư mục để lưu vào.",
-  "Searches all your plugins at once. The results show here.": "Tìm trong tất cả plugin của bạn cùng lúc. Kết quả hiển thị ở đây.",
+  "Searches all your plugins at once. The results are shown here.": "Tìm trong tất cả plugin của bạn cùng lúc. Kết quả hiển thị ở đây.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Lưu chủ đề, ngôn ngữ, cột, chế độ xem và bố cục trong qBittorrent. Điện thoại có cài đặt riêng.",
   "Encryption": "Mã hóa",
   "Command": "Lệnh",
@@ -1562,5 +1558,11 @@
   "Card fields": "Trường trên thẻ",
   "What each card shows besides its name, status and progress.": "Những gì mỗi thẻ hiển thị ngoài tên, trạng thái và tiến độ.",
   "Go through a page's fields, buttons and lists": "Di chuyển qua các ô nhập, nút và danh sách của trang",
-  "Make a table's column narrower or wider, on its title": "Thu hẹp hoặc mở rộng cột của bảng, trên tiêu đề cột"
+  "Make a table's column narrower or wider, on its title": "Thu hẹp hoặc mở rộng cột của bảng, trên tiêu đề cột",
+  "Selected articles": "Bài viết đã chọn",
+  "All feeds": "Tất cả nguồn cấp",
+  "Unread only": "Chỉ chưa đọc",
+  "Mark as read": "Đánh dấu đã đọc",
+  "No unread articles": "Không có bài viết chưa đọc",
+  "Create download rule": "Tạo quy tắc tải xuống"
 }

@@ -86,11 +86,7 @@
   "Search": "Cari",
   "Settings": "Pengaturan",
   "Torrents": "Torrent",
-  "Add the torrent": "Tambahkan torrent",
-  "Download {title}": "Unduh {title}",
   "No articles": "Tidak ada artikel",
-  "Open article": "Buka artikel",
-  "Open {title}": "Buka {title}",
   "Read": "Dibaca",
   "Unread": "Belum dibaca",
   "Actions": "Tindakan",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Tidak dapat mengganti nama: beberapa nama akan kosong atau sama dengan yang lain. Nama tersebut ditandai merah.",
   "Enter a folder. Without one, this entry isn't saved.": "Masukkan folder. Tanpanya, entri ini tidak disimpan.",
   "Enter the folder to save to.": "Masukkan folder tujuan penyimpanan.",
-  "Searches all your plugins at once. The results show here.": "Mencari di semua plugin Anda sekaligus. Hasilnya muncul di sini.",
+  "Searches all your plugins at once. The results are shown here.": "Mencari di semua plugin Anda sekaligus. Hasilnya muncul di sini.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Menyimpan tema, bahasa, kolom, tampilan, dan tata letak di qBittorrent. Ponsel punya pengaturan sendiri.",
   "Encryption": "Enkripsi",
   "Command": "Perintah",
@@ -1562,5 +1558,11 @@
   "Card fields": "Bidang kartu",
   "What each card shows besides its name, status and progress.": "Yang ditampilkan setiap kartu selain nama, status, dan progres.",
   "Go through a page's fields, buttons and lists": "Telusuri bidang, tombol, dan daftar di halaman",
-  "Make a table's column narrower or wider, on its title": "Persempit atau perlebar kolom tabel, pada judulnya"
+  "Make a table's column narrower or wider, on its title": "Persempit atau perlebar kolom tabel, pada judulnya",
+  "Selected articles": "Artikel yang dipilih",
+  "All feeds": "Semua feed",
+  "Unread only": "Hanya yang belum dibaca",
+  "Mark as read": "Tandai sudah dibaca",
+  "No unread articles": "Tidak ada artikel yang belum dibaca",
+  "Create download rule": "Buat aturan unduhan"
 }

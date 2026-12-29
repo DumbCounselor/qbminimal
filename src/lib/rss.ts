@@ -1,7 +1,7 @@
 import { compareNumbered } from './collate'
 import type { RSSFeed, RSSItem } from '@/types'
 
-interface RawArticle {
+export interface RawArticle {
   id: string
   title: string
   date?: string
@@ -12,7 +12,7 @@ interface RawArticle {
   isRead?: boolean
 }
 
-interface RawFeed {
+export interface RawFeed {
   uid: string
   url: string
   title?: string
@@ -50,8 +50,8 @@ const inOrder = (tree: RawRSSTree) => Object.entries(tree).sort(([a, one], [b, o
 
 // Sort articles by date, newest first, because qBittorrent lists articles in no specific order.
 // Articles without a readable date go last.
-const timeOf = ({ date }: RawArticle) => Date.parse(date ?? '') || 0
-const newestFirst = (articles: RawArticle[]) => articles
+const timeOf = ({ date }: { date?: string }) => Date.parse(date ?? '') || 0
+const newestFirst = <T extends { date?: string }>(articles: T[]) => articles
   .map(article => ({ article, time: timeOf(article) }))
   .sort((a, b) => b.time - a.time)
   .map(({ article }) => article)
@@ -117,6 +117,66 @@ export function readRSSTree(tree: RawRSSTree): RSSData {
     articles: Object.fromEntries(flat.map(({ feed, articles }) => [feed.uid, articles])),
   }
 }
+
+// The same article can come from several feeds, each with its own ID for it, so it's told by its link too.
+const sameArticle = (article: RSSItem) => [article.id, article.torrentUrl || article.url, article.title].join('\n')
+
+const byArticle = new WeakMap<RSSData, Map<string, RSSItem[]>>()
+function copiesByArticle(data: RSSData): Map<string, RSSItem[]> {
+  let copies = byArticle.get(data)
+  if (!copies) {
+    copies = new Map()
+    for (const { uid } of data.feeds) {
+      for (const article of data.articles[uid] ?? []) {
+        const key = sameArticle(article)
+        const known = copies.get(key)
+        if (known) known.push(article)
+        else copies.set(key, [article])
+      }
+    }
+    byArticle.set(data, copies)
+  }
+  return copies
+}
+
+// This article in every feed that has it.
+export const articleCopies = (data: RSSData | undefined, article: RSSItem): RSSItem[] => (data && copiesByArticle(data).get(sameArticle(article))) ?? [article]
+
+// Whether a feed or folder is somewhere in this folder. '' is the top level, which has them all.
+export const isInFolder = (path: string, folder: string) => folder === '' || path.startsWith(`${folder}\\`)
+
+// The articles of every feed in a folder, or of all feeds, newest first, each one once. Read in one feed is read.
+export function allArticles(data: RSSData, folder = ''): RSSItem[] {
+  const inside = new Set(data.feeds.filter(feed => isInFolder(feed.path, folder)).map(feed => feed.uid))
+  return newestFirst([...copiesByArticle(data).values()].flatMap(copies => {
+    const article = copies.find(copy => inside.has(copy.feedUID))
+    if (!article) return []
+    return [!article.isRead && copies.some(copy => copy.isRead) ? { ...article, isRead: true } : article]
+  }))
+}
+
+// What the feed list and picker name a folder by, where a feed goes by its uid.
+const FOLDER = 'folder:'
+export const folderSource = (path: string) => FOLDER + path
+export const sourceFolder = (source: string | null) => (source?.startsWith(FOLDER) ? source.slice(FOLDER.length) : null)
+
+// Names an article among those of every feed: two feeds may use the same ID for different ones.
+export const articleKey = (article: RSSItem) => `${article.feedUID}\n${article.id}`
+
+const summaries = new WeakMap<RSSItem, string>()
+// An article's summary as text. Read once it's needed: with many feeds, reading them all takes long.
+export function articleSummary(article: RSSItem): string {
+  if (!article.description) return ''
+  const known = summaries.get(article)
+  if (known !== undefined) return known
+  const text = plainText(article.description)
+  summaries.set(article, text)
+  return text
+}
+
+// What a rule made from an article has to contain. Brackets and | mean something else to
+// qBittorrent there, so they become spaces, which part the words that all have to be there.
+export const ruleTextFrom = (title: string) => title.replace(/[[\]|]+/g, ' ').replace(/\s+/g, ' ').trim()
 
 // Only the start of a summary shows, so a very long one isn't read whole.
 const SUMMARY_LENGTH = 5000

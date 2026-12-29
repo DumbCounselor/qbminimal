@@ -86,11 +86,7 @@
   "Search": "खोजें",
   "Settings": "सेटिंग",
   "Torrents": "टोरेंट",
-  "Add the torrent": "टोरेंट जोड़ें",
-  "Download {title}": "{title} डाउनलोड करें",
   "No articles": "कोई लेख नहीं",
-  "Open article": "लेख खोलें",
-  "Open {title}": "{title} खोलें",
   "Read": "पढ़ा गया",
   "Unread": "अपठित",
   "Actions": "कार्रवाइयाँ",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "नाम नहीं बदला जा सकता: कुछ नाम खाली या किसी दूसरे के समान हो जाएँगे। वे लाल रंग में चिह्नित हैं।",
   "Enter a folder. Without one, this entry isn't saved.": "एक फ़ोल्डर दर्ज करें। इसके बिना यह प्रविष्टि सहेजी नहीं जाती।",
   "Enter the folder to save to.": "वह फ़ोल्डर दर्ज करें जिसमें सहेजना है।",
-  "Searches all your plugins at once. The results show here.": "आपके सभी प्लगइन में एक साथ खोजता है। परिणाम यहाँ दिखते हैं।",
+  "Searches all your plugins at once. The results are shown here.": "आपके सभी प्लगइन में एक साथ खोजता है। परिणाम यहाँ दिखते हैं।",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "थीम, भाषा, कॉलम, दृश्य और लेआउट को qBittorrent में रखता है। फ़ोन की अपनी अलग सेटिंग होती हैं।",
   "Encryption": "गोपनीयकरण",
   "Command": "कमांड",
@@ -1562,5 +1558,11 @@
   "Card fields": "कार्ड के फ़ील्ड",
   "What each card shows besides its name, status and progress.": "नाम, स्थिति और प्रगति के अलावा हर कार्ड क्या दिखाता है।",
   "Go through a page's fields, buttons and lists": "पेज के फ़ील्ड, बटन और सूचियों में जाएँ",
-  "Make a table's column narrower or wider, on its title": "तालिका का कॉलम सँकरा या चौड़ा करें, उसके शीर्षक पर"
+  "Make a table's column narrower or wider, on its title": "तालिका का कॉलम सँकरा या चौड़ा करें, उसके शीर्षक पर",
+  "Selected articles": "चुने गए लेख",
+  "All feeds": "सभी फ़ीड",
+  "Unread only": "केवल अपठित",
+  "Mark as read": "पढ़ा हुआ मार्क करें",
+  "No unread articles": "कोई अपठित लेख नहीं",
+  "Create download rule": "डाउनलोड नियम बनाएँ"
 }

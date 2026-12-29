@@ -6,7 +6,7 @@ import { pressedKey } from '@/lib/shortcutKeys'
 export const KEY_TAKING_LAYERS = '[role="dialog"]:not([data-keeps-swipes]), [role="menu"]'
 
 // Keys typed into a field, or pressed while a dialog or menu is open, aren't list shortcuts.
-function isListShortcut(event: KeyboardEvent) {
+export function isListShortcut(event: KeyboardEvent) {
   const target = event.target as HTMLElement
   if (target.closest?.('input, textarea, select, [contenteditable="true"]')) return false
   return !document.querySelector(KEY_TAKING_LAYERS)

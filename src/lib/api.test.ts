@@ -117,7 +117,7 @@ it('asks for all peers after another torrent, as qBittorrent remembers one list 
 
 it('takes a proxy\'s web page for a failure, even with status 200', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => new Response('<!DOCTYPE html><html>Sign in</html>')))
-  await expect(qbitClient.addTorrentUrl('magnet:?xt=1')).rejects.toThrow()
+  await expect(qbitClient.addTorrents({ urls: 'magnet:?xt=1' }, [])).rejects.toThrow()
   await expect(qbitClient.login('u', 'p')).rejects.toThrow('status 200')
   await expect(qbitClient.logout()).rejects.toThrow('status 200')
 })

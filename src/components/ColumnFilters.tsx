@@ -131,7 +131,7 @@ function ColumnFilterEditor({ target, filter, onApply }: { target: FilterTarget;
                 const on = chosen.includes(option.value)
                 return (
                   <li key={option.value}>
-                    <label htmlFor={optionId} className="flex cursor-pointer items-center gap-2 rounded-sm px-1 py-1 text-sm hover:bg-accent">
+                    <label htmlFor={optionId} className="relative flex cursor-pointer items-center gap-2 rounded-sm px-1 py-1 text-sm hover:bg-accent">
                       <Checkbox id={optionId} checked={on} onCheckedChange={() => setChosen(current => (on ? current.filter(v => v !== option.value) : [...current, option.value]))} />
                       <span className="min-w-0 flex-1 truncate">{valueLabel(option.value)}</span>
                       <span className="text-xs text-muted-foreground tabular-nums">{option.count}</span>

@@ -86,11 +86,7 @@
   "Search": "Cerca",
   "Settings": "Impostazioni",
   "Torrents": "Torrent",
-  "Add the torrent": "Aggiungi il torrent",
-  "Download {title}": "Scarica {title}",
   "No articles": "Nessun articolo",
-  "Open article": "Apri articolo",
-  "Open {title}": "Apri {title}",
   "Read": "Letto",
   "Unread": "Non letto",
   "Actions": "Azioni",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Impossibile rinominare: alcuni nomi sarebbero vuoti o uguali a un altro. Sono evidenziati in rosso.",
   "Enter a folder. Without one, this entry isn't saved.": "Inserisci una cartella. Senza, questa voce non viene salvata.",
   "Enter the folder to save to.": "Inserisci la cartella in cui salvare.",
-  "Searches all your plugins at once. The results show here.": "Cerca in tutti i tuoi plugin contemporaneamente. I risultati compaiono qui.",
+  "Searches all your plugins at once. The results are shown here.": "Cerca in tutti i tuoi plugin contemporaneamente. I risultati compaiono qui.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Conserva tema, lingua, colonne, viste e disposizione in qBittorrent. I telefoni hanno impostazioni proprie.",
   "Encryption": "Criptazione",
   "Command": "Comando",
@@ -1562,5 +1558,11 @@
   "Card fields": "Campi delle schede",
   "What each card shows besides its name, status and progress.": "Cosa mostra ogni scheda oltre a nome, stato e avanzamento.",
   "Go through a page's fields, buttons and lists": "Scorri i campi, i pulsanti e gli elenchi di una pagina",
-  "Make a table's column narrower or wider, on its title": "Restringi o allarga una colonna della tabella, sul suo titolo"
+  "Make a table's column narrower or wider, on its title": "Restringi o allarga una colonna della tabella, sul suo titolo",
+  "Selected articles": "Articoli selezionati",
+  "All feeds": "Tutti i feed",
+  "Unread only": "Solo non letti",
+  "Mark as read": "Segna come letto",
+  "No unread articles": "Nessun articolo non letto",
+  "Create download rule": "Crea regola di download"
 }

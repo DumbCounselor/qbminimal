@@ -86,11 +86,7 @@
   "Search": "Rechercher",
   "Settings": "Paramètres",
   "Torrents": "Torrents",
-  "Add the torrent": "Ajouter le torrent",
-  "Download {title}": "Télécharger {title}",
   "No articles": "Aucun article",
-  "Open article": "Ouvrir l'article",
-  "Open {title}": "Ouvrir {title}",
   "Read": "Lu",
   "Unread": "Non lu",
   "Actions": "Actions",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Impossible de renommer : certains noms seraient vides ou identiques à un autre. Ils sont marqués en rouge.",
   "Enter a folder. Without one, this entry isn't saved.": "Saisissez un dossier. Sans lui, cette entrée n'est pas enregistrée.",
   "Enter the folder to save to.": "Saisissez le dossier d'enregistrement.",
-  "Searches all your plugins at once. The results show here.": "Recherche dans tous vos greffons à la fois. Les résultats s'affichent ici.",
+  "Searches all your plugins at once. The results are shown here.": "Recherche dans tous vos greffons à la fois. Les résultats s'affichent ici.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Conserve le thème, la langue, les colonnes, les vues et la disposition dans qBittorrent. Les téléphones ont leurs propres réglages.",
   "Encryption": "Chiffrement",
   "Command": "Commande",
@@ -1562,5 +1558,11 @@
   "Card fields": "Champs des cartes",
   "What each card shows besides its name, status and progress.": "Ce que chaque carte affiche en plus du nom, de l'état et de la progression.",
   "Go through a page's fields, buttons and lists": "Parcourir les champs, boutons et listes d'une page",
-  "Make a table's column narrower or wider, on its title": "Rétrécir ou élargir une colonne du tableau, sur son titre"
+  "Make a table's column narrower or wider, on its title": "Rétrécir ou élargir une colonne du tableau, sur son titre",
+  "Selected articles": "Articles sélectionnés",
+  "All feeds": "Tous les flux",
+  "Unread only": "Non lus uniquement",
+  "Mark as read": "Marquer comme lu",
+  "No unread articles": "Aucun article non lu",
+  "Create download rule": "Créer une règle de téléchargement"
 }

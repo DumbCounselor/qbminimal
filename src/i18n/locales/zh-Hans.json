@@ -86,11 +86,7 @@
   "Search": "搜索",
   "Settings": "设置",
   "Torrents": "种子",
-  "Add the torrent": "添加种子",
-  "Download {title}": "下载 {title}",
   "No articles": "没有文章",
-  "Open article": "打开文章",
-  "Open {title}": "打开 {title}",
   "Read": "已读",
   "Unread": "未读",
   "Actions": "操作",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "无法重命名：某些名称会为空或与其他名称相同。它们已用红色标出。",
   "Enter a folder. Without one, this entry isn't saved.": "请输入文件夹。否则此条目不会保存。",
   "Enter the folder to save to.": "请输入要保存到的文件夹。",
-  "Searches all your plugins at once. The results show here.": "同时搜索您的所有插件。结果显示在这里。",
+  "Searches all your plugins at once. The results are shown here.": "同时搜索您的所有插件。结果显示在这里。",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "将主题、语言、列、视图和布局保存在 qBittorrent 中。手机使用单独的设置。",
   "Encryption": "加密",
   "Command": "命令",
@@ -1562,5 +1558,11 @@
   "Card fields": "卡片字段",
   "What each card shows besides its name, status and progress.": "除名称、状态和进度外，每张卡片显示的内容。",
   "Go through a page's fields, buttons and lists": "在页面的输入框、按钮和列表间移动",
-  "Make a table's column narrower or wider, on its title": "缩窄或加宽表格的列(在列标题上)"
+  "Make a table's column narrower or wider, on its title": "缩窄或加宽表格的列(在列标题上)",
+  "Selected articles": "所选文章",
+  "All feeds": "所有订阅源",
+  "Unread only": "仅未读",
+  "Mark as read": "标为已读",
+  "No unread articles": "没有未读文章",
+  "Create download rule": "创建下载规则"
 }

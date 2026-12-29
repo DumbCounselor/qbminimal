@@ -11,6 +11,7 @@ import { FilterItem, NothingMatches, Section, countOfAll, SidebarHeader } from '
 import { useSidebarSections } from '@/hooks/useSidebarSections'
 import { toast, reportFailure } from '@/hooks/use-toast'
 import { qbitClient, type SearchPlugin } from '@/lib/api'
+import { SAVED_SEARCHES } from '@/lib/savedSearchesQuery'
 import { activeCount, type ColumnFilter, type ColumnFilters } from '@/lib/columnFilters'
 import { forgetSearches, keepSearchesOn, parseSearchesShown, readSavedSearches, searchTexts, searchesShown, latestFirst, setKeepSearches, setSearchesShown, type SavedSearch } from '@/lib/searchPatterns'
 import { toggleChoice } from '@/lib/torrentFilters'
@@ -60,7 +61,7 @@ interface SearchSidebarProps {
 export function SearchSidebar(props: SearchSidebarProps) {
   const { activeId, running, onOpen, onRun, onStop, onCleared, plugins, pluginsNote, pluginCounts, category, onCategoryChange, onManagePlugins, targets, filters, shownCount, foundCount, loaded, onFilterChange } = props
   const queryClient = useQueryClient()
-  const { data: searches = [], isPending: searchesPending, isError: searchesFailed } = useQuery({ queryKey: ['search', 'status'], queryFn: () => qbitClient.getSearchStatus(), refetchInterval: 5000 })
+  const { data: searches = [], isPending: searchesPending, isError: searchesFailed } = useQuery({ ...SAVED_SEARCHES, refetchInterval: 5000 })
   const [keep, setKeep] = useState(keepSearchesOn)
   // The latest searches listed at first, and how many more "Show more" has revealed.
   const [perPage, setPerPage] = useState(searchesShown)

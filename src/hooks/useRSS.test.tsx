@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 const api = vi.hoisted(() => ({ getRSS: vi.fn() }))
 vi.mock('@/lib/api', () => ({ qbitClient: api }))
+import { articleSummary } from '@/lib/rss'
 import { useRSSFeeds, useRSSItems } from './useApi'
 
 const answer = (isLoading: boolean, titles: string[]) => ({
@@ -24,7 +25,7 @@ it('asks again while a feed loads, so its new articles show, with one request fo
   api.getRSS.mockResolvedValue(answer(false, ['new']))
   await act(() => vi.advanceTimersByTimeAsync(2500))
   expect(result.current.feeds?.[0].isLoading).toBe(false)
-  expect(result.current.items?.[0].description).toBe('new')
+  expect(articleSummary(result.current.items![0])).toBe('new')
   await act(() => vi.advanceTimersByTimeAsync(20_000))
   expect(api.getRSS).toHaveBeenCalledTimes(2)
 })

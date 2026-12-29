@@ -1,23 +1,18 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useCallback, useMemo, useState, type FormEvent } from 'react'
 import { useRemembered } from '@/hooks/useRemembered'
-import { Download, Eraser, Loader2, PanelRight, Search, X } from 'lucide-react'
-import { Tooltip } from '@/components/ui/tooltip'
-import { SelectionBar } from '@/components/torrents/SelectionBar'
-import { useSelection } from '@/hooks/useSelection'
+import { Eraser, Loader2, PanelRight, Search, X } from 'lucide-react'
+import { useAddFound } from '@/components/torrents/useAddFound'
+import { useFoundSelection } from '@/components/torrents/useFoundSelection'
 import { Button } from '@/components/ui/button'
 import { SearchInput } from '@/components/SearchInput'
 import { PageHeader } from '@/components/PageHeader'
 import { FilterLayout } from '@/components/FilterSidebarParts'
-import { useQueryClient } from '@tanstack/react-query'
+import { usePrefetchQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchPlugins } from '@/hooks/useApi'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useSearchJob } from '@/hooks/useSearchJob'
-import { confirmAdded, reportFailure, toast } from '@/hooks/use-toast'
-import { hasStatus, qbitClient } from '@/lib/api'
-import { rememberPlaceForNext } from '@/lib/addDraft'
-import type { AddPlace } from '@/lib/addPlace'
-import { describeAddResult } from '@/lib/addTorrent'
-import { rememberPath } from '@/lib/recentPaths'
+import { reportFailure } from '@/hooks/use-toast'
+import { qbitClient } from '@/lib/api'
 import { activeCount, withFilter, type ColumnFilter, type ColumnFilters } from '@/lib/columnFilters'
 import { searchFilterTargets } from '@/lib/searchFilters'
 import type { SavedSearch } from '@/lib/searchPatterns'
@@ -26,7 +21,8 @@ import type { SearchResult } from '@/types'
 import { AddResultsDialog } from './AddResultsDialog'
 import { SearchPluginsDialog } from './SearchPluginsDialog'
 import { SearchResults } from './SearchResults'
-import { isMagnet, resultKey } from '@/lib/searchFilters'
+import { downloaderOf, resultKey } from '@/lib/searchFilters'
+import { SAVED_SEARCHES } from '@/lib/savedSearchesQuery'
 import { SearchSidebar } from './SearchSidebar'
 import { EmptyNote } from '@/components/EmptyNote'
 import { t } from '@/i18n'
@@ -36,18 +32,24 @@ import { ROOM_FOR_SIDEBAR } from '@/lib/pageScroll'
 // Whether the sidebar was left open beside the results, kept on this device.
 const SIDEBAR_KEY = 'qbminimal.searchSidebar'
 
+// One and the same, so the results aren't filtered and drawn again for it.
+const NO_FILTERS: ColumnFilters = {}
+
 export function SearchView() {
   const search = useSearchJob()
   const queryClient = useQueryClient()
   const { data: plugins, isError: pluginsFailed } = useSearchPlugins()
+  // Asked for ahead, so the sidebar opens with its saved searches rather than filling in after.
+  usePrefetchQuery(SAVED_SEARCHES)
   const [pattern, setPatternState] = useState(search.pattern)
   const [category, setCategory] = useState(search.category)
   // Column filters belong to the search shown, so a new search starts without them.
   // Kept while another page shows, as is the open filter sheet (useRemembered).
   const [filtersFor, setFiltersFor] = useRemembered<{ job: number | null; filters: ColumnFilters }>('search.filters', { job: null, filters: {} })
-  const filters = filtersFor.job === search.jobId ? filtersFor.filters : {}
+  const filters = filtersFor.job === search.jobId ? filtersFor.filters : NO_FILTERS
   // From the latest filters, so several changes in one click (Clear filters) all count.
-  const setFilter = (id: string, filter: ColumnFilter | null) => setFiltersFor(current => ({ job: search.jobId, filters: withFilter(current.job === search.jobId ? current.filters : {}, id, filter) }))
+  const { jobId } = search
+  const setFilter = useCallback((id: string, filter: ColumnFilter | null) => setFiltersFor(current => ({ job: jobId, filters: withFilter(current.job === jobId ? current.filters : {}, id, filter) })), [jobId, setFiltersFor])
   // The sidebar starts closed. Where it fits beside the results it stays open once opened there; on
   // phones it opens over the page each time.
   const sideBySide = useMediaQuery(ROOM_FOR_SIDEBAR)
@@ -63,51 +65,21 @@ export function SearchView() {
   }
   const [pluginsOpen, setPluginsOpen] = useState(false)
   const [toolbarSlot, setToolbarSlot] = useState<HTMLDivElement | null>(null)
-  // The results asked to be added: one from its own button or card, or the ticked ones.
-  const [adding, setAdding] = useState<SearchResult[] | null>(null)
-  const [addBusy, setAddBusy] = useState(false)
-  // Ticked results, kept while another page shows, and only for the search they were ticked in.
-  const [shownKeys, setShownKeys] = useState<string[]>([])
+  const searchText = useCallback((text: string) => { setPatternState(text); document.getElementById('search-pattern')?.focus() }, [])
+  // The results shown that can be added, in their order, which ticking goes by.
+  const [addable, setAddable] = useState<SearchResult[]>([])
   const [shownCount, setShownCount] = useState(0)
   // The same list again keeps the old one, so drawing the results again doesn't start another round.
-  const onShown = useCallback((keys: string[], count: number) => {
+  const onShown = useCallback((results: SearchResult[], count: number) => {
     setShownCount(count)
-    setShownKeys(current => (current.length === keys.length && current.every((key, i) => key === keys[i]) ? current : keys))
+    setAddable(current => (current.length === results.length && current.every((result, i) => result === results[i]) ? current : results))
   }, [])
-  const selection = useSelection(shownKeys, 'search.selected')
-  const [selectedFor, setSelectedFor] = useRemembered<number | null>('search.selectedFor', search.jobId ?? null)
-  if ((search.jobId ?? null) !== selectedFor) {
-    setSelectedFor(search.jobId ?? null)
-    if (selection.selected.size) selection.clear()
-  }
-  // Only the ticked ones a filter still shows, as on the torrent list: the others stay ticked for when
-  // they show again, but aren't counted or added meanwhile.
-  const selectedResults = useMemo(() => {
-    const shown = new Set(shownKeys)
-    return search.results.filter(result => selection.selected.has(resultKey(result)) && shown.has(resultKey(result)))
-  }, [search.results, selection.selected, shownKeys])
-  const resultSelection = useMemo(() => ({
-    selected: selection.selected,
-    toggle: (key: string, range: boolean) => (range ? selection.extendTo(key) : selection.toggle(key)),
-    replace: selection.replace,
-    clear: selection.clear,
-  }), [selection])
-  const [barWidth, setBarWidth] = useState<number>()
-  const [barInHeader, setBarInHeader] = useState(false)
-  // Esc clears the ticks, as on the torrent list, unless a field or a dialog takes it.
-  const hasSelection = selectedResults.length > 0
-  const clearSelection = selection.clear
-  useEffect(() => {
-    if (!hasSelection) return
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null
-      if (event.key !== 'Escape' || event.defaultPrevented || target?.closest('input, textarea, select, [role="dialog"], [role="menu"]')) return
-      clearSelection()
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [hasSelection, clearSelection])
-
+  const { adding, busy, ask, close, add } = useAddFound<SearchResult>({
+    sourceOf: result => ({ link: result.fileUrl, plugin: result.engineName, downloader: downloaderOf(result) }),
+    onAdded: results => selection.remove(results.map(resultKey)),
+  })
+  const askToAdd = useCallback((result: SearchResult) => ask([result]), [ask])
+  const selection = useFoundSelection({ memory: 'search', source: search.jobId ?? null, items: addable, keyOf: resultKey, label: t('Selected results'), onAdd: ask })
 
   const enabled = (plugins ?? []).filter(plugin => plugin.enabled)
   const setPattern = (text: string) => setPatternState(text)
@@ -155,71 +127,6 @@ export function SearchView() {
   const narrowed = category !== 'all' || activeCount(filters) > 0
   const sidebarLabel = narrowed ? t('Filters (on)') : t('Filters')
 
-
-  // Each one as qBittorrent's own search does: the plugin fetches the .torrent itself when it
-  // can, for sites that need its login. Added one after another; those that fail are told.
-  // With a folder or category chosen it goes through torrents/add, which hands it to the plugin.
-  const add = async (results: SearchResult[], place: AddPlace | null) => {
-    setAddBusy(true)
-    const refused: SearchResult[] = []
-    let reason: string | undefined
-    for (const result of results) {
-      try {
-        const { savePath = '', category = '' } = place ?? {}
-        if (result.engineName && !savePath && !category) await qbitClient.downloadSearchTorrent(result.fileUrl, result.engineName)
-        else {
-          const downloader = isMagnet(result.fileUrl) ? undefined : result.engineName
-          const answer = describeAddResult(await qbitClient.addTorrentUrl(result.fileUrl, { savePath, category, downloader }), 1)
-          if (!answer.ok) throw new Error(answer.message)
-        }
-      } catch (error) {
-        refused.push(result)
-        reason = hasStatus(error, 409) ? t('qBittorrent rejected it. It may already be in your list, or the link may be invalid.') : error instanceof Error ? error.message : undefined
-      }
-    }
-    setAddBusy(false)
-    const failed = refused.length
-    const added = results.length - failed
-    if (added && place) {
-      rememberPlaceForNext(place)
-      rememberPath(place.savePath)
-    }
-    if (added) confirmAdded(added === 1 ? t('Added to qBittorrent') : t('{count} torrents added to qBittorrent', { count: added }), added)
-    if (failed) toast.error(failed === 1 ? t('Couldn\'t add the torrent') : t('Couldn\'t add {count} torrents', { count: failed }), { description: reason })
-    if (!failed) {
-      // Unless it was closed while qBittorrent answered, and asks about another result by now.
-      setAdding(current => (current === results ? null : current))
-      // Only those added: others may be ticked by then.
-      selection.remove(results.map(resultKey))
-    } else if (added) {
-      // The dialog stays for another try with only those that failed: the others are in already.
-      setAdding(current => (current === results || !current ? refused : current))
-      selection.remove(results.filter(result => !refused.includes(result)).map(resultKey))
-    }
-  }
-
-  const selectionBar = (inHeader: boolean, centered: boolean) => selectedResults.length > 0 && (
-    <SelectionBar
-      label={t('Selected results')}
-      inHeader={inHeader}
-      centered={centered}
-      onWidth={setBarWidth}
-      onPlace={setBarInHeader}
-      count={selectedResults.length}
-      total={shownKeys.length}
-      trailing={(
-        <>
-          <Tooltip label={t('Add')}>
-            <Button variant="ghost" size="icon" tone="blue" className="size-8 shrink-0" aria-label={t('Add')} onClick={() => setAdding(selectedResults)}><Download className="size-4" /></Button>
-          </Tooltip>
-          <Tooltip label={`${t('Clear selection')} (Esc)`}>
-            <Button variant="ghost" size="icon" className="size-8 shrink-0" aria-label={t('Clear selection')} onClick={selection.clear}><X className="size-4" /></Button>
-          </Tooltip>
-        </>
-      )}
-    />
-  )
-
   const sidebar = (
     <SearchSidebar
       activeId={search.jobId}
@@ -253,8 +160,8 @@ export function SearchView() {
           a search too so the view can be picked first. The sidebar button comes last. */}
       <PageHeader
         title={t('Search')}
-        middle={selectionBar}
-        middleWidth={barWidth}
+        middle={selection.bar}
+        middleWidth={selection.barWidth}
         actions={(
           <>
             <div ref={setToolbarSlot} className="flex items-center gap-1" />
@@ -290,22 +197,22 @@ export function SearchView() {
       {/* Beside the results where it fits, over them on phones, as on the torrent list. */}
       <FilterLayout sideBySide={sideBySide} open={sidebarOpen} sheetOpen={sheetOpen} onSheetOpenChange={setSheetOpen} column={resultsColumn} sidebar={sidebar}>
         <div ref={setResultsColumn} className="flex min-w-0 flex-1 flex-col gap-4 frame:min-h-0">
-          <SearchResults searchId={search.jobId ?? null} results={search.results} onAdd={(result) => setAdding([result])} onSearchText={(text) => { setPattern(text); document.getElementById('search-pattern')?.focus() }} toolbarSlot={toolbarSlot} filters={filters} onFilterChange={setFilter} selection={resultSelection} onShown={onShown} />
+          <SearchResults searchId={search.jobId ?? null} results={search.results} onAdd={askToAdd} onSearchText={searchText} toolbarSlot={toolbarSlot} filters={filters} onFilterChange={setFilter} selection={selection.list} onShown={onShown} />
           {search.results.length === 0 && search.searched && !search.running && <p className="py-8 text-center text-sm text-muted-foreground">{search.failed ? t('Couldn\'t load the results') : search.loaded ? t('Nothing found') : t('Loading...')}</p>}
           {/* Before the first search: what it does, or what it still needs. */}
           {!search.searched && plugins && (
-            <EmptyNote text={enabled.length ? t('Searches all your plugins at once. The results show here.') : plugins.length ? t('Every search plugin is turned off. Turn one on under Manage plugins.') : t('No search plugins are installed. Add one under Manage plugins.')}>
+            <EmptyNote text={enabled.length ? t('Searches all your plugins at once. The results are shown here.') : plugins.length ? t('Every search plugin is turned off. Turn one on under Manage plugins.') : t('No search plugins are installed. Add one under Manage plugins.')}>
               {!enabled.length && <Button type="button" variant="outline" size="sm" onClick={() => setPluginsOpen(true)}>{t('Manage plugins')}</Button>}
             </EmptyNote>
           )}
           {/* Room for the selection bar above the tab bar, so it never covers the last card. */}
-          {hasSelection && !barInHeader && <div aria-hidden className="h-10 shrink-0 wide:hidden" />}
+          {selection.floating && <div aria-hidden className="h-10 shrink-0 wide:hidden" />}
         </div>
       </FilterLayout>
 
       <SearchPluginsDialog open={pluginsOpen} onOpenChange={setPluginsOpen} />
 
-      <AddResultsDialog adding={adding} busy={addBusy} onClose={() => setAdding(null)} onAdd={(results, place) => void add(results, place)} />
+      <AddResultsDialog adding={adding} busy={busy} onClose={close} onAdd={(options, fileList) => void add(options, fileList)} />
     </div>
   )
 }

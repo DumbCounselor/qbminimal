@@ -86,11 +86,7 @@
   "Search": "ค้นหา",
   "Settings": "ตั้งค่า",
   "Torrents": "ทอร์เรนต์",
-  "Add the torrent": "เพิ่มทอร์เรนต์",
-  "Download {title}": "ดาวน์โหลด {title}",
   "No articles": "ไม่มีบทความ",
-  "Open article": "เปิดบทความ",
-  "Open {title}": "เปิด {title}",
   "Read": "อ่านแล้ว",
   "Unread": "ยังไม่ได้อ่าน",
   "Actions": "การดำเนินการ",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "เปลี่ยนชื่อไม่ได้: บางชื่อจะว่างหรือซ้ำกับชื่ออื่น ชื่อเหล่านั้นแสดงเป็นสีแดง",
   "Enter a folder. Without one, this entry isn't saved.": "ป้อนโฟลเดอร์ หากไม่มี รายการนี้จะไม่ถูกบันทึก",
   "Enter the folder to save to.": "ป้อนโฟลเดอร์ที่จะบันทึก",
-  "Searches all your plugins at once. The results show here.": "ค้นหาในปลั๊กอินทั้งหมดของคุณพร้อมกัน ผลลัพธ์จะแสดงที่นี่",
+  "Searches all your plugins at once. The results are shown here.": "ค้นหาในปลั๊กอินทั้งหมดของคุณพร้อมกัน ผลลัพธ์จะแสดงที่นี่",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "เก็บธีม ภาษา คอลัมน์ มุมมอง และเค้าโครงไว้ใน qBittorrent โทรศัพท์มีการตั้งค่าของตัวเอง",
   "Encryption": "การเข้ารหัส",
   "Command": "คำสั่ง",
@@ -1562,5 +1558,11 @@
   "Card fields": "ข้อมูลบนการ์ด",
   "What each card shows besides its name, status and progress.": "สิ่งที่การ์ดแต่ละใบแสดงนอกจากชื่อ สถานะ และความคืบหน้า",
   "Go through a page's fields, buttons and lists": "เลื่อนไปตามช่องกรอก ปุ่ม และรายการของหน้า",
-  "Make a table's column narrower or wider, on its title": "ทำให้คอลัมน์ของตารางแคบลงหรือกว้างขึ้น บนหัวคอลัมน์"
+  "Make a table's column narrower or wider, on its title": "ทำให้คอลัมน์ของตารางแคบลงหรือกว้างขึ้น บนหัวคอลัมน์",
+  "Selected articles": "บทความที่เลือก",
+  "All feeds": "ฟีดทั้งหมด",
+  "Unread only": "เฉพาะที่ยังไม่ได้อ่าน",
+  "Mark as read": "ทำเครื่องหมายว่าอ่านแล้ว",
+  "No unread articles": "ไม่มีบทความที่ยังไม่ได้อ่าน",
+  "Create download rule": "สร้างกฎการดาวน์โหลด"
 }

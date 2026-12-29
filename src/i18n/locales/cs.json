@@ -86,11 +86,7 @@
   "Search": "Hledat",
   "Settings": "Nastavení",
   "Torrents": "Torrenty",
-  "Add the torrent": "Přidat torrent",
-  "Download {title}": "Stáhnout {title}",
   "No articles": "Žádné články",
-  "Open article": "Otevřít článek",
-  "Open {title}": "Otevřít {title}",
   "Read": "Přečtené",
   "Unread": "Nepřečtené",
   "Actions": "Akce",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Nelze přejmenovat: některé názvy by byly prázdné nebo stejné jako jiný. Jsou označeny červeně.",
   "Enter a folder. Without one, this entry isn't saved.": "Zadejte složku. Bez ní se tato položka neuloží.",
   "Enter the folder to save to.": "Zadejte složku, do které se má ukládat.",
-  "Searches all your plugins at once. The results show here.": "Hledá ve všech vašich pluginech najednou. Výsledky se zobrazí zde.",
+  "Searches all your plugins at once. The results are shown here.": "Hledá ve všech vašich pluginech najednou. Výsledky se zobrazí zde.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Uchovává motiv, jazyk, sloupce, pohledy a rozložení v qBittorrentu. Telefony mají vlastní nastavení.",
   "Encryption": "Šifrování",
   "Command": "Příkaz",
@@ -1562,5 +1558,11 @@
   "Card fields": "Pole na kartách",
   "What each card shows besides its name, status and progress.": "Co každá karta ukazuje kromě názvu, stavu a průběhu.",
   "Go through a page's fields, buttons and lists": "Procházet pole, tlačítka a seznamy stránky",
-  "Make a table's column narrower or wider, on its title": "Zúžit nebo rozšířit sloupec tabulky, na jeho názvu"
+  "Make a table's column narrower or wider, on its title": "Zúžit nebo rozšířit sloupec tabulky, na jeho názvu",
+  "Selected articles": "Vybrané články",
+  "All feeds": "Všechny kanály",
+  "Unread only": "Jen nepřečtené",
+  "Mark as read": "Označit jako přečtené",
+  "No unread articles": "Žádné nepřečtené články",
+  "Create download rule": "Vytvořit pravidlo stahování"
 }

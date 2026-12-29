@@ -68,7 +68,7 @@ export function TorrentFilePicker({ metadata, priorities, onChange }: Props) {
           const { name, folder } = splitPath(file.path, metadata.name)
           return (
           // The name gets the whole width; its folder, size and priority share the line below.
-          <div role="listitem" key={file.path} className="flex items-start gap-2 py-1.5">
+          <div role="listitem" key={file.path} className="relative flex items-start gap-2 py-1.5">
             <Checkbox
               className="mt-0.5"
               aria-label={t('Download {path}', { path: file.path })}

@@ -86,11 +86,7 @@
   "Search": "Szukaj",
   "Settings": "Ustawienia",
   "Torrents": "Torrenty",
-  "Add the torrent": "Dodaj torrent",
-  "Download {title}": "Pobierz {title}",
   "No articles": "Brak artykułów",
-  "Open article": "Otwórz artykuł",
-  "Open {title}": "Otwórz {title}",
   "Read": "Przeczytane",
   "Unread": "Nieprzeczytane",
   "Actions": "Akcje",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Nie można zmienić nazw: niektóre byłyby puste lub takie same jak inna. Są oznaczone na czerwono.",
   "Enter a folder. Without one, this entry isn't saved.": "Podaj folder. Bez niego ten wpis nie zostanie zapisany.",
   "Enter the folder to save to.": "Podaj folder, w którym zapisywać.",
-  "Searches all your plugins at once. The results show here.": "Przeszukuje wszystkie wtyczki naraz. Wyniki pojawią się tutaj.",
+  "Searches all your plugins at once. The results are shown here.": "Przeszukuje wszystkie wtyczki naraz. Wyniki pojawią się tutaj.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Przechowuje motyw, język, kolumny, widoki i układ w qBittorrencie. Telefony mają własne ustawienia.",
   "Encryption": "Szyfrowanie",
   "Command": "Polecenie",
@@ -1562,5 +1558,11 @@
   "Card fields": "Pola kart",
   "What each card shows besides its name, status and progress.": "Co pokazuje każda karta oprócz nazwy, stanu i postępu.",
   "Go through a page's fields, buttons and lists": "Przechodzenie przez pola, przyciski i listy strony",
-  "Make a table's column narrower or wider, on its title": "Zwężanie lub poszerzanie kolumny tabeli, na jej tytule"
+  "Make a table's column narrower or wider, on its title": "Zwężanie lub poszerzanie kolumny tabeli, na jej tytule",
+  "Selected articles": "Zaznaczone artykuły",
+  "All feeds": "Wszystkie kanały",
+  "Unread only": "Tylko nieprzeczytane",
+  "Mark as read": "Oznacz jako przeczytane",
+  "No unread articles": "Brak nieprzeczytanych artykułów",
+  "Create download rule": "Utwórz regułę pobierania"
 }

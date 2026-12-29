@@ -1,36 +1,30 @@
-import { useEffect, useEffectEvent, useRef, useState, type DragEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { SectionNav } from '@/components/SectionNav'
-import { ChevronDown, ChevronRight, FileDown, ListChecks, Loader2, Plus, RefreshCw, Upload, X } from 'lucide-react'
+import { Loader2, Plus, Upload, X } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { FIT_PAGE } from '@/lib/pageScroll'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { PageHeader } from '@/components/PageHeader'
-import { Field, DownloadPathField, SavePathField } from './SavePathField'
+import { Field } from './SavePathField'
+import { AddOptionFields } from './AddOptionFields'
 import { addDraft } from '@/lib/addDraft'
 import { rememberPlace } from '@/lib/addPlace'
-import { CheckField } from '@/components/CheckField'
-import { TorrentFilePicker } from './TorrentFilePicker'
-import { Input, Textarea } from '@/components/ui/input'
-import { useAppVersion, useCategories, useFindTorrent, usePreferences, useTags, useWebApiVersion } from '@/hooks/useApi'
+import { FileListBox } from './FileListBox'
+import { refusedReason, useFileList } from '@/hooks/useFileList'
+import { Textarea } from '@/components/ui/input'
+import { useCategories, useFindTorrent, usePreferences, useWebApiVersion } from '@/hooks/useApi'
 import { supportsFeature } from '@/lib/apiVersion'
-import { confirmAdded, toast, reportFailure } from '@/hooks/use-toast'
+import { confirmAdded, toast } from '@/hooks/use-toast'
 import { hasStatus, qbitClient } from '@/lib/api'
 import {
   buildAddParams,
-  defaultPriorities,
   describeAddResult,
   magnetHash,
   parseLinks,
-  readMetadata,
   type AddTorrentOptions,
-  type TorrentMetadata,
-  picksFolders,
 } from '@/lib/addTorrent'
-import { sortNames } from '@/lib/collate'
-import { metadataLink } from '@/lib/trackers'
-import { saveFile } from '@/lib/fileDownloads'
 import { rememberPath } from '@/lib/recentPaths'
 import { hasIncoming, onIncoming, takeIncoming } from '@/lib/incoming'
 import { isIOS } from '@/lib/platform'
@@ -39,26 +33,10 @@ import { TorrentCreator } from './TorrentCreator'
 import { useRemembered } from '@/hooks/useRemembered'
 import { createSignal } from '@/lib/signal'
 import { useWhileShown } from '@/hooks/useWhileShown'
-import { selectClass } from '@/components/selectClass'
 import { t } from '@/i18n'
 
-const METADATA_POLL_MS = 1500
-const METADATA_TIMEOUT_MS = 60000
+// How long the links have to stay the same before the file list is looked up.
 const METADATA_DEBOUNCE_MS = 600
-const REREAD_TIMEOUT_MS = 20000
-
-// qBittorrent's answer to a file choice for a torrent whose file list it doesn't hold.
-const isForgottenFileList = (error: unknown) => error instanceof Error && error.message.includes('filePriorities')
-
-function TriSelect({ id, value, onChange, labels, disabled }: { id: string; value: string; disabled?: boolean; onChange: (value: '' | 'true' | 'false') => void; labels: [string, string, string] }) {
-  return (
-    <select id={id} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value as '' | 'true' | 'false')} className={selectClass}>
-      <option value="">{labels[0]}</option>
-      <option value="true">{labels[1]}</option>
-      <option value="false">{labels[2]}</option>
-    </select>
-  )
-}
 
 // The form that added something may be closed by the time qBittorrent answers, and another one open.
 const draftCleared = createSignal()
@@ -74,53 +52,38 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
   const queryClient = useQueryClient()
   const findTorrent = useFindTorrent()
   const { data: categories } = useCategories()
-  const { data: tags } = useTags()
   const { data: prefs } = usePreferences()
   const [links, setLinks] = useState(addDraft.current.links)
   const [files, setFiles] = useState<File[]>(addDraft.current.files)
   const [options, setOptions] = useState<AddTorrentOptions>(addDraft.current.options)
-  const managed = picksFolders(options, prefs)
   const [showOptions, setShowOptions] = useState(addDraft.current.showOptions)
   const [adding, setAdding] = useState(false)
   const [dragging, setDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  // Choosing files before adding only works for a single link, as qBittorrent requires.
-  const [metadata, setMetadata] = useState<TorrentMetadata | null>(addDraft.current.metadata)
-  const [metadataSource, setMetadataSource] = useState<string | null>(addDraft.current.metadataSource)
-  const [priorities, setPriorities] = useState<number[]>(addDraft.current.priorities)
-  const [fetchingMetadata, setFetchingMetadata] = useState(false)
-  const [metadataError, setMetadataError] = useState<string | null>(null)
-  const fetchRun = useRef(0)
   const { data: webApiVersion } = useWebApiVersion()
-  const { data: qbittorrentVersion } = useAppVersion()
   const metadataSupported = supportsFeature(webApiVersion, 'metadata')
   // qBittorrent before 5.1 ignores it.
   const canForce = supportsFeature(webApiVersion, 'addForced')
-  const canCancelLookup = supportsFeature(webApiVersion, 'cancelMetadata')
 
   const linkList = parseLinks(links)
   const sourceCount = linkList.length + files.length
   // qBittorrent can apply a file choice to one torrent at a time, from a link or a .torrent file.
   const singleSource = linkList.length === 1 && files.length === 0 ? linkList[0] : linkList.length === 0 && files.length === 1 ? files[0] : null
-  const canChooseFiles = singleSource !== null
   const sourceKey = typeof singleSource === 'string' ? singleSource : singleSource ? `file:${fileKey(singleSource)}` : null
-  // The file choice belongs to the source it was read from.
-  const activeMetadata = metadata && metadataSource === sourceKey && canChooseFiles ? metadata : null
+  const [keptFileList] = useState(addDraft.current)
+  const fileList = useFileList({ source: singleSource, sourceKey, kept: keptFileList, delay: METADATA_DEBOUNCE_MS })
+  const { active: activeMetadata, chosen } = fileList
+  const { metadata, metadataSource, priorities } = fileList.kept
 
-  // Stops a running file-list request when the page closes.
-  useEffect(() => () => { fetchRun.current++ }, [])
   useEffect(() => {
     addDraft.current = { links, files, options, showOptions, metadata, metadataSource, priorities }
   }, [links, files, options, showOptions, metadata, metadataSource, priorities])
 
   const clearEntry = () => {
-    fetchRun.current++
+    fileList.clear()
     setLinks('')
     setFiles([])
-    setMetadata(null)
-    setMetadataSource(null)
-    setPriorities([])
     setOptions(prev => ({ ...prev, rename: '' }))
     if (fileInputRef.current) fileInputRef.current.value = ''
     // Cleared at once too: the dialog closes after adding, before the effect above would run.
@@ -145,8 +108,6 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
     setFiles(addDraft.current.files)
     setOptions(addDraft.current.options)
   }), [])
-
-  const set = <K extends keyof AddTorrentOptions>(key: K, value: AddTorrentOptions[K]) => setOptions(prev => ({ ...prev, [key]: value }))
 
   const addFiles = (list: FileList | null) => {
     const torrents = Array.from(list ?? []).filter(file => file.name.toLowerCase().endsWith('.torrent'))
@@ -175,115 +136,6 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
     addFiles(e.dataTransfer.files)
   }
 
-  // qBittorrent keeps looking for a magnet link's file list on its own until it's told to stop.
-  const cancelLookup = (source: string | File | null) => {
-    if (typeof source === 'string' && canCancelLookup) void qbitClient.cancelFetchMetadata(source).catch(() => undefined)
-  }
-  const stopFetching = () => {
-    fetchRun.current++
-    setFetchingMetadata(false)
-    setMetadataError(t('Stopped'))
-    cancelLookup(singleSource)
-  }
-  const saveTorrentFile = async () => {
-    if (typeof singleSource !== 'string' || !activeMetadata) return
-    try {
-      saveFile(await qbitClient.saveMetadata(metadataLink(singleSource, qbittorrentVersion)), `${activeMetadata.name.replace(/[\\/:*?"<>|]/g, '_') || activeMetadata.hash || 'torrent'}.torrent`)
-    } catch (error) {
-      reportFailure(t('Couldn\'t save the .torrent file'), error)
-    }
-  }
-
-  const fetchFileList = async () => {
-    const run = ++fetchRun.current
-    setFetchingMetadata(true)
-    setMetadata(null)
-    setMetadataError(null)
-    const started = Date.now()
-    if (singleSource instanceof File) {
-      try {
-        // qBittorrent reads the file and keeps it, so it can be added by hash with the chosen files.
-        const [parsed] = await qbitClient.parseMetadata([singleSource])
-        const found = readMetadata(parsed)
-        const hash = (parsed as { hash?: string } | undefined)?.hash
-        if (fetchRun.current !== run) return
-        if (!found || !hash) throw new Error(t('qBittorrent didn\'t return the file list'))
-        setMetadata({ ...found, hash })
-        setMetadataSource(sourceKey)
-        setPriorities(defaultPriorities(found.files))
-      } catch (error) {
-        if (fetchRun.current !== run) return
-        const message = error instanceof Error ? error.message : ''
-        setMetadataError(hasStatus(error, 404) ? t('This needs qBittorrent 5.2 or newer.') : message || t('Couldn\'t read the .torrent file'))
-      } finally {
-        if (fetchRun.current === run) setFetchingMetadata(false)
-      }
-      return
-    }
-    const source = linkList[0]
-    try {
-      while (fetchRun.current === run) {
-        const body = await qbitClient.fetchMetadata(metadataLink(source, qbittorrentVersion))
-        const found = readMetadata(body)
-        if (fetchRun.current !== run) return
-        if (found) {
-          const hash = (body as { hash?: string }).hash
-          setMetadata(hash ? { ...found, hash } : found)
-          setMetadataSource(source)
-          setPriorities(defaultPriorities(found.files))
-          return
-        }
-        if (Date.now() - started > METADATA_TIMEOUT_MS) {
-          cancelLookup(source)
-          setMetadataError(t('Couldn\'t get the file list in time. A magnet link needs peers to share it. You can still add the torrent without choosing files.'))
-          return
-        }
-        await new Promise(resolve => setTimeout(resolve, METADATA_POLL_MS))
-      }
-    } catch (error) {
-      if (fetchRun.current !== run) return
-      const message = error instanceof Error ? error.message : ''
-      setMetadataError(hasStatus(error, 404) ? t('This needs qBittorrent 5.2 or newer.') : message || t('Couldn\'t get the file list'))
-    } finally {
-      if (fetchRun.current === run) setFetchingMetadata(false)
-    }
-  }
-
-  // Looks up the file list on its own once the single source stops changing.
-  // An Effect Event, so the timer below always runs the latest fetchFileList without restarting.
-  // A file list kept from before another page was opened isn't looked up again.
-  const fetchLatest = useEffectEvent(() => { if (!activeMetadata) void fetchFileList() })
-  // A new source clears the last lookup's state while rendering, before the effect starts the next.
-  const lookupKey = `${metadataSupported}|${sourceKey}`
-  const [lookupFor, setLookupFor] = useState(lookupKey)
-  if (lookupFor !== lookupKey) {
-    setLookupFor(lookupKey)
-    setFetchingMetadata(false)
-    setMetadataError(null)
-  }
-  useEffect(() => {
-    fetchRun.current++
-    if (!metadataSupported || !sourceKey) return
-    const timer = setTimeout(fetchLatest, METADATA_DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [sourceKey, metadataSupported])
-
-  // Has qBittorrent read the single source's file list again, so a file choice can go with it.
-  const rereadFileList = async (fileCount: number) => {
-    const matches = (body: unknown) => readMetadata(body)?.files.length === fileCount
-    try {
-      if (singleSource instanceof File) return matches((await qbitClient.parseMetadata([singleSource]))[0])
-      const started = Date.now()
-      while (Date.now() - started < REREAD_TIMEOUT_MS) {
-        if (matches(await qbitClient.fetchMetadata(metadataLink(linkList[0], qbittorrentVersion)))) return true
-        await new Promise(resolve => setTimeout(resolve, METADATA_POLL_MS))
-      }
-    } catch {
-      // Treated as not read; the add's own error is shown.
-    }
-    return false
-  }
-
   // The hashes of the .torrent files, to name the ones already in the list. Older versions can't tell.
   const fileHashes = async () => {
     if (!files.length || !metadataSupported) return []
@@ -300,9 +152,6 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
       toast.error(t('Add a link or a .torrent file'))
       return
     }
-    // What qBittorrent does anyway isn't sent.
-    const usual = activeMetadata && defaultPriorities(activeMetadata.files)
-    const chosen = usual && priorities.some((priority, i) => priority !== usual[i]) ? priorities : undefined
     // A choice of files in a .torrent goes with its hash, which picks up the copy qBittorrent kept. Only then:
     // it keeps none after a restart or a new sign-in, and takes the hash alone for a magnet link without trackers.
     const addByHash = chosen && activeMetadata?.hash && singleSource instanceof File ? activeMetadata.hash : null
@@ -311,12 +160,10 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
       toast.error(params)
       return
     }
-    if (activeMetadata && priorities.every(priority => priority === 0)) {
+    if (fileList.nothingChosen) {
       toast.error(t('Choose at least one file to download'))
       return
     }
-
-    const add = () => qbitClient.addTorrents(params, addByHash ? [] : files, chosen)
 
     // qBittorrent turns away a torrent it already has, saying only "Conflict", so that's checked first.
     // Not where it takes the trackers of one it has: it does so and still says "Conflict".
@@ -332,16 +179,7 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
 
     setAdding(true)
     try {
-      let result: unknown
-      try {
-        result = await add()
-      } catch (error) {
-        // qBittorrent takes a file choice only while it still holds the file list it read, which it
-        // forgets once that link is added (even when that fails) and on a new sign-in. Read it again
-        // and retry once.
-        if (!chosen || !isForgottenFileList(error) || !(await rereadFileList(chosen.length))) throw error
-        result = await add()
-      }
+      const result = await fileList.send(chosen => qbitClient.addTorrents(params, addByHash ? [] : files, chosen))
       const { ok, message, added } = describeAddResult(result, sourceCount)
       if (ok) {
         if (added) confirmAdded(message, added)
@@ -356,9 +194,6 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
       // With it, a new category or tag. For a link they come later, and useMainData notices.
       for (const key of ['torrents', 'categories', 'tags']) void queryClient.invalidateQueries({ queryKey: [key] })
     } catch (error) {
-      const message = error instanceof Error ? error.message : ''
-      // Still refused after reading the list again: qBittorrent keeps none for a torrent it already has.
-      if (isForgottenFileList(error)) setMetadata(null)
       // 409 means qBittorrent added none of them, mostly because it already has them.
       const refused = hasStatus(error, 409) ? [...sourceHashes, ...await fileHashes()] : []
       const known = [...new Set(refused)].flatMap(hash => findTorrent(hash) ?? [])
@@ -366,17 +201,14 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
         toast.error(t('Already in your list'), { description: known.join(', ') })
         return
       }
-      toast.error(t('Couldn\'t add the torrent'), {
-        description: isForgottenFileList(error) ? t('qBittorrent no longer has this torrent\'s file list. It may already be in your list; otherwise choose its files again, or add it without choosing.') : hasStatus(error, 409) ? t('qBittorrent rejected it. It may already be in your list, or the link may be invalid.') : message || undefined,
-      })
+      toast.error(t('Couldn\'t add the torrent'), { description: refusedReason(error) })
     } finally {
       setAdding(false)
     }
   }
 
-  const categoryNames = sortNames(Object.keys(categories ?? {}))
   // A remembered category deleted since is left out, rather than sent to qBittorrent.
-  const category = categories && !categoryNames.includes(options.category) ? '' : options.category
+  const category = categories && !Object.hasOwn(categories, options.category) ? '' : options.category
 
   return (
           <form onSubmit={submit} className="flex min-h-0 flex-col gap-4">
@@ -443,145 +275,14 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
               )}
             </div>
 
-            {canChooseFiles && (
+            {singleSource && (
               // The part of the form that gives way so the whole form fits the window. It scrolls as
               // one, so a long torrent name scrolls away with the files instead of crowding them out;
               // with the list open it keeps 10rem when the window is short, and without one its whole height.
-              <div className="relative flex min-h-0 flex-col gap-2 overflow-y-auto rounded-md border p-3 text-sm not-has-[[role=list]]:shrink-0 has-[[role=list]]:min-h-40">
-                {!activeMetadata ? (
-                  <div className="flex flex-wrap items-center gap-2" aria-live="polite">
-                    {fetchingMetadata ? (
-                      <>
-                        <Loader2 className="size-4 animate-spin" />
-                        <span>{t('Getting file list...')}</span>
-                        <Button type="button" size="sm" variant="ghost" onClick={stopFetching}>{t('Cancel')}</Button>
-                        {!(singleSource instanceof File) && <span className="w-full text-xs text-muted-foreground">{t('A magnet link needs peers to share the file list.')}</span>}
-                      </>
-                    ) : (
-                      <>
-                        {metadataError && <span className="text-xs text-destructive">{metadataError}</span>}
-                        <Button type="button" size="sm" variant="outline" onClick={fetchFileList}>
-                          {metadataError ? <RefreshCw /> : <ListChecks />}
-                          {metadataError ? t('Retry') : t('Choose files first')}
-                        </Button>
-                        {!metadataError && <span className="text-xs text-muted-foreground">{singleSource instanceof File ? t('Optional.') : t('Optional. Magnet links need peers to share the list.')}</span>}
-                      </>
-                    )}
-                  </div>
-                ) : (
-                  <>
-                    {/* A magnet link's .torrent, now that qBittorrent has it, to keep or share. */}
-                    {typeof singleSource === 'string' && (
-                      <Button type="button" size="sm" variant="outline" className="self-start" onClick={saveTorrentFile}><FileDown />{t('Save .torrent file')}</Button>
-                    )}
-                    <TorrentFilePicker metadata={activeMetadata} priorities={priorities} onChange={setPriorities} />
-                  </>
-                )}
-              </div>
+              <FileListBox list={fileList} className="min-h-0 overflow-y-auto not-has-[[role=list]]:shrink-0 has-[[role=list]]:min-h-40" />
             )}
 
-            <Button type="button" variant="ghost" size="sm" className="-ms-1.5 self-start has-[>svg]:ps-1.5" aria-expanded={showOptions} onClick={() => setShowOptions(!showOptions)}>
-              {showOptions ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4 rtl:rotate-180" />}
-              {t('More options')}
-            </Button>
-
-            {showOptions && (
-              <div className="space-y-3 rounded-md border p-3">
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Field label={t('Category')} htmlFor="add-category">
-                    <select id="add-category" value={category} onChange={(e) => set('category', e.target.value)} className={selectClass}>
-                      <option value="">{t('No category')}</option>
-                      {categoryNames.map(name => <option key={name} value={name}>{name}</option>)}
-                    </select>
-                  </Field>
-                  <Field label={t('Tags, separated by commas')} htmlFor="add-tags">
-                    <Input id="add-tags" list="add-tag-list" value={options.tags} onChange={(e) => set('tags', e.target.value)} className="h-9" />
-                    <datalist id="add-tag-list">{(tags ?? []).map(tag => <option key={tag} value={tag} />)}</datalist>
-                  </Field>
-                </div>
-
-                <SavePathField id="add-save-path" value={options.savePath} onChange={(value) => set('savePath', value)} category={category} autoTMM={options.autoTMM} />
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Field label={t('When added')} htmlFor="add-start">
-                    <TriSelect id="add-start" value={options.start} onChange={(value) => set('start', value)} labels={[t('qBittorrent\'s default'), t('Start'), t('Don\'t start')]} />
-                  </Field>
-                  <Field label={t('Stop when')} htmlFor="add-stop-condition">
-                    <select id="add-stop-condition" value={options.stopCondition} disabled={options.start === 'false'} onChange={(e) => set('stopCondition', e.target.value as AddTorrentOptions['stopCondition'])} className={selectClass}>
-                      <option value="">{t('qBittorrent\'s default')}</option>
-                      <option value="None">{t('Never')}</option>
-                      <option value="MetadataReceived">{t('Metadata is received')}</option>
-                      <option value="FilesChecked">{t('Files are checked')}</option>
-                    </select>
-                  </Field>
-                  <Field label={t('Content layout')} htmlFor="add-layout">
-                    <select id="add-layout" value={options.contentLayout} onChange={(e) => set('contentLayout', e.target.value as AddTorrentOptions['contentLayout'])} className={selectClass}>
-                      <option value="">{t('qBittorrent\'s default')}</option>
-                      <option value="Original">{t('Original')}</option>
-                      <option value="Subfolder">{t('Create subfolder')}</option>
-                      <option value="NoSubfolder">{t('Don\'t create subfolder')}</option>
-                    </select>
-                  </Field>
-                  <Field label={t('Automatic management')} htmlFor="add-auto-tmm">
-                    <TriSelect id="add-auto-tmm" value={options.autoTMM} onChange={(value) => set('autoTMM', value)} labels={[t('qBittorrent\'s default'), t('On'), t('Off')]} />
-                  </Field>
-                  <Field label={t('Add to top of queue')} htmlFor="add-queue-top">
-                    <TriSelect id="add-queue-top" value={options.addToTopOfQueue} onChange={(value) => set('addToTopOfQueue', value)} labels={[t('qBittorrent\'s default'), t('Yes'), t('No')]} />
-                  </Field>
-                  <Field label={t('Separate folder for incomplete files')} htmlFor="add-use-download-path">
-                    <TriSelect id="add-use-download-path" value={managed ? '' : options.useDownloadPath} disabled={managed} onChange={(value) => set('useDownloadPath', value)} labels={[t('qBittorrent\'s default'), t('Yes'), t('No')]} />
-                  </Field>
-                </div>
-
-                {options.useDownloadPath === 'true' && !managed && (
-                  <DownloadPathField id="add-download-path" value={options.downloadPath} onChange={(value) => set('downloadPath', value)} category={category} autoTMM={options.autoTMM} />
-                )}
-
-                {/* A name already typed stays in sight with more torrents, so it can be taken out. */}
-                {(sourceCount <= 1 || options.rename.trim() !== '') && (
-                  <Field label={t('Rename torrent (blank = keep its name)')} htmlFor="add-rename">
-                    <Input id="add-rename" value={options.rename} onChange={(e) => set('rename', e.target.value)} className="h-9" />
-                  </Field>
-                )}
-
-                <div className="grid grid-cols-2 gap-3">
-                  <Field label={t('Download limit (KiB/s)')} htmlFor="add-dl-limit">
-                    <Input id="add-dl-limit" type="number" min={0} placeholder={t('No limit')} value={options.dlLimitKiB} onChange={(e) => set('dlLimitKiB', e.target.value)} className="h-9" />
-                  </Field>
-                  <Field label={t('Upload limit (KiB/s)')} htmlFor="add-up-limit">
-                    <Input id="add-up-limit" type="number" min={0} placeholder={t('No limit')} value={options.upLimitKiB} onChange={(e) => set('upLimitKiB', e.target.value)} className="h-9" />
-                  </Field>
-                </div>
-
-                <Field label={t('Seeding limits')} htmlFor="add-share-mode">
-                  <select id="add-share-mode" value={options.shareLimits.mode} onChange={(e) => set('shareLimits', { ...options.shareLimits, mode: e.target.value as AddTorrentOptions['shareLimits']['mode'] })} className={selectClass}>
-                    <option value="global">{t('qBittorrent\'s default')}</option>
-                    <option value="none">{t('No limit')}</option>
-                    <option value="custom">{t('Custom limits')}</option>
-                  </select>
-                </Field>
-                {options.shareLimits.mode === 'custom' && (
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    <Field label={t('Ratio')} htmlFor="add-ratio">
-                      <Input id="add-ratio" type="number" min={0} step="any" placeholder={t('No limit')} value={options.shareLimits.ratio} onChange={(e) => set('shareLimits', { ...options.shareLimits, ratio: e.target.value })} className="h-9" />
-                    </Field>
-                    <Field label={t('Seeding time (minutes)')} htmlFor="add-seeding-time">
-                      <Input id="add-seeding-time" type="number" min={0} step={1} placeholder={t('No limit')} value={options.shareLimits.seedingMinutes} onChange={(e) => set('shareLimits', { ...options.shareLimits, seedingMinutes: e.target.value })} className="h-9" />
-                    </Field>
-                    <Field label={t('Inactive time (minutes)')} htmlFor="add-inactive-time">
-                      <Input id="add-inactive-time" type="number" min={0} step={1} placeholder={t('No limit')} value={options.shareLimits.inactiveMinutes} onChange={(e) => set('shareLimits', { ...options.shareLimits, inactiveMinutes: e.target.value })} className="h-9" />
-                    </Field>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <CheckField id="add-skip-check" label={t('Skip hash check')} checked={options.skipChecking} onChange={(value) => set('skipChecking', value)} />
-                  <CheckField id="add-sequential" label={t('Sequential download')} checked={options.sequentialDownload} onChange={(value) => set('sequentialDownload', value)} />
-                  <CheckField id="add-first-last" label={t('First and last pieces first')} checked={options.firstLastPiecePrio} onChange={(value) => set('firstLastPiecePrio', value)} />
-                  <CheckField id="add-forced" label={t('Force start')} checked={canForce && options.forced} disabled={!canForce} onChange={(value) => set('forced', value)} />
-                </div>
-              </div>
-            )}
+            <AddOptionFields id="add" options={{ ...options, category }} onChange={setOptions} count={sourceCount} open={showOptions} onOpenChange={setShowOptions} />
 
             {/* Enter adds a line for another link, so Ctrl or ⌘ and Enter adds them. */}
             <Button type="submit" className="w-full" disabled={adding} title={t('Ctrl or ⌘ and Enter')}>

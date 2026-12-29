@@ -260,7 +260,8 @@ class QbitClient {
 
   // --- Torrents ---
 
-  // `params` comes from buildAddParams. Links and files can go together.
+  // `params` comes from buildAddParams. Links and files can go together. With `downloader`, the name of a
+  // search plugin, that downloads the .torrent itself, for sites that need its login.
   async addTorrents(params: Record<string, string>, files: File[], filePriorities?: number[]): Promise<unknown> {
     const form = new FormData()
     for (const [key, value] of Object.entries(params)) form.append(key, value)
@@ -268,10 +269,6 @@ class QbitClient {
     if (filePriorities?.length) form.append('filePriorities', filePriorities.join(','))
     return this.upload('torrents/add', form)
   }
-
-  // A search plugin can download the .torrent itself, for sites that need its login.
-  addTorrentUrl = (url: string, options: { savePath?: string; category?: string; downloader?: string } = {}) =>
-    this.addTorrents(Object.fromEntries(Object.entries({ urls: url, savepath: options.savePath, category: options.category, downloader: options.downloader }).filter(([, value]) => value)) as Record<string, string>, [])
 
   // Every torrent with all its fields, for finding the update download by name and folder.
   getTorrentsInfo = () => this.get<Torrent[]>('torrents/info')
@@ -284,7 +281,8 @@ class QbitClient {
   }
 
   // Asks for a link's file list, the link as metadataLink gives it. qBittorrent answers with only the hash until it has the metadata.
-  fetchMetadata = (source: string) => this.post<unknown>('torrents/fetchMetadata', { source })
+  // With `downloader`, that search plugin downloads the .torrent.
+  fetchMetadata = (source: string, downloader?: string) => this.post<unknown>('torrents/fetchMetadata', { source, ...(downloader && { downloader }) })
   // Stops qBittorrent looking for a magnet link's file list (Web API 2.17). It percent-decodes the link, unlike the two around it.
   cancelFetchMetadata = (source: string) => this.post('torrents/cancelFetchMetadata', { source: encodeUrls([source]) })
   // A torrent's .torrent file, for packing several into one.

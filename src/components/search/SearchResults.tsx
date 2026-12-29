@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { SortMenu } from '@/components/torrents/DetailsSort'
 import { compareText } from '@/lib/collate'
 import { useRemembered } from '@/hooks/useRemembered'
@@ -7,14 +7,15 @@ import { useDefaultView } from '@/hooks/useDefaultView'
 import { useGrowingList } from '@/hooks/useGrowingList'
 import { useRowWindow } from '@/hooks/useRowWindow'
 import { createPortal } from 'react-dom'
-import { ArrowDown, ArrowUp, CircleCheck, Copy, Download, ExternalLink, MoreVertical, TextCursorInput } from 'lucide-react'
-import { copyAndSay } from '@/components/CopyButton'
+import { ArrowDown, ArrowUp, TextCursorInput } from 'lucide-react'
+import { modKey, withKeys } from '@/lib/shortcutKeys'
+import { AddedMark, FoundTorrentLinks } from '@/components/torrents/FoundTorrent'
+import type { FoundSelection } from '@/components/torrents/useFoundSelection'
 import { Checkbox } from '@/components/ui/checkbox'
 import { useLongPress } from '@/hooks/useLongPress'
 import { ViewSwitch } from '@/components/ViewSwitch'
 import { NEXT_VIEW } from '@/lib/listSettings'
-import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { ColumnFilterButton, type FilterTarget } from '@/components/ColumnFilters'
 import { ColumnsContextMenu, ColumnsMenu, type ColumnChoices } from '@/components/ColumnMenuItems'
 import { canMeasureText, COMPACT_ROWS, fittedWidth, moveInOrder, textWidth, useColumnDrag, useColumnResize, useTitleScroll, TableEdge } from '@/components/TableColumns'
@@ -72,25 +73,6 @@ function fittedWidths(results: SearchResult[]): SearchWidths {
   return widths
 }
 
-
-// Marks a result that's already among the torrents, so it isn't added twice.
-function AddedMark() {
-  return (
-    <Tooltip label={t('Already added')}>
-      <span role="img" aria-label={t('Already added')} className="me-1.5 inline-flex align-text-bottom text-green-600 dark:text-green-500"><CircleCheck className="size-4" /></span>
-    </Tooltip>
-  )
-}
-
-// Selected results, kept by the page, which adds them.
-interface ResultSelection {
-  selected: ReadonlySet<string>
-  // With Shift, everything from the last one picked.
-  toggle: (key: string, range: boolean) => void
-  replace: (keys: string[]) => void
-  clear: () => void
-}
-
 // A card in the list. As on the torrent cards: with a mouse a click ticks it; on touch screens a
 // finger held on it starts ticking, and taps tick once some are ticked. Only its add icon asks to add it.
 function ResultCard({ result, size, source, date, isSelected, ticking, added, links, onToggle }: {
@@ -135,7 +117,8 @@ function ResultCard({ result, size, source, date, isSelected, ticking, added, li
 
 // Found torrents, sortable, 50 a page unless chosen otherwise: a table on wide screens and a list on phones.
 
-export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarSlot, filters, onFilterChange, selection, onShown }: {
+// Not drawn again when only the page around it changes, as when the sidebar opens.
+export const SearchResults = memo(function SearchResults({ searchId, results, onAdd, onSearchText, toolbarSlot, filters, onFilterChange, selection, onShown }: {
   // The search shown: another one starts again at the top, sorted by seeds.
   searchId: number | null
   results: SearchResult[]
@@ -147,9 +130,9 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
   onFilterChange: (id: string, filter: ColumnFilter | null) => void
   // Where the filter, columns or sort, and view buttons go: the page header's button row.
   toolbarSlot?: HTMLElement | null
-  selection: ResultSelection
-  // The results shown, in their order, which ranges and select all go by, and how many show in all.
-  onShown: (keys: string[], count: number) => void
+  selection: FoundSelection
+  // The results shown that can be added, in their order, which ranges and select all go by, and how many show in all.
+  onShown: (addable: SearchResult[], count: number) => void
 }) {
   // Each search starts with the most seeds first; a sort picked here lasts for this search, also
   // while another page shows.
@@ -211,32 +194,18 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
   // Widths are kept as at the default text size, and grow and shrink with the chosen one: the
   // buttons at the end no longer fit otherwise.
   const scale = textScale()
-  const [tableWidth, setTableWidth] = useState(0)
   const frame = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  // The table is only there once results arrive, so it's watched from then on. Measured before it's
-  // first drawn, so the name doesn't show at a stand-in width for a frame, coming back to the page
-  // or from the cards. Hidden behind the cards it measures 0, so the last width is kept.
-  const hasResults = results.length > 0
-  useLayoutEffect(() => {
-    const box = frame.current
-    if (!box) return
-    const measure = () => { if (box.clientWidth > 0) setTableWidth(box.clientWidth) }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(box)
-    return () => observer.disconnect()
-  }, [hasResults, showTable])
   const saveWidth = (key: SortKey, width: number) => setWidths(current => {
     const next = { ...current, [key]: Math.max(MIN_SEARCH_WIDTH, Math.round(width / scale)) }
     saveSearchWidths(next)
     return next
   })
   const resize = useColumnResize<SortKey>({
-    widthOf: (key): number => (key === 'fileName' && widths.fileName === undefined && tableWidth > 0
-      ? Math.max(MIN_NAME_WIDTH * scale, tableWidth - others() - (ACTIONS_WIDTH + SELECT_WIDTH) * scale)
-      : (widths[key] ?? fitted[key] ?? FALLBACK_SEARCH_WIDTHS[key]) * scale),
+    // The name's own width is read once it's resized, from its title.
+    widthOf: (key): number => (key === 'fileName' && widths.fileName === undefined && head.current?.querySelector<HTMLElement>('[data-name-title]')?.offsetWidth
+      || (widths[key] ?? fitted[key] ?? FALLBACK_SEARCH_WIDTHS[key]) * scale),
     minWidthOf: () => MIN_SEARCH_WIDTH * scale,
     onResize: saveWidth,
     // Double-clicking the edge fits the column to its widest value on this page, and to its title.
@@ -247,9 +216,10 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
       if (width) saveWidth(key, width)
     },
   })
-  const widthOf: (key: SortKey) => number = resize.width
-  // The other columns' widths, which the name's share of the table leaves room for.
-  const others = (): number => visible.reduce((sum, c) => sum + (c.key === 'fileName' ? 0 : widthOf(c.key)), 0)
+  // The browser gives the name what the others leave, so it moves along at once when the sidebar opens.
+  // Worked out here from a measured width, it came a moment later.
+  const nameTakesRest = widths.fileName === undefined && resize.resizing?.key !== 'fileName'
+  const widthOf = (key: SortKey): number => (nameTakesRest && key === 'fileName' ? MIN_NAME_WIDTH * scale : resize.width(key))
   const total = (SELECT_WIDTH + ACTIONS_WIDTH) * scale + visible.reduce((sum, c) => sum + widthOf(c.key), 0)
   const drag = useColumnDrag<SortKey>({ keys: visible.map(c => c.key), onMove: (key, target) => setOrder(moveInOrder(order, key, target)), busy: resize.busy })
   // The titles sit in a table of their own, so they stay in view below the header while the rows
@@ -258,10 +228,11 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
   const colgroup = (
     <colgroup>
       <col style={{ width: SELECT_WIDTH * scale }} />
-      {visible.map(c => <col key={c.key} style={{ width: widthOf(c.key) }} />)}
+      {visible.map(c => <col key={c.key} style={nameTakesRest && c.key === 'fileName' ? undefined : { width: widthOf(c.key) }} />)}
       <col style={{ width: ACTIONS_WIDTH * scale }} />
-      {/* Takes any room left over, so the columns keep their widths. */}
-      <col />
+      {/* Takes any room left over once the name is resized, so the columns keep their widths. Before, it
+          isn't there at all: Safari gives a column of width 0 its share of the room. */}
+      {!nameTakesRest && <col />}
     </colgroup>
   )
   const setFilter = (id: string, filter: ColumnFilter | null) => {
@@ -280,17 +251,17 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
     })
   }, [results, sort, filters])
 
+  const addable = useMemo(() => sorted.filter(result => result.fileUrl), [sorted])
   // Ranges and select all go by the results shown, in their order.
   // Before it's drawn, so the sidebar's count never lags behind the list.
-  useLayoutEffect(() => { onShown(sorted.filter(result => result.fileUrl).map(resultKey), sorted.length) }, [sorted, onShown])
+  useLayoutEffect(() => { onShown(addable, sorted.length) }, [addable, sorted, onShown])
   const { selected, toggle } = selection
   const shownSelected = useMemo(() => sorted.reduce((sum, result) => sum + (selected.has(resultKey(result)) ? 1 : 0), 0), [sorted, selected])
-  const addable = useMemo(() => sorted.filter(result => result.fileUrl).length, [sorted])
-  const allState: boolean | 'indeterminate' = shownSelected === 0 ? false : shownSelected >= addable ? true : 'indeterminate'
+  const allState: boolean | 'indeterminate' = shownSelected === 0 ? false : shownSelected >= addable.length ? true : 'indeterminate'
   // Tick boxes on the cards: always with a mouse, on touch screens once one is ticked.
   const mouse = useMediaQuery('(pointer: fine)')
   // As on the torrent table: with some ticked a click clears, the next one ticks all.
-  const selectAll = () => (allState === false ? selection.replace(sorted.filter(result => result.fileUrl).map(resultKey)) : selection.clear())
+  const selectAll = () => (allState === false ? selection.replace(addable.map(resultKey)) : selection.clear())
 
   // The table draws only the rows in view; the cards draw in batches as the list scrolls.
   const rows = useRowWindow(scroller, showTable ? sorted.length : 0)
@@ -306,38 +277,12 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
   const marked = (key: SortKey) => sortShown && sort.key === key
 
 
-  const copy = (text: string, label: string) => void copyAndSay(text, label)
   // Smaller in the table, so its rows are as low as the torrent table's.
-  const links = (result: SearchResult, inTable = false) => {
-    const page = webLink(result.descrLink)
-    return (
-      <span className={cn('flex items-center', inTable ? 'gap-0.5' : 'gap-1')}>
-        {result.fileUrl && (
-          <Button variant="ghost" size="icon" tone="blue" className={inTable ? 'size-7' : 'size-8'} aria-label={t('Add {fileName}', { fileName: result.fileName })} title={t('Add')} onClick={(e) => { e.stopPropagation(); onAdd(result) }}>
-            <Download className="size-4" />
-          </Button>
-        )}
-        {page && (
-          <Button variant="ghost" size="icon" className={inTable ? 'size-7' : 'size-8'} asChild>
-            <a href={page} target="_blank" rel="noopener noreferrer" aria-label={t('Open its page')} title={t('Open its page')} onClick={(e) => e.stopPropagation()}><ExternalLink className="size-4" /></a>
-          </Button>
-        )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className={inTable ? 'size-7' : 'size-8'} aria-label={t('Actions for {label}', { label: result.fileName })} title={t('Actions')} onClick={(e) => e.stopPropagation()}>
-              <MoreVertical className="size-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <DropdownMenuItem onClick={() => copy(result.fileName, t('Name'))}><Copy />{t('Copy name')}</DropdownMenuItem>
-            {result.fileUrl && <DropdownMenuItem onClick={() => copy(result.fileUrl, t('Download link'))}><Copy />{t('Copy download link')}</DropdownMenuItem>}
-            {page && <DropdownMenuItem onClick={() => copy(page, t('Page address'))}><Copy />{t('Copy page address')}</DropdownMenuItem>}
-            <DropdownMenuItem onClick={() => onSearchText(result.fileName)}><TextCursorInput />{t('Search for this name')}</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </span>
-    )
-  }
+  const links = (result: SearchResult, inTable = false) => (
+    <FoundTorrentLinks name={result.fileName} link={result.fileUrl} page={webLink(result.descrLink)} small={inTable} onAdd={() => onAdd(result)}>
+      <DropdownMenuItem onClick={() => onSearchText(result.fileName)}><TextCursorInput />{t('Search for this name')}</DropdownMenuItem>
+    </FoundTorrentLinks>
+  )
 
   // The Columns menu, also opened by right-clicking a column title, as on the torrent list.
   const columnItems: ColumnChoices<SortKey> = {
@@ -409,7 +354,7 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
             <thead>
               <tr>
                 <th className="sticky start-0 z-10 bg-card px-2 text-start align-middle">
-                  <Tooltip label={allState === false ? t('Select all') : t('Clear selection')}>
+                  <Tooltip label={allState === false ? withKeys(t('Select all'), modKey('A')) : withKeys(t('Clear selection'), 'Esc')}>
                     <span className="flex w-fit">
                       <Checkbox aria-label={allState === false ? t('Select all') : t('Clear selection')} checked={allState} onCheckedChange={selectAll} />
                     </span>
@@ -418,7 +363,7 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
                 {visible.map(c => {
                   const { className: dragClass, ...dragProps } = drag.titleProps(c.key)
                   return (
-                    <th key={c.key} {...dragProps} className={cn('group/th relative h-10 select-none px-2 text-start align-middle font-medium text-muted-foreground', dragClass)} aria-sort={sort.key === c.key ? (sort.desc ? 'descending' : 'ascending') : undefined}>
+                    <th data-name-title={c.key === 'fileName' || undefined} key={c.key} {...dragProps} className={cn('group/th relative h-10 select-none px-2 text-start align-middle font-medium text-muted-foreground', dragClass)} aria-sort={sort.key === c.key ? (sort.desc ? 'descending' : 'ascending') : undefined}>
                       <div className="flex min-w-0 items-center gap-0.5">
                         <button
                           type="button" onClick={() => sortBy(c.key)} onKeyDown={(e) => { drag.onTitleKey(e, c.key); resize.onKey(e, c.key) }}
@@ -435,7 +380,7 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
                   )
                 })}
                 <th><span className="sr-only">{t('Actions')}</span></th>
-                <th aria-hidden />
+                {!nameTakesRest && <th aria-hidden />}
               </tr>
             </thead>
             </ContextMenuTrigger>
@@ -476,7 +421,7 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
                     </td>
                   ))}
                   <td className="px-1 py-0.5 text-foreground">{links(result, true)}</td>
-                  <td aria-hidden />
+                  {!nameTakesRest && <td aria-hidden />}
                 </tr>
               ))}
               {rows.after > 0 && <tr aria-hidden style={{ height: rows.after }} />}
@@ -512,4 +457,4 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
 
     </div>
   )
-}
+})

@@ -86,11 +86,7 @@
   "Search": "Zoeken",
   "Settings": "Instellingen",
   "Torrents": "Torrents",
-  "Add the torrent": "Torrent toevoegen",
-  "Download {title}": "{title} downloaden",
   "No articles": "Geen artikelen",
-  "Open article": "Artikel openen",
-  "Open {title}": "{title} openen",
   "Read": "Gelezen",
   "Unread": "Ongelezen",
   "Actions": "Acties",
@@ -1492,7 +1488,7 @@
   "Can't rename: some names would be empty or the same as another. They are marked in red.": "Hernoemen kan niet: sommige namen zouden leeg zijn of hetzelfde als een andere. Ze zijn rood gemarkeerd.",
   "Enter a folder. Without one, this entry isn't saved.": "Voer een map in. Zonder map wordt dit item niet opgeslagen.",
   "Enter the folder to save to.": "Voer de map in om in op te slaan.",
-  "Searches all your plugins at once. The results show here.": "Zoekt in al je plug-ins tegelijk. De resultaten verschijnen hier.",
+  "Searches all your plugins at once. The results are shown here.": "Zoekt in al je plug-ins tegelijk. De resultaten verschijnen hier.",
   "Keeps theme, language, columns, views and layout in qBittorrent. Phones have their own.": "Bewaart het thema, de taal, kolommen, weergaven en indeling in qBittorrent. Telefoons hebben hun eigen instellingen.",
   "Encryption": "Versleuteling",
   "Command": "Opdracht",
@@ -1562,5 +1558,11 @@
   "Card fields": "Velden op kaarten",
   "What each card shows besides its name, status and progress.": "Wat elke kaart toont naast naam, status en voortgang.",
   "Go through a page's fields, buttons and lists": "Door de velden, knoppen en lijsten van een pagina gaan",
-  "Make a table's column narrower or wider, on its title": "Een tabelkolom smaller of breder maken, op de titel"
+  "Make a table's column narrower or wider, on its title": "Een tabelkolom smaller of breder maken, op de titel",
+  "Selected articles": "Geselecteerde artikelen",
+  "All feeds": "Alle feeds",
+  "Unread only": "Alleen ongelezen",
+  "Mark as read": "Als gelezen markeren",
+  "No unread articles": "Geen ongelezen artikelen",
+  "Create download rule": "Downloadregel maken"
 }
