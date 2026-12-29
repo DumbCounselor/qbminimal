@@ -81,6 +81,12 @@ npm run check  # all checks
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest: where things are, translations, and building a release.
 
+## Support
+
+qbminimal is free. If you like it, you can support its development:
+
+[![Support qbminimal on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/I7Y02DDXMN)
+
 ## Credits
 
 qbminimal is influenced by [qbitWebber](https://github.com/ksuaning-au/qbitWebber), the project it started from, and by [qui](https://github.com/autobrr/qui), whose UI/UX inspired qbminimal's.
