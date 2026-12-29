@@ -83,7 +83,7 @@ npm run check  # all checks
 
 ## Support
 
-qbminimal is free. If you like it, you can support its development:
+qbminimal is free, with every feature included. Donations are welcome but entirely optional.
 
 [![Support qbminimal on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/I7Y02DDXMN)
 
