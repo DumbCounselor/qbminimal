@@ -1564,5 +1564,6 @@
   "Unread only": "เฉพาะที่ยังไม่ได้อ่าน",
   "Mark as read": "ทำเครื่องหมายว่าอ่านแล้ว",
   "No unread articles": "ไม่มีบทความที่ยังไม่ได้อ่าน",
-  "Create download rule": "สร้างกฎการดาวน์โหลด"
+  "Create download rule": "สร้างกฎการดาวน์โหลด",
+  "The sort order is saved too.": "ลำดับการเรียงจะถูกบันทึกด้วย"
 }

@@ -1564,5 +1564,6 @@
   "Unread only": "Yalnızca okunmamışlar",
   "Mark as read": "Okundu olarak işaretle",
   "No unread articles": "Okunmamış makale yok",
-  "Create download rule": "İndirme kuralı oluştur"
+  "Create download rule": "İndirme kuralı oluştur",
+  "The sort order is saved too.": "Sıralama düzeni de kaydedilir."
 }

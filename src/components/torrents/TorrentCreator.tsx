@@ -12,7 +12,7 @@ import { Input, Textarea } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toast, reportFailure } from '@/hooks/use-toast'
 import { getCreatedTorrentUrl, hasStatus, qbitClient } from '@/lib/api'
-import { DEFAULT_CREATOR_FORM, PIECE_SIZES, buildCreatorParams, isLibtorrentV2, type CreatorForm } from '@/lib/torrentCreator'
+import { PIECE_SIZES, buildCreatorParams, isLibtorrentV2, rememberCreator, startCreator, type CreatorForm } from '@/lib/torrentCreator'
 import { formatBytes } from '@/lib/format'
 import { selectClass } from '@/components/selectClass'
 import { t } from '@/i18n'
@@ -31,7 +31,7 @@ function Field({ label, htmlFor, children }: { label: string; htmlFor: string; c
 export function TorrentCreator() {
   const queryClient = useQueryClient()
   // Kept while another page shows, so looking something up there doesn't empty it.
-  const [form, setForm] = useRemembered<CreatorForm>('creator.form', DEFAULT_CREATOR_FORM)
+  const [form, setForm] = useRemembered<CreatorForm>('creator.form', startCreator)
   const [picking, setPicking] = useState<'source' | 'output' | null>(null)
   const [creating, setCreating] = useState(false)
   const { data: build } = useQuery({ queryKey: ['app', 'buildInfo'], queryFn: () => qbitClient.getBuildInfo() })
@@ -56,6 +56,7 @@ export function TorrentCreator() {
     setCreating(true)
     try {
       await qbitClient.createTorrent(params)
+      rememberCreator(form)
       toast.success(t('Creating the torrent'), { description: t('Its progress shows below.') })
       queryClient.invalidateQueries({ queryKey: ['torrentCreator'] })
       if (form.startSeeding) queryClient.invalidateQueries({ queryKey: ['torrents'] })

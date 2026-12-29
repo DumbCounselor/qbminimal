@@ -5,9 +5,10 @@ import { startTransition, useEffect, useState } from 'react'
 // the drawing grows; selecting all and acting on the selection still covers every item.
 const BATCH = 300
 // A list first draws only a screenful or two, so coming back to the page (or a new filter) shows
-// at once, even on a phone; the rest of the first batch follows straight after, at low priority,
-// so a tap in the meantime isn't held up.
+// at once, even on a phone; the rest of the first batch follows straight after, at low priority and
+// in small steps, so a tap in the meantime isn't held up: putting many cards on the page at once was.
 const FIRST = 40
+const NEXT = 40
 // How far ahead of the end the next batch is drawn.
 const AHEAD = '0px 0px 1200px 0px'
 
@@ -20,11 +21,12 @@ export function useGrowingList<T>(items: T[], restart: unknown) {
     setLimit(FIRST)
   }
   // Once the first cards are on screen, the rest of the batch.
+  const count = items.length
   useEffect(() => {
-    if (limit >= BATCH) return
-    const timer = window.setTimeout(() => startTransition(() => setLimit(current => Math.max(current, BATCH))))
+    if (limit >= BATCH || limit >= count) return
+    const timer = window.setTimeout(() => startTransition(() => setLimit(current => (current < BATCH ? Math.min(current + NEXT, BATCH) : current))))
     return () => window.clearTimeout(timer)
-  }, [limit])
+  }, [limit, count])
   const [end, setEnd] = useState<HTMLElement | null>(null)
   const more = limit < items.length
 
@@ -34,7 +36,7 @@ export function useGrowingList<T>(items: T[], restart: unknown) {
     let root: HTMLElement | null = end.parentElement
     while (root && !/auto|scroll/.test(getComputedStyle(root).overflowY)) root = root.parentElement
     const observer = new IntersectionObserver((entries) => {
-      if (entries.some(entry => entry.isIntersecting)) setLimit(current => (current < BATCH ? BATCH : current + BATCH))
+      if (entries.some(entry => entry.isIntersecting)) setLimit(current => (current < BATCH ? current : current + BATCH))
     }, { root, rootMargin: AHEAD })
     observer.observe(end)
     // Observed again after each batch, so a list still short of the end keeps growing.

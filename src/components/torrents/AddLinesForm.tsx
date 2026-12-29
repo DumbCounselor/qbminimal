@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import type { FormEvent, ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -38,7 +39,7 @@ export function AddLinesForm({ id, label, placeholder, value, onChange, onSubmit
           className="min-h-14 px-2 py-1 font-mono text-xs"
           dir="ltr"
         />
-        <Button type="submit" size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs [&_svg:not([class*=size-])]:size-3.5" disabled={pending || disabled} title={t('Ctrl or ⌘ and Enter')}><Plus />{button}</Button>
+        <Button type="submit" size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs [&_svg:not([class*=size-])]:size-3.5" disabled={pending || disabled} title={t('Ctrl or ⌘ and Enter')}><WorkIcon busy={pending} icon={Plus} />{button}</Button>
       </div>
     </form>
   )

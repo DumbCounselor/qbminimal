@@ -164,9 +164,10 @@ export function TorrentsView() {
   const phoneBar = count > 0 && !wide && !barInHeader
   useEffect(() => {
     if (!phoneBar) return
-    const root = document.documentElement.style
-    root.setProperty('--selection-bar-space', 'calc(2.75rem + 0.5rem)')
-    return () => { root.removeProperty('--selection-bar-space') }
+    // Notifications keep above it (index.css).
+    const root = document.documentElement
+    root.dataset.phoneBar = ''
+    return () => { delete root.dataset.phoneBar }
   }, [phoneBar])
   const entries = groups.flatMap(group => group.entries)
   const pinnedEntries = barActions.flatMap(id => entries.filter(entry => entry.id === id))
@@ -513,7 +514,7 @@ export function TorrentsView() {
         {/* Above the docked details: the table ends 16px above them, with its own frame; cards run
             on under their top edge as far as its rounded corners, so a card cut off there still
             shows its border in the corners, without a gap. */}
-        <div ref={setListColumn} data-pane className={cn('flex min-w-0 flex-1 flex-col gap-4 frame:min-h-0', list.showTable ? 'frame:pb-(--details-room)' : 'frame:pb-[max(calc(var(--details-room,0px)-1rem-var(--radius-xl)),0px)]')}>
+        <div ref={setListColumn} data-list-column data-pane className={cn('flex min-w-0 flex-1 flex-col gap-4 frame:min-h-0', list.showTable ? 'frame:pb-(--details-room)' : 'frame:pb-[max(calc(var(--details-room,0px)-1rem-var(--radius-xl)),0px)]')}>
           {searchOpen && !headerSearch && <QuickSearchField list={list} wide={false} onClose={() => setSearchOpen(false)} />}
 
         {list.matching.length === 0 ? (

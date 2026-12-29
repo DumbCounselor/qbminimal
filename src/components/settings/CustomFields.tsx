@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { supportsFeature } from '@/lib/apiVersion'
 import { useApiFeature, useWebApiVersion } from '@/hooks/useApi'
 import { useState } from 'react'
@@ -313,7 +314,7 @@ export function CookiesEditor() {
         <Button type="button" size="sm" variant="outline" onClick={() => setRows([...rows, emptyCookie()])}>
           <Plus className="me-1 size-4" />{' '}{t('Add cookie')}
         </Button>
-        <Button type="button" size="sm" disabled={saving} onClick={save}><Save />{t('Save cookies')}</Button>
+        <Button type="button" size="sm" disabled={saving} onClick={save}><WorkIcon busy={saving} icon={Save} />{t('Save cookies')}</Button>
       </div>
     </div>
   )

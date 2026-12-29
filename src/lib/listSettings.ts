@@ -6,6 +6,7 @@ import { t } from '@/i18n'
 // Its filters aren't kept: each visit starts with every torrent showing, so none can hide unnoticed.
 export type SortField = ColumnId
 export type SortDirection = 'asc' | 'desc'
+export interface TorrentSort { field: SortField; direction: SortDirection }
 // 'auto' shows the table on wide screens and cards on phones.
 export type ListView = 'auto' | 'table' | 'compact' | 'cards'
 // The view on screen. Compact is the table with low rows, so more fit in the same height.

@@ -7,6 +7,7 @@ import { pageScroller } from '@/lib/pageScroll'
 const ALL_ROWS_UP_TO = 300
 // The same above and below, so turning around in a scroll finds its rows drawn too.
 const EXTRA_ROWS = 80
+const NEXT_ROWS = 40
 // Rows are added this many at a time, so most of a scroll draws nothing at all.
 const STEP = 10
 // Until a row is measured: a table row with 14px text and its padding.
@@ -21,12 +22,14 @@ export function useRowWindow(scroller: RefObject<HTMLElement | null>, count: num
   const [view, setView] = useState({ top: 0, height: 0, row: ROW_HEIGHT })
   const windowed = count > ALL_ROWS_UP_TO
   // A screenful first, so the page opens at once; the other rows follow straight after, at low
-  // priority, so a tap in the meantime isn't held up.
-  const [opened, setOpened] = useState(false)
+  // priority and in small steps, so a tap in the meantime isn't held up.
+  const [drawn, setDrawn] = useState(() => Math.ceil(window.innerHeight / LOWEST_ROW))
+  const opened = drawn >= Math.min(count, ALL_ROWS_UP_TO)
   useEffect(() => {
-    const timer = window.setTimeout(() => startTransition(() => setOpened(true)))
+    if (opened) return
+    const timer = window.setTimeout(() => startTransition(() => setDrawn(current => (windowed ? ALL_ROWS_UP_TO : current + NEXT_ROWS))))
     return () => window.clearTimeout(timer)
-  }, [])
+  }, [opened, drawn, windowed])
   useLayoutEffect(() => {
     const box = scroller.current
     if (!box || !windowed) return
@@ -55,7 +58,7 @@ export function useRowWindow(scroller: RefObject<HTMLElement | null>, count: num
     }
   }, [scroller, windowed])
   if (!windowed) {
-    const end = opened ? count : Math.min(count, Math.ceil(window.innerHeight / LOWEST_ROW))
+    const end = Math.min(count, drawn)
     return { start: 0, end, before: 0, after: (count - end) * ROW_HEIGHT }
   }
   // Before the first measurement, a screenful of rows from the top.

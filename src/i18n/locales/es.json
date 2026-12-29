@@ -1564,5 +1564,6 @@
   "Unread only": "Solo no leídos",
   "Mark as read": "Marcar como leído",
   "No unread articles": "No hay artículos sin leer",
-  "Create download rule": "Crear regla de descarga"
+  "Create download rule": "Crear regla de descarga",
+  "The sort order is saved too.": "También se guarda el orden."
 }

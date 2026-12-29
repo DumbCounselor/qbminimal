@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { useId, useState, type FormEvent } from 'react'
 import { AddLinesForm } from './AddLinesForm'
 import { Check, Eye, EyeOff, Globe, Pencil, Trash2 } from 'lucide-react'
@@ -108,7 +109,7 @@ function TrackerRow({ hash, tracker, card, bare, typed, onType }: { hash: string
           <Label htmlFor={fieldId} className="text-xs text-muted-foreground">{t('Tracker URL')}</Label>
           <Input id={fieldId} value={url} autoFocus required onChange={(e) => onType(e.target.value)} className="h-8 font-mono text-xs" dir="ltr" />
           <div className="flex gap-2">
-            <Button type="submit" size="sm" variant="outline" className="h-8 text-xs" disabled={action.isPending}><Check />{t('Save')}</Button>
+            <Button type="submit" size="sm" variant="outline" className="h-8 text-xs" disabled={action.isPending}><WorkIcon busy={action.isPending} icon={Check} />{t('Save')}</Button>
             <Button type="button" size="sm" variant="ghost" className="h-8 rounded-full text-xs" onClick={() => onType(null)}>{t('Cancel')}</Button>
           </div>
         </form>

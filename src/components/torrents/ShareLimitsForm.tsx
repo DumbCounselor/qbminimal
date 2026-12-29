@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { type FormEvent } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -54,7 +55,7 @@ export function ShareLimitsForm({ torrent, className }: { torrent: Torrent; clas
           >
             <ShareModeOptions />
           </select>
-          <Button type="submit" size="sm" variant="outline" className="h-7 shrink-0 gap-1 px-2 text-xs [&_svg:not([class*=size-])]:size-3.5" disabled={action.isPending}><Check />{t('Save')}</Button>
+          <Button type="submit" size="sm" variant="outline" className="h-7 shrink-0 gap-1 px-2 text-xs [&_svg:not([class*=size-])]:size-3.5" disabled={action.isPending}><WorkIcon busy={action.isPending} icon={Check} />{t('Save')}</Button>
         </div>
       </div>
 

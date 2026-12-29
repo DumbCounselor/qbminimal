@@ -1564,5 +1564,6 @@
   "Unread only": "Μόνο μη αναγνωσμένα",
   "Mark as read": "Σήμανση ως αναγνωσμένου",
   "No unread articles": "Κανένα μη αναγνωσμένο άρθρο",
-  "Create download rule": "Δημιουργία κανόνα λήψης"
+  "Create download rule": "Δημιουργία κανόνα λήψης",
+  "The sort order is saved too.": "Αποθηκεύεται και η σειρά ταξινόμησης."
 }

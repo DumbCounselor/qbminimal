@@ -71,9 +71,9 @@ export function SelectionBar({ label, count, total, pinned = [], inHeader, cente
   // Floating, it lies over the end of the filters beside the list, which then end above it.
   useLayoutEffect(() => {
     if (inHeader) return
-    const root = document.documentElement.style
-    root.setProperty('--floating-bar-room', '3.25rem')
-    return () => { root.removeProperty('--floating-bar-room') }
+    const root = document.documentElement
+    root.dataset.floatingBar = ''
+    return () => { delete root.dataset.floatingBar }
   }, [inHeader])
   // The room it keeps in the header (below) goes with it.
   useLayoutEffect(() => {
@@ -137,7 +137,7 @@ export function SelectionBar({ label, count, total, pinned = [], inHeader, cente
         // The border of the buttons beside it in the header, without the bars' lit top edge (.glass comes after the utilities).
         'glass z-30 flex items-center border-border! shadow-none! dark:border-input!',
         inHeader
-          ? cn('gap-2 rounded-xl px-1.5 py-0.5', centered ? 'wide:absolute wide:top-1/2 wide:left-1/2 wide:max-w-[calc(100vw-38rem)] wide:-translate-1/2' : 'max-w-full')
+          ? cn('gap-2 rounded-xl px-1.5 py-0.5', centered ? 'absolute top-1/2 left-1/2 -translate-1/2 wide:max-w-[calc(100vw-38rem)]' : 'max-w-full')
           // The count at the start and the buttons together at the end, spaced as on wide screens.
           : 'gap-2 fixed inset-x-3 bottom-[calc(var(--bottom-nav-height,4rem)+var(--selection-bar-gap,0.25rem))] mx-auto my-0 max-w-lg rounded-full p-1.5',
       )}

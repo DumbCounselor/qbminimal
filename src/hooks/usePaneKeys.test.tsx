@@ -28,6 +28,19 @@ it('goes round the parts of the page with Alt and the down arrow, and back with 
   expect([up(), up()]).toEqual(['Menu', 'Two'])
 })
 
+it('skips a part that is there but invisible, like the list under maximized details', () => {
+  // jsdom has no checkVisibility; this one answers as browsers do.
+  HTMLElement.prototype.checkVisibility = function (this: HTMLElement, options) { return !options?.visibilityProperty || getComputedStyle(this).visibility !== 'hidden' }
+  try {
+    render(<Page />)
+    screen.getByText('Title').parentElement!.style.visibility = 'hidden'
+    screen.getByText('Two').focus()
+    expect([up(), down()]).toEqual(['Page', 'Two'])
+  } finally {
+    delete (HTMLElement.prototype as Partial<HTMLElement>).checkVisibility
+  }
+})
+
 it('leaves an open dialog alone', () => {
   render(<Page dialog />)
   screen.getByText('Title').focus()

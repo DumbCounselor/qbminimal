@@ -6,7 +6,8 @@ import { KEY_TAKING_LAYERS } from './useListShortcuts'
 // else the first control. A part inside another is one of its own.
 export const CONTROLS = ':is(button, a[href], input, select, textarea, [tabindex="0"]):not(:disabled)'
 const STARTS = ['[data-hash][tabindex="0"]', '[role="tab"][data-state="active"]', '[aria-current="page"]', CONTROLS]
-export const isShown = (element: HTMLElement) => !element.closest('[inert]') && (element.checkVisibility?.() ?? true)
+// Also not the list under maximized details, which is only invisible: it can't take the focus.
+export const isShown = (element: HTMLElement) => !element.closest('[inert]') && (element.checkVisibility?.({ visibilityProperty: true, checkVisibilityCSS: true }) ?? true)
 
 export const startOf = (pane: HTMLElement) => {
   for (const start of STARTS) {

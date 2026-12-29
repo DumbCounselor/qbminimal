@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseFilterViews, sameFilters, upsertView, type FilterView } from './filterViews'
+import { parseFilterViews, isViewShown, sameFilters, upsertView, type FilterView } from './filterViews'
 
 const movies: FilterView = { name: 'Movies', filters: { name: '', statuses: ['downloading'], categories: ['Movies', 'Films'], tags: [], trackers: [], excluded: {}, columns: { size: { type: 'range', min: 1024 } } } }
 
@@ -43,5 +43,13 @@ describe('filter views', () => {
     const [view] = parseFilterViews(JSON.stringify([{ name: 'Broken', filters: { statuses: ['unregistered', 'trackerError', 'trackerDown'], excluded: { statuses: ['trackerDown'] } } }]))
     expect(view.filters.statuses).toEqual(['trackerError', 'otherError'])
     expect(view.filters.excluded).toEqual({ statuses: ['otherError'] })
+  })
+
+  it('keeps the sort order, and shows views without one in any order', () => {
+    const sorted: FilterView = { ...movies, sort: { field: 'size', direction: 'desc' } }
+    expect(parseFilterViews(JSON.stringify([sorted, { ...movies, sort: 3 }]))).toEqual([sorted, movies])
+    expect(isViewShown(sorted, movies.filters, { field: 'size', direction: 'desc' })).toBe(true)
+    expect(isViewShown(sorted, movies.filters, { field: 'size', direction: 'asc' })).toBe(false)
+    expect(isViewShown(movies, movies.filters, { field: 'name', direction: 'asc' })).toBe(true)
   })
 })

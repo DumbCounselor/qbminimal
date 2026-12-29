@@ -1,3 +1,4 @@
+import { readStored, writeStored } from './storage'
 import { t } from '@/i18n'
 
 export interface CreatorForm {
@@ -16,6 +17,20 @@ export interface CreatorForm {
   source: string
   // Where qBittorrent saves the .torrent on its machine. Blank keeps it for downloading here.
   torrentFilePath: string
+}
+
+// What stays the same from one torrent to the next, remembered in this browser once one is made: the
+// trackers and what they ask for. They can hold a passkey, so they aren't shared, and signing out forgets them.
+export const CREATOR_KEY = 'qbminimal.creator'
+export const rememberCreator = ({ trackers, source, isPrivate }: CreatorForm) =>
+  writeStored(CREATOR_KEY, trackers.trim() || source.trim() || isPrivate ? JSON.stringify({ trackers, source, isPrivate }) : null)
+export function startCreator(): CreatorForm {
+  try {
+    const { trackers, source, isPrivate } = JSON.parse(readStored(CREATOR_KEY) ?? '{}') as Record<string, unknown>
+    return { ...DEFAULT_CREATOR_FORM, trackers: typeof trackers === 'string' ? trackers : '', source: typeof source === 'string' ? source : '', isPrivate: isPrivate === true }
+  } catch {
+    return DEFAULT_CREATOR_FORM
+  }
 }
 
 export const DEFAULT_CREATOR_FORM: CreatorForm = {

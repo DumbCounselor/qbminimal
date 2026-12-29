@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { useMemo, useState, type FormEvent } from 'react'
 import { ArrowRight, Replace } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -107,7 +108,7 @@ export function MultiRenameDialog({ hash, files, open, onOpenChange }: { hash: s
           {clashes.size > 0 && <p role="alert" className="text-xs text-destructive">{plan.some(hasSlash) ? t('Names can\'t contain / or \\') : t('Can\'t rename: some names would be empty or the same as another. They are marked in red.')}</p>}
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>{t('Cancel')}</Button>
-            <Button type="submit" disabled={!plan.length || clashes.size > 0 || action.isPending}><Replace />{plan.length ? t('Rename {count}', { count: plan.length }) : t('Rename')}</Button>
+            <Button type="submit" disabled={!plan.length || clashes.size > 0 || action.isPending}><WorkIcon busy={action.isPending} icon={Replace} />{plan.length ? t('Rename {count}', { count: plan.length }) : t('Rename')}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

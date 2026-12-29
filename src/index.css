@@ -831,6 +831,11 @@ tr:last-child > .row-ring::after {
   --table-dir: 1;
 }
 
+/* Behind an open menu or dialog, whose shield catches the clicks (ui/page-shield.tsx). */
+:root[data-page-shield] > body {
+  pointer-events: auto !important;
+}
+
 /* Notifications never block what's under them: with a mouse, clicks pass through to the page,
    except on the notification's own buttons. Touch screens keep them catching taps, so they can
    still be swiped away, also over an open sheet, which turns the pointer off for the rest. */
@@ -905,11 +910,14 @@ select:not([multiple]):not([size]) {
   background-position: left 0.75rem center;
 }
 
-/* While an edge is dragged (holdCursor in src/lib/dragCursor.ts), its cursor shows everywhere, so it
-   doesn't flicker back to an arrow or a hand where the pointer leaves the edge. */
-:root[data-drag-cursor],
-:root[data-drag-cursor] * {
-  cursor: var(--drag-cursor) !important;
+/* Over the page while an edge is dragged (holdCursor in src/lib/dragCursor.ts). Nothing under it
+   shows its own cursor or has its text selected. */
+[data-drag-cursor] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: auto;
+  touch-action: none;
   user-select: none;
 }
 
@@ -1036,16 +1044,25 @@ select:not([multiple]):not([size]) {
   max-width: calc(max(22.375rem, round(down, 100% + 0.5rem, 22.375rem)) * 26.167 / 22.375 - 0.5rem);
 }
 
-/* An open dialog turns taps off for the whole body, and every row and card then had its style worked
-   out again, on opening and on closing: a fifth of a second on a slow phone. The dialog's clear layer
-   covers the page and catches the taps already, so the page keeps its own value. */
-body:has(> [data-covers-page]) > #root {
-  pointer-events: auto;
+/* The selection bar's room, only on what keeps clear of it: the filters beside a list, and
+   notifications. A value set on the page itself is taken on by everything on it, and with many
+   torrents a first tick then took a third of a second on a slow phone. */
+:root[data-floating-bar] [data-filters-beside] {
+  --floating-bar-room: 3.25rem;
+}
+:root[data-phone-bar] [data-sonner-toaster] {
+  --selection-bar-space: calc(2.75rem + 0.5rem);
 }
 
-/* Set on the body while a dialog or menu locks the page's scrolling. Nothing below the body reads it,
-   so it isn't handed down, or every element's style would be worked out again for it as well. */
-@property --removed-body-scroll-bar-size {
+/* How far the list ends above the docked details (TorrentDetails), which its rows don't need. */
+@property --details-room {
   syntax: '*';
   inherits: false;
+}
+
+/* The page doesn't scroll behind an open menu or dialog (lib/scrollLock.ts). */
+body[data-scroll-locked] {
+  position: relative !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain;
 }

@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { useState, type FormEvent } from 'react'
 import { Copy, Eraser, Eye, Pencil, SlidersHorizontal, Trash2 } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -89,7 +90,7 @@ function NameDialog({ name, existing, clone, onClose }: { name: string; existing
           <Input aria-label={t('New rule name')} autoFocus required value={value} onChange={(e) => setValue(e.target.value)} />
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button>
-            <Button type="submit" disabled={saving}>{clone ? <Copy /> : <Pencil />}{clone ? t('Copy') : t('Rename')}</Button>
+            <Button type="submit" disabled={saving}><WorkIcon busy={saving} icon={clone ? Copy : Pencil} />{clone ? t('Copy') : t('Rename')}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -130,7 +131,7 @@ function ClearEpisodesDialog({ name, rule, onClose }: { name: string; rule: RSSR
         </DialogHeader>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button>
-          <Button type="button" disabled={saving} onClick={clear}><Eraser />{t('Clear')}</Button>
+          <Button type="button" disabled={saving} onClick={clear}><WorkIcon busy={saving} icon={Eraser} />{t('Clear')}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

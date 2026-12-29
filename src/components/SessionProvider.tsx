@@ -4,6 +4,8 @@ import { SessionContext, type SessionStatus } from '@/hooks/useSession'
 import { reportFailure } from '@/hooks/use-toast'
 import { qbitClient } from '@/lib/api'
 import { forgetShownSearch } from '@/hooks/useSearchJob'
+import { writeStored } from '@/lib/storage'
+import { CREATOR_KEY } from '@/lib/torrentCreator'
 import { forgetPages } from '@/hooks/useRemembered'
 import { forgetPredictions } from '@/lib/predictedChanges'
 import { applyDisplayOptions } from '@/lib/displayOptions'
@@ -83,6 +85,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     forgetAll()
     // Not when a session just expires: what was entered is still wanted then.
     forgetDraft()
+    writeStored(CREATOR_KEY, null)
     setStatus('signedOut')
   }, [forgetAll])
 

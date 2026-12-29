@@ -1564,5 +1564,6 @@
   "Unread only": "仅未读",
   "Mark as read": "标为已读",
   "No unread articles": "没有未读文章",
-  "Create download rule": "创建下载规则"
+  "Create download rule": "创建下载规则",
+  "The sort order is saved too.": "排序方式也会一并保存。"
 }

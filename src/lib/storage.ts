@@ -25,3 +25,22 @@ export function writeStored(key: string, value: string | null) {
   }
   listeners.forEach(changed => changed(key))
 }
+
+// Where this tab was, so a reload stays there. A new tab or window starts fresh. Only one of `known` is
+// taken, as a newer or older version may have had others.
+export function readPlace<T extends string>(key: string, known: readonly T[], fallback: T): T {
+  try {
+    const place = sessionStorage.getItem(key) as T
+    return known.includes(place) ? place : fallback
+  } catch {
+    return fallback
+  }
+}
+
+export function writePlace(key: string, place: string) {
+  try {
+    sessionStorage.setItem(key, place)
+  } catch {
+    // Not kept, which only costs the place after a reload.
+  }
+}

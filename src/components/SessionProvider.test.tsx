@@ -20,9 +20,13 @@ it('keeps unsaved settings when a session expires, and forgets them on logout', 
   await screen.findByText('signedIn')
   renderHook(() => useRemembered('settings.edits', { dht: false }))
   renderHook(() => useRemembered('logs.shown', 'x'))
+  localStorage.setItem('qbminimal.creator', '{}')
   act(() => expire!())
   expect(screen.getByText('signedOut')).toBeInTheDocument()
   expect([isRemembered('settings.edits'), isRemembered('logs.shown')]).toEqual([true, false])
+  expect(localStorage.getItem('qbminimal.creator')).toBe('{}')
   await act(async () => screen.getByRole('button').click())
   expect(isRemembered('settings.edits')).toBe(false)
+  // The torrent creator's trackers can hold a passkey.
+  expect(localStorage.getItem('qbminimal.creator')).toBeNull()
 })

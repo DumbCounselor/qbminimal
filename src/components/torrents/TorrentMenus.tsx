@@ -187,7 +187,7 @@ export function TorrentContextMenu({ children, ...actions }: MenuActions & { chi
       {actions.torrents.length > 0 && (
         // Scrolls when an opened group makes it taller than the room there is. As wide as its
         // longest action, the groups' too, the same on phones and desktop.
-        <ContextMenuContent collisionPadding={8} className="max-h-(--radix-context-menu-content-available-height) w-max max-w-[calc(100vw-1rem)] overflow-y-auto">
+        <ContextMenuContent modal={false} collisionPadding={8} className="max-h-(--radix-context-menu-content-available-height) w-max max-w-[calc(100vw-1rem)] overflow-y-auto">
           <MenuBody kit={CONTEXT} {...actions} />
         </ContextMenuContent>
       )}

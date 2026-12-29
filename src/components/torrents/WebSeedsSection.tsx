@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { useState, type FormEvent } from 'react'
 import { AddLinesForm } from './AddLinesForm'
 import { Check, Pencil, Trash2 } from 'lucide-react'
@@ -37,7 +38,7 @@ function WebSeedRow({ hash, url, canEdit }: { hash: string; url: string; canEdit
         <form onSubmit={save} className="space-y-2">
           <Input required aria-label={t('Web seed URL')} value={value} autoFocus onChange={(e) => setValue(e.target.value)} className="h-8 font-mono text-xs" dir="ltr" />
           <div className="flex gap-2">
-            <Button type="submit" size="sm" variant="outline" className="h-8 text-xs" disabled={action.isPending}><Check />{t('Save')}</Button>
+            <Button type="submit" size="sm" variant="outline" className="h-8 text-xs" disabled={action.isPending}><WorkIcon busy={action.isPending} icon={Check} />{t('Save')}</Button>
             <Button type="button" size="sm" variant="ghost" className="h-8 rounded-full text-xs" onClick={() => setEditing(false)}>{t('Cancel')}</Button>
           </div>
         </form>

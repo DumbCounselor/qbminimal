@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { JoinedChoices } from '@/components/JoinedChoices'
 import { SectionNav } from '@/components/SectionNav'
@@ -28,6 +29,7 @@ import { changedLanguage, chosenLanguage, currentLanguage, LANGUAGES, qbittorren
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { qbitClient } from '@/lib/api'
 import { changeRemembered, remembered, useRemembered } from '@/hooks/useRemembered'
+import { useSection } from '@/hooks/useSection'
 import { englishNeedsRestart } from '@/lib/updates'
 
 // System is the default, so it comes first.
@@ -343,7 +345,7 @@ function PreferencesSection({ sectionId, edits, setEdits }: { sectionId: string;
           <span className="text-sm">{changeCount === 1 ? t('1 unsaved change') : t('{changeCount} unsaved changes', { changeCount })}</span>
           <div className="ms-auto flex flex-wrap justify-end gap-2">
             <Button variant="outline" size="sm" onClick={() => setEdits(() => ({}))}><Undo2 />{t('Discard')}</Button>
-            <Button size="sm" disabled={save.isPending} onClick={submit}><Check />{save.isPending ? t('Saving...') : t('Save')}</Button>
+            <Button size="sm" disabled={save.isPending} onClick={submit}><WorkIcon busy={save.isPending} icon={Check} />{save.isPending ? t('Saving...') : t('Save')}</Button>
           </div>
         </div>
       )}
@@ -428,7 +430,7 @@ function askWhileUnsaved(event: BeforeUnloadEvent) {
 
 export function SettingsView() {
   // Kept while another page shows, so unsaved changes aren't lost by looking something up there.
-  const [sectionId, setSectionId] = useRemembered('settings.section', 'app')
+  const [sectionId, setSectionId] = useSection('settings.section', SECTIONS)
   const [edits, setEdits] = useRemembered<Record<string, unknown>>(EDITS_KEY, {})
   const { data: saved } = usePreferences()
   useEffect(() => { savedPreferences = saved as Record<string, unknown> | undefined ?? savedPreferences }, [saved])

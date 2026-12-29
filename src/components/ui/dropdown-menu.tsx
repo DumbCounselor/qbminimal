@@ -2,6 +2,7 @@ import * as React from "react"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
+import { MenuShield } from "@/components/ui/page-shield"
 import { TONES, type Tone } from "@/lib/tones"
 import { cn } from "@/lib/utils"
 
@@ -28,6 +29,8 @@ function DropdownMenuContent({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Content>) {
   return (
+    <>
+    <DropdownMenuPrimitive.Portal><MenuShield /></DropdownMenuPrimitive.Portal>
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         data-slot="dropdown-menu-content"
@@ -39,6 +42,7 @@ function DropdownMenuContent({
         {...props}
       />
     </DropdownMenuPrimitive.Portal>
+    </>
   )
 }
 

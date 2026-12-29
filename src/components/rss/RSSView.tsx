@@ -4,7 +4,7 @@ import { useFoundSelection } from '@/components/torrents/useFoundSelection'
 import { foldCase } from '@/lib/collate'
 import { useCallback, useMemo, useState } from 'react'
 import { SectionNav } from '@/components/SectionNav'
-import { Check, CheckCheck, FolderPlus, ListFilter, Plus, RefreshCw } from 'lucide-react'
+import { Check, CheckCheck, CircleDot, FolderPlus, Plus } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -15,6 +15,7 @@ import { SearchInput } from '@/components/SearchInput'
 import { useRSSFeeds, useRSSItems } from '@/hooks/useApi'
 import { qbitClient } from '@/lib/api'
 import { useRemembered } from '@/hooks/useRemembered'
+import { useSection } from '@/hooks/useSection'
 import { FILL_PAGE } from '@/lib/pageScroll'
 import { ArticleList } from './ArticleList'
 import { FeedTree } from './FeedTree'
@@ -26,6 +27,7 @@ import { withKeys } from '@/lib/shortcutKeys'
 import { EmptyNote } from '@/components/EmptyNote'
 import { t } from '@/i18n'
 import { allArticles, articleCopies, articleKey, articleSummary, folderSource, isInFolder, ruleTextFrom, sourceFolder } from '@/lib/rss'
+import { RefreshButton } from '@/components/RefreshButton'
 import { BarButton } from '@/components/torrents/SelectionBar'
 import { cn } from '@/lib/utils'
 import type { RSSFeed, RSSItem } from '@/types'
@@ -48,7 +50,7 @@ const NOTHING_OPENED: ReadonlySet<string> = new Set()
 export function RSSView() {
   const queryClient = useQueryClient()
   const feedsQuery = useRSSFeeds()
-  const [section, setSection] = useRemembered<Section>('rss.section', 'articles')
+  const [section, setSection] = useSection('rss.section', SECTIONS)
   const [chosenFeed, setChosenFeed] = useRemembered<string | null>('rss.feed', null)
   // Kept while another page shows, as the torrent list's search is.
   const [articleSearch, setArticleSearch] = useRemembered('rss.articleSearch', '')
@@ -98,6 +100,8 @@ export function RSSView() {
     setSection('rules')
   }
 
+  // qBittorrent fetches feeds after it has answered, and says so on each.
+  const refreshing = (some: RSSFeed[]) => action.isPending || some.some(f => f.isLoading)
   const refresh = (path: string, label: string) => action.mutate({ work: () => qbitClient.refreshRSSItem(path), done: label, failed: t('Failed to refresh') })
 
   const { adding, busy, ask, close, add } = useAddFound<RSSItem>({
@@ -120,7 +124,8 @@ export function RSSView() {
   }, [feedsQuery])
   const withUnread = (name: string, unread = 0) => (unread > 0 ? `${name} (${unread})` : name)
   const feedOptions = feeds.map(f => <option key={f.uid} value={f.uid}>{withUnread(f.title, f.unreadCount)}</option>)
-  const unreadCount = feed ? feed.unreadCount : feeds.filter(f => isInFolder(f.path, folder)).reduce((sum, f) => sum + f.unreadCount, 0)
+  const shownFeeds = feed ? [feed] : feeds.filter(f => isInFolder(f.path, folder))
+  const unreadCount = shownFeeds.reduce((sum, f) => sum + f.unreadCount, 0)
   // Ticked only where the articles show.
   const addable = useMemo(() => (section === 'articles' ? articles.filter(article => article.torrentUrl) : []), [section, articles])
   const selection = useFoundSelection({ memory: 'rss', source, items: addable, keyOf: articleKey, label: t('Selected articles'), onAdd: ask, actions: ticked => (
@@ -143,7 +148,7 @@ export function RSSView() {
         <CardContent className="flex min-h-0 flex-1 flex-col gap-3">
           {section === 'articles' && (
             <>
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
                 <SearchInput className={RSS_SEARCH} aria-label={t('Filter articles')} placeholder={t('Search')} title={withKeys(t('Search'), 'S')} data-key="s" value={articleSearch} onValueChange={setArticleSearch} />
                 {/* On phones below the rest, with room for the feed's name. */}
                 <NativeSelect className="order-last w-full sm:order-none sm:ms-auto sm:w-56" aria-label={t('Feed')} value={source ?? ''} disabled={feeds.length === 0} onChange={(e) => chooseFeed(e.target.value)}>
@@ -158,9 +163,9 @@ export function RSSView() {
                   ) : feedOptions}
                 </NativeSelect>
                 <div className={cn(RSS_TOOLS, 'sm:ms-0')}>
-                <Button variant={unreadOnly ? 'open' : 'outline'} size="icon" className="shrink-0" aria-label={t('Unread only')} title={t('Unread only')} aria-pressed={unreadOnly} disabled={feeds.length === 0} onClick={() => { setUnreadOnly(!unreadOnly); setOpened(NOTHING_OPENED) }}><ListFilter /></Button>
+                <RefreshButton busy={refreshing(shownFeeds)} size="icon" className="shrink-0" aria-label={feed || folder ? t('Refresh') : t('Refresh all feeds')} title={feed || folder ? t('Refresh') : t('Refresh all feeds')} disabled={feeds.length === 0} onClick={() => refresh(feed?.path ?? folder, feed ? t('Refreshing feed') : folder ? t('Refreshing folder') : t('Refreshing all feeds'))} />
+                <Button variant={unreadOnly ? 'open' : 'outline'} size="icon" className="shrink-0" aria-label={t('Unread only')} title={t('Unread only')} aria-pressed={unreadOnly} disabled={feeds.length === 0} onClick={() => { setUnreadOnly(!unreadOnly); setOpened(NOTHING_OPENED) }}><CircleDot /></Button>
                 <Button variant="outline" size="icon" className="shrink-0" aria-label={t('Mark all as read')} title={t('Mark all as read')} disabled={unreadCount === 0} onClick={() => setReadAll(feed?.path ?? folder)}><CheckCheck /></Button>
-                <Button variant="outline" size="icon" className="shrink-0" aria-label={feed || folder ? t('Refresh') : t('Refresh all feeds')} title={feed || folder ? t('Refresh') : t('Refresh all feeds')} disabled={feeds.length === 0} onClick={() => refresh(feed?.path ?? folder, feed ? t('Refreshing feed') : folder ? t('Refreshing folder') : t('Refreshing all feeds'))}><RefreshCw /></Button>
                 </div>
               </div>
               <SwitchedOffNote of="feeds" />
@@ -178,10 +183,10 @@ export function RSSView() {
           )}
           {section === 'feeds' && (
             <>
-              <div className="flex flex-wrap items-center gap-1">
+              <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
                 <SearchInput className={RSS_SEARCH} aria-label={t('Filter feeds')} placeholder={t('Search')} title={withKeys(t('Search'), 'S')} data-key="s" value={feedSearch} onValueChange={setFeedSearch} />
                 <div className={RSS_TOOLS}>
-                <Button variant="outline" size="icon" className="shrink-0" aria-label={t('Refresh all feeds')} title={t('Refresh all feeds')} disabled={feeds.length === 0} onClick={() => refresh('', t('Refreshing all feeds'))}><RefreshCw /></Button>
+                <RefreshButton busy={refreshing(feeds)} size="icon" className="shrink-0" aria-label={t('Refresh all feeds')} title={t('Refresh all feeds')} disabled={feeds.length === 0} onClick={() => refresh('', t('Refreshing all feeds'))} />
                 <Button variant="outline" size="icon" className="shrink-0" aria-label={t('New folder')} title={t('New folder')} onClick={() => setPrompt({ kind: 'addFolder' })}><FolderPlus /></Button>
                 <Button variant="outline" size="icon" className="shrink-0" aria-label={t('Add feed')} title={withKeys(t('Add feed'), 'N')} data-key="n" onClick={() => setPrompt({ kind: 'addFeed' })}><Plus /></Button>
                 </div>

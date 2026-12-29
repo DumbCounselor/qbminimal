@@ -1,3 +1,4 @@
+import { RefreshButton } from '@/components/RefreshButton'
 import { useState } from 'react'
 import { Download, ExternalLink, RefreshCw } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
@@ -118,10 +119,9 @@ export function UpdateCheck() {
               onConfirm={() => void install()}
             />
           )}
-          <Button variant="outline" size="sm" className="h-auto min-h-8 max-w-full whitespace-normal" disabled={checking || installing !== null} onClick={() => void check()}>
-            <RefreshCw className={checking ? 'animate-spin' : undefined} />
+          <RefreshButton busy={checking} size="sm" className="h-auto min-h-8 max-w-full whitespace-normal" disabled={checking || installing !== null} onClick={() => void check()}>
             {checking ? t('Checking for updates...') : t('Check for updates')}
-          </Button>
+          </RefreshButton>
         </div>
       </div>
       {notice.latest && (

@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { compareNumbered, foldCase, sortNames } from '@/lib/collate'
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -398,7 +399,7 @@ export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | 
               </fieldset>
               <DialogFooter>
                 <Button type="button" variant="outline" onClick={() => setEditorOpen(false)}>{t('Cancel')}</Button>
-                <Button type="submit" disabled={saving}><Save />{t('Save')}</Button>
+                <Button type="submit" disabled={saving}><WorkIcon busy={saving} icon={Save} />{t('Save')}</Button>
               </DialogFooter>
             </form>
           )}
@@ -413,7 +414,7 @@ export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | 
           </DialogHeader>
           <DialogFooter>
             <Button variant="outline" onClick={() => setRemoveOpen(false)}>{t('Cancel')}</Button>
-            <Button variant="destructive" disabled={removeRule.isPending} onClick={confirmRemove}><Trash2 />{t('Delete')}</Button>
+            <Button variant="destructive" disabled={removeRule.isPending} onClick={confirmRemove}><WorkIcon busy={removeRule.isPending} icon={Trash2} />{t('Delete')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

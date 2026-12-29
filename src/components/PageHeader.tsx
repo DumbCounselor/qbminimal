@@ -29,6 +29,9 @@ export function PageHeader({ title, middle, middleWidth, actions, className, ref
   // Whether `middle`, centred on the header bar, keeps clear of the title and the buttons. When it
   // wouldn't, it's centred in the room between them instead.
   const [centered, setCentered] = useState(true)
+  // Whether only the title is in its way, on a small phone: it then steps aside while `middle` shows,
+  // which stays in the middle as on every other screen.
+  const [titleInWay, setTitleInWay] = useState(false)
   useLayoutEffect(() => {
     const box = row.current
     const title = heading.current
@@ -46,15 +49,18 @@ export function PageHeader({ title, middle, middleWidth, actions, className, ref
       setCrowded(title.scrollWidth > room)
       setFree(room - title.scrollWidth)
       const header = box.closest('header')?.getBoundingClientRect()
-      // The room left between the title and the buttons, from the title's end.
-      const start = title.getBoundingClientRect()
       const edges = box.getBoundingClientRect()
       if (header && middleWidth !== undefined) {
         const rtl = getComputedStyle(box).direction === 'rtl'
-        const left = rtl ? edges.left + buttonsWidth : start.right
-        const right = rtl ? start.left : edges.right - buttonsWidth
         const center = header.left + header.width / 2
-        setCentered(center - middleWidth / 2 >= left + gap && center + middleWidth / 2 <= right - gap)
+        const start = center - middleWidth / 2
+        const end = center + middleWidth / 2
+        // The title's full width, also while it's hidden, or it would come back and go again forever.
+        const clearOfTitle = rtl ? end <= edges.right - title.scrollWidth - gap : start >= edges.left + title.scrollWidth + gap
+        const clearOfButtons = rtl ? start >= edges.left + buttonsWidth + gap : end <= edges.right - buttonsWidth - gap
+        const givesWay = !slot?.whole && !clearOfTitle && clearOfButtons && start >= edges.left && end <= edges.right
+        setTitleInWay(givesWay)
+        setCentered((clearOfTitle && clearOfButtons) || givesWay)
       }
     }
     // Again on the next frame, once the buttons have settled after a jump in the window's width.
@@ -73,8 +79,10 @@ export function PageHeader({ title, middle, middleWidth, actions, className, ref
     if (typeof ref === 'function') ref(node)
     else if (ref) (ref as { current: HTMLDivElement | null }).current = node
   }
-  const inHeader = !!slot && (slot.whole || (middleWidth !== undefined && middleWidth <= free))
+  // Below wide screens only where it's in the middle; otherwise it's in the middle of the bottom edge.
+  const inHeader = !!slot && (slot.whole || (centered && middleWidth !== undefined && (middleWidth <= free || titleInWay)))
   const place = (inBar: boolean) => (typeof middle === 'function' ? middle(inBar, centered) : middle)
+  const inBar = inHeader && place(true)
   if (slot) {
     // Compact mode: the row goes up into the header bar, a little tighter. Where `middle` doesn't fit
     // there it stays in the page, since it places itself (the selection bar above the screen's
@@ -87,8 +95,8 @@ export function PageHeader({ title, middle, middleWidth, actions, className, ref
             {/* Just the title: the header has no room for a line below it. Its capitals sit on the
                 buttons' middle (index.css, .page-title). It gives way last: a fraction of a pixel less
                 already cuts it to dots. */}
-            <h2 ref={heading} className={cn('page-title min-w-0 shrink-[0.001] truncate', crowded && 'sr-only')}>{title}</h2>
-            <div className="flex min-w-0 flex-1 justify-center">{inHeader && place(true)}</div>
+            <h2 ref={heading} className={cn('page-title min-w-0 shrink-[0.001] truncate', (crowded || (inBar && titleInWay)) && 'sr-only')}>{title}</h2>
+            <div className="flex min-w-0 flex-1 justify-center">{inBar}</div>
             {/* As close together as the buttons above the search results. */}
             {/* The search among them gives way to a selection bar that would otherwise cover it. */}
             {actions && <div ref={buttons} className={cn('flex items-center gap-1', inHeader && !centered ? 'min-w-0 shrink-[99]' : 'shrink-0')}>{actions}</div>}

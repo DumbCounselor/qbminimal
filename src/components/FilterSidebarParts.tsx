@@ -1,3 +1,4 @@
+import { DialogShield } from '@/components/ui/page-shield'
 import { useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { Check, ChevronDown, ChevronRight, Eye, EyeOff, Minus, Plus, X, type LucideIcon } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
@@ -271,7 +272,7 @@ function FilterAside({ children }: { children: ReactNode }) {
     // Sticks at the top of the scrolling area, whose own padding already leaves the gap; an offset
     // would add to it and push the sidebar below what's beside it. Where the window scrolls, it
     // sticks below the header, which lies over the page.
-    <aside data-pane aria-label={t('Filters')} className="ms-4 select-none sticky top-0 max-h-[calc(100dvh-var(--header-height,3rem)-2rem)] w-66 shrink-0 min-[1048px]:w-72 overflow-y-auto rounded-xl border bg-card p-3 window-scroll:top-[calc(var(--header-height,3rem)+1rem)] window-scroll:max-h-[calc(100dvh-var(--header-height,3rem)-var(--bottom-nav-height,0px)-var(--floating-bar-room,0px)-2rem)]">
+    <aside data-pane data-filters-beside aria-label={t('Filters')} className="ms-4 select-none sticky top-0 max-h-[calc(100dvh-var(--header-height,3rem)-2rem)] w-66 shrink-0 min-[1048px]:w-72 overflow-y-auto rounded-xl border bg-card p-3 window-scroll:top-[calc(var(--header-height,3rem)+1rem)] window-scroll:max-h-[calc(100dvh-var(--header-height,3rem)-var(--bottom-nav-height,0px)-var(--floating-bar-room,0px)-2rem)]">
       {children}
     </aside>
   )
@@ -294,7 +295,7 @@ export function FilterSheet({ open, onOpenChange, list, children }: { open: bool
       <DialogPrimitive.Portal>
         {/* Not greyed out behind: the overlay only catches taps outside, which close it. While the sheet
             slides out, the page takes them again. */}
-        <DialogPrimitive.Overlay data-covers-page className="fixed inset-0 z-50" style={open ? undefined : { pointerEvents: 'none' }} />
+        <DialogShield style={open ? undefined : { pointerEvents: 'none' }} />
         <DialogPrimitive.Content
           ref={panel}
           aria-describedby={undefined}

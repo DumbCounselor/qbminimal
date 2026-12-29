@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { submitOnModEnter } from '@/lib/shortcutKeys'
 import { changeTags } from '@/lib/tagChanges'
@@ -85,9 +86,12 @@ function FieldForm({ id, label, value, onChange, onSave, type = 'text', placehol
   // Why it can't be changed now, if it can't.
   off?: string
 }) {
+  // The other fields wait too, but only this one's button shows a spinner.
+  const [saving, setSaving] = useState(false)
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    void onSave()
+    setSaving(true)
+    void onSave().finally(() => setSaving(false))
   }
 
   return (
@@ -96,7 +100,7 @@ function FieldForm({ id, label, value, onChange, onSave, type = 'text', placehol
       <div className="flex gap-2">
         <Input id={id} type={type} min={type === 'number' ? 0 : undefined} value={value} placeholder={placeholder} disabled={!!off} title={off} onChange={(e) => onChange(e.target.value)} className="h-7 text-xs" />
         {folder && <BrowseButton className="size-7" label={label} value={value} onPick={onChange} disabled={!!off} />}
-        <Button type="submit" size="sm" variant="outline" className={SMALL} disabled={pending || !!off} title={off}><SaveIcon />{saveLabel ?? t('Save')}</Button>
+        <Button type="submit" size="sm" variant="outline" className={SMALL} disabled={pending || !!off} title={off}><WorkIcon busy={saving} icon={SaveIcon} />{saveLabel ?? t('Save')}</Button>
       </div>
     </form>
   )
@@ -152,14 +156,16 @@ export function TorrentActions({ torrent, onDelete }: { torrent: Torrent; onDele
       .then(() => { toast.success(t('Queue order changed')) }, () => setSent(null))
   }
 
+  // The buttons' own, so pressing one doesn't grey out every field's Save for a moment.
+  const buttonAction = useTorrentAction()
   // `instead` may say something else than that it's done.
-  const run = (work: () => Promise<unknown>, done: string, failed: string, after?: () => void, instead?: () => boolean) =>
-    action.mutateAsync({ work, failed }).then(() => { if (!instead?.()) toast.success(done); after?.() }, () => undefined)
+  const run = (work: () => Promise<unknown>, done: string, failed: string, after?: () => void, instead?: () => boolean, change = buttonAction) =>
+    change.mutateAsync({ work, failed }).then(() => { if (!instead?.()) toast.success(done); after?.() }, () => undefined)
 
   // Saves what a field holds, which follows the torrent again once that has been fetched anew.
   const saveField = (field: ReturnType<typeof useFollowedField<string>>, work: () => Promise<unknown>, done: string, failed: string) => {
     const value = field.value
-    return run(work, done, failed, () => field.saved(value))
+    return run(work, done, failed, () => field.saved(value), undefined, action)
   }
 
   // An option shows its new state as soon as it's switched, before qBittorrent's next refresh, and
@@ -204,6 +210,13 @@ export function TorrentActions({ torrent, onDelete }: { torrent: Torrent; onDele
     const added = next.filter(tag => !current.includes(tag))
     const removed = current.filter(tag => !next.includes(tag))
     return saveField(tags, () => changeTags(hashes, added, removed), t('Tags saved'), t('Failed to save tags'))
+  }
+
+  const [savingComment, setSavingComment] = useState(false)
+  const saveComment = (e: FormEvent) => {
+    e.preventDefault()
+    setSavingComment(true)
+    void saveField(comment, () => qbitClient.setComment(hashes, comment.value.trim()), t('Comment saved'), t('Failed to save comment')).finally(() => setSavingComment(false))
   }
 
   return (
@@ -311,11 +324,11 @@ export function TorrentActions({ torrent, onDelete }: { torrent: Torrent; onDele
       <FieldForm id="torrent-download-path" folder off={isOn('auto_tmm') ? t('qBittorrent sets this torrent\'s location from its category') : undefined} className="w-full @md:w-[26rem]" label={t('Folder for incomplete files (blank = save location)')} value={downloadPath.value} onChange={downloadPath.set} pending={action.isPending} onSave={() => saveField(downloadPath, () => qbitClient.setDownloadPath(hashes, downloadPath.value.trim()), t('Incomplete files folder saved'), t('Failed to save incomplete files folder'))} />
       {torrent.comment !== undefined && !incognito && (
         // A row of its own, with room for a few lines.
-        <form className="w-full max-w-3xl space-y-1" onSubmit={(e) => { e.preventDefault(); void saveField(comment, () => qbitClient.setComment(hashes, comment.value.trim()), t('Comment saved'), t('Failed to save comment')) }}>
+        <form className="w-full max-w-3xl space-y-1" onSubmit={saveComment}>
           <Label htmlFor="torrent-comment" className="text-xs text-muted-foreground">{canComment ? t('Comment') : t('Comment (changing it needs qBittorrent 5.2 or newer)')}</Label>
           <div className="flex items-start gap-2">
             <Textarea id="torrent-comment" readOnly={!canComment} rows={3} wrapperClassName="min-w-0 flex-1" value={comment.value} onChange={(e) => comment.set(e.target.value)} onKeyDown={submitOnModEnter} className="min-h-16 text-xs" />
-            <Button type="submit" size="sm" variant="outline" className={SMALL} disabled={action.isPending || !canComment} title={t('Ctrl or ⌘ and Enter')}><Check />{t('Save')}</Button>
+            <Button type="submit" size="sm" variant="outline" className={SMALL} disabled={action.isPending || !canComment} title={t('Ctrl or ⌘ and Enter')}><WorkIcon busy={savingComment} icon={Check} />{t('Save')}</Button>
           </div>
         </form>
       )}

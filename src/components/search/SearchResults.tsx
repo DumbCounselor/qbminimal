@@ -265,7 +265,7 @@ export const SearchResults = memo(function SearchResults({ searchId, results, on
 
   // The table draws only the rows in view; the cards draw in batches as the list scrolls.
   const rows = useRowWindow(scroller, showTable ? sorted.length : 0)
-  const growing = useGrowingList(sorted, restarts)
+  const growing = useGrowingList(sorted, `${restarts} ${showTable}`)
   // Numbers start with the largest first, text from A.
   // A first pick of the default column, while its order isn't shown yet, shows it as it is.
   const sortBy = (key: SortKey) => {

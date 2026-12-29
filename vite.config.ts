@@ -45,9 +45,11 @@ export default defineConfig({
   },
   plugins: [react(), tailwindcss(), preloadApp()],
   resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
-    },
+    alias: [
+      { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+      // Only the package itself: its class names come from react-remove-scroll-bar/constants.
+      { find: /^react-remove-scroll-bar$/, replacement: path.resolve(import.meta.dirname, './src/lib/scrollLock.ts') },
+    ],
   },
   server: {
     proxy: {

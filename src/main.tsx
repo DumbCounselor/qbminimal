@@ -42,9 +42,9 @@ const FOCUS_KEYS = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRi
 addEventListener('pointerdown', () => { document.documentElement.dataset.pointer = '' }, { capture: true, passive: true })
 addEventListener('keydown', (event) => { if (FOCUS_KEYS.has(event.key)) delete document.documentElement.dataset.pointer }, { capture: true })
 
-// A finger that lands on nothing selects nothing until it lifts (index.css). While a menu is open the
-// page ignores touches, so a hold on the button that closes it counts as one, and an iPhone went on
-// to select the nearest text, whose handles and Copy menu then caught the next taps.
+// A finger that lands on nothing selects nothing until it lifts (index.css): an iPhone selected the
+// nearest text, whose handles and Copy menu then caught the next taps. Beside an open menu a finger
+// lands on its shield instead (ui/page-shield.tsx), which can't be selected; this restyles the whole page.
 addEventListener('pointerdown', (event) => {
   const page = document.documentElement
   if (event.pointerType === 'mouse' || (event.target !== page && event.target !== document.body)) return

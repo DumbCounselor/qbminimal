@@ -1564,5 +1564,6 @@
   "Unread only": "Только непрочитанные",
   "Mark as read": "Отметить как прочитанное",
   "No unread articles": "Нет непрочитанных статей",
-  "Create download rule": "Создать правило загрузки"
+  "Create download rule": "Создать правило загрузки",
+  "The sort order is saved too.": "Порядок сортировки тоже сохраняется."
 }

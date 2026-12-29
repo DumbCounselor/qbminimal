@@ -1,3 +1,4 @@
+import { WorkIcon } from '@/components/WorkIcon'
 import { foldCase, sortNames } from '@/lib/collate'
 import { useState, type FormEvent } from 'react'
 import { changeTags, typedTags } from '@/lib/tagChanges'
@@ -313,7 +314,7 @@ function PromptForm({ prompt, torrents: opened, onClose }: { prompt: BulkPrompt;
         )}
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>{t('Cancel')}</Button>
-          <Button type="submit" disabled={action.isPending}>{prompt === 'autoOn' ? <Power /> : prompt === 'recheck' ? <FileCheck /> : <Check />}
+          <Button type="submit" disabled={action.isPending}><WorkIcon busy={action.isPending} icon={prompt === 'autoOn' ? Power : prompt === 'recheck' ? FileCheck : Check} />
             {prompt === 'autoOn' ? t('Turn on') : prompt === 'recheck' ? t('Recheck') : t('Apply')}</Button>
         </DialogFooter>
       </form>

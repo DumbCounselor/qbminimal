@@ -47,5 +47,6 @@ if (typeof window !== 'undefined') {
     localStorage.clear()
     // What pages keep while the app runs (useRemembered) doesn't carry into the next test.
     forgetPages()
+    sessionStorage.clear()
   })
 }

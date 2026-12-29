@@ -3,6 +3,7 @@ import { XIcon } from "lucide-react"
 import { t } from "@/i18n"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import { DialogShield } from "@/components/ui/page-shield"
 import { cn } from "@/lib/utils"
 import { submitForm, withKeys } from '@/lib/shortcutKeys'
 import { useFocusReturn } from '@/hooks/useFocusReturn'
@@ -18,24 +19,6 @@ function DialogPortal({
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Portal>) {
   return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
-}
-
-// The page behind a dialog stays as it is, not greyed out; the overlay only catches clicks
-// outside, which close the dialog. Dialogs open and close at once, without fading.
-function DialogOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
-  return (
-    <DialogPrimitive.Overlay data-covers-page
-      data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 z-50",
-        className
-      )}
-      {...props}
-    />
-  )
 }
 
 // Enter accepts a dialog: in a form field it submits the form as usual, and elsewhere it presses
@@ -84,7 +67,7 @@ function DialogContent({
   const { note, giveBack } = useFocusReturn()
   return (
     <DialogPortal data-slot="dialog-portal">
-      <DialogOverlay />
+      <DialogShield data-slot="dialog-overlay" />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(

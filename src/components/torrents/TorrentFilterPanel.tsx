@@ -22,7 +22,7 @@ import { cn } from '@/lib/utils'
 import { STATUS_ICONS } from '@/lib/stateIcons'
 import type { TorrentList } from '@/hooks/useTorrentList'
 import { useWhileShown } from '@/hooks/useWhileShown'
-import { loadFilterViews, saveFilterViews, sameFilters, upsertView, type FilterView } from '@/lib/filterViews'
+import { loadFilterViews, saveFilterViews, isViewShown, upsertView, type FilterView } from '@/lib/filterViews'
 import type { Torrent, TorrentCategory } from '@/types'
 import { SaveViewButton } from './FilterViews'
 import { selectClass, ShareLimitDetails, ShareModeOptions } from './ShareLimitsForm'
@@ -405,7 +405,7 @@ export function FilterSidebar({ list, torrents, categories, tags, views, onViews
   }
   const renameView = (from: string, to: string) => changeViews(views => views.map(view => (view.name === from ? { ...view, name: to } : view)))
   const updateView = (name: string) => {
-    changeViews(views => upsertView(views, { name, filters: { ...filters, name: filters.name.trim() } }))
+    changeViews(views => upsertView(views, { name, filters: { ...filters, name: filters.name.trim() }, sort: list.sort }))
     toast.success(t('View updated'))
   }
   const removeView = (name: string) => changeViews(views => views.filter(view => view.name !== name))
@@ -444,7 +444,7 @@ export function FilterSidebar({ list, torrents, categories, tags, views, onViews
         {views.length === 0 ? <li className="px-2 py-1 text-sm text-muted-foreground">{t('No saved views yet. Pick some filters, then save them here.')}</li>
           : shownViews.length === 0 ? <NothingMatches />
           : shownViews.map(view => {
-            const active = sameFilters(view.filters, filters)
+            const active = isViewShown(view, filters, list.sort)
             return (
               <FilterItem
                 key={view.name}
@@ -453,7 +453,7 @@ export function FilterSidebar({ list, torrents, categories, tags, views, onViews
                 label={view.name}
                 checked={active}
                 // Picking the view in force again goes back to every torrent.
-                onToggle={() => (active ? list.clearFilters() : list.applyFilters(view.filters))}
+                onToggle={() => (active ? list.clearFilters() : list.applyView(view))}
                 menu={(
                   <>
                     <DropdownMenuItem onClick={() => setPrompt({ kind: 'renameView', name: view.name })}><Pencil />{t('Rename')}</DropdownMenuItem>

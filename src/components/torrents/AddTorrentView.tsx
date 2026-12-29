@@ -30,7 +30,7 @@ import { hasIncoming, onIncoming, takeIncoming } from '@/lib/incoming'
 import { isIOS } from '@/lib/platform'
 import { submitOnModEnter } from '@/lib/shortcutKeys'
 import { TorrentCreator } from './TorrentCreator'
-import { useRemembered } from '@/hooks/useRemembered'
+import { useSection } from '@/hooks/useSection'
 import { createSignal } from '@/lib/signal'
 import { useWhileShown } from '@/hooks/useWhileShown'
 import { t } from '@/i18n'
@@ -300,7 +300,7 @@ const SECTIONS = [
 ] as const
 
 export function AddTorrentView() {
-  const [section, setSection] = useRemembered<'add' | 'create'>('add.section', 'add')
+  const [section, setSection] = useSection('add.section', SECTIONS)
   // A dropped file or opened link shows in its form, also when Create a torrent was open.
   useEffect(() => {
     if (hasIncoming()) setSection('add')

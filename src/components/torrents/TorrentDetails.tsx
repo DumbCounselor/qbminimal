@@ -213,6 +213,8 @@ export function TorrentDetailsPanel({ torrent, onClose, onDelete, edges }: Panel
     commit(current.raw)
   }
   const onEdgeKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    // Alt with an arrow goes to another part of the page (usePaneKeys).
+    if (e.altKey || e.ctrlKey || e.metaKey) return
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
       return setFull(!full)
@@ -237,10 +239,12 @@ export function TorrentDetailsPanel({ torrent, onClose, onDelete, edges }: Panel
   useLayoutEffect(() => {
     // Maximized, it lies over the list, which keeps its place behind it.
     if (!edges || full) return
-    const root = document.documentElement
+    // On the list itself, not on the page: every element would take the value on, and the browser
+    // work out all their styles again for each step of a drag.
+    const list = document.querySelector<HTMLElement>('[data-list-column]')?.style
     // While it slides down to close, the list grows behind it, so no torrents are cut off.
-    root.style.setProperty('--details-room', `${Math.max(height + 16 - sink, 0)}px`)
-    return () => { root.style.removeProperty('--details-room') }
+    list?.setProperty('--details-room', `${Math.max(height + 16 - sink, 0)}px`)
+    return () => { list?.removeProperty('--details-room') }
   }, [edges, height, full, sink])
 
   return (

@@ -1,7 +1,9 @@
+import { COLUMN_IDS } from '@/lib/torrentColumns'
+import type { FilterView } from '@/lib/filterViews'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRemembered } from '@/hooks/useRemembered'
 import { useDefaultView } from '@/hooks/useDefaultView'
-import { DEFAULT_LIST_SETTINGS, loadListSettings, NEXT_VIEW, saveListSettings, type ListView, type SortDirection, type SortField } from '@/lib/listSettings'
+import { DEFAULT_LIST_SETTINGS, loadListSettings, NEXT_VIEW, saveListSettings, type ListView, type SortField, type TorrentSort } from '@/lib/listSettings'
 import { sortTorrents, TORRENT_FILTER_COLUMNS } from '@/lib/torrentColumns'
 import { activeCount, applyColumnFilters, loadColumnFilters, saveColumnFilters, withFilter, type ColumnFilter } from '@/lib/columnFilters'
 import { countFilterOptions, cycleChoice, excludeChoice, filterTorrents, searchTorrents, withChoice, withoutSidebarColumns, groupTrackersByHost, hasSidebarFilters, NO_FILTERS, type FilterList, type TorrentFilters } from '@/lib/torrentFilters'
@@ -19,7 +21,7 @@ export function useTorrentList(torrents: Torrent[], trackerMap: Record<string, s
   // Kept while another page shows; a reload starts with every torrent showing.
   const [query, setQuery] = useRemembered('torrents.query', '')
   const [filters, setFilters] = useRemembered<TorrentFilters>('torrents.filters', () => ({ ...NO_FILTERS, columns: withoutSidebarColumns(loadColumnFilters(COLUMN_FILTERS_TABLE)) }))
-  const [sort, setSort] = useState<{ field: SortField; direction: SortDirection }>({ field: saved.sortField, direction: saved.sortDirection })
+  const [sort, setSort] = useState<TorrentSort>({ field: saved.sortField, direction: saved.sortDirection })
   // Whether the sort shows in the column titles: once one is picked, even the default queue order,
   // but not on first load in the default order or after a reset.
   const [sortShown, setSortShown] = useState(saved.sortField !== DEFAULT_LIST_SETTINGS.sortField || saved.sortDirection !== DEFAULT_LIST_SETTINGS.sortDirection)
@@ -85,6 +87,14 @@ export function useTorrentList(torrents: Torrent[], trackerMap: Record<string, s
     // A saved view sets them all at once.
     applyFilters: (next: TorrentFilters) => {
       setFilters({ ...NO_FILTERS, ...next, columns: withoutSidebarColumns(next.columns) })
+      restart()
+    },
+    applyView: (view: FilterView) => {
+      setFilters({ ...NO_FILTERS, ...view.filters, columns: withoutSidebarColumns(view.filters.columns) })
+      if (view.sort && COLUMN_IDS.includes(view.sort.field)) {
+        setSort(view.sort)
+        setSortShown(true)
+      }
       restart()
     },
     // From the filters as they are by then, for an answer that comes late.

@@ -23,7 +23,7 @@ export function SaveViewButton({ list, views, onViewsChange }: FilterViewsProps)
     e.preventDefault()
     if (!name.trim()) return
     // From the stored views: another tab may have saved some since this one opened.
-    const next = upsertView(loadFilterViews(), { name: name.trim(), filters: { ...list.filters, name: list.filters.name.trim() } })
+    const next = upsertView(loadFilterViews(), { name: name.trim(), filters: { ...list.filters, name: list.filters.name.trim() }, sort: list.sort })
     saveFilterViews(next)
     onViewsChange(next)
     setOpen(false)
@@ -42,6 +42,7 @@ export function SaveViewButton({ list, views, onViewsChange }: FilterViewsProps)
           <form onSubmit={submit} className="space-y-3">
             <Input aria-label={t('View name')} placeholder={t('For example: Downloading movies')} autoFocus required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
             {replacing && <p className="text-sm text-muted-foreground">{t('A view with this name exists. Saving replaces it.')}</p>}
+            <p className="text-sm text-muted-foreground">{t('The sort order is saved too.')}</p>
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>{t('Cancel')}</Button>
               <Button type="submit"><Save />{replacing ? t('Replace') : t('Save')}</Button>

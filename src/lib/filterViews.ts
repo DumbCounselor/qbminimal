@@ -1,3 +1,4 @@
+import type { SortField, TorrentSort } from './listSettings'
 import { readStored, writeStored } from './storage'
 import { FILTER_LISTS, STATUS_FILTERS, type FilterList, type StatusFilter, type TorrentFilters } from './torrentFilters'
 import { parseColumnFilters, sameColumnFilters } from './columnFilters'
@@ -6,6 +7,9 @@ import { parseColumnFilters, sameColumnFilters } from './columnFilters'
 export interface FilterView {
   name: string
   filters: TorrentFilters
+  // Views saved before 1.6.49 have none, and leave the list sorted as it is. The field may be one a newer
+  // version knows: checked where it's used, as this file loads with the app and the columns don't.
+  sort?: TorrentSort
 }
 
 export const VIEWS_KEY = 'qbminimal.filterViews'
@@ -41,7 +45,7 @@ export function parseFilterViews(raw: string | null): FilterView[] {
   if (!Array.isArray(parsed)) return []
   return parsed.flatMap((item): FilterView[] => {
     if (!item || typeof item !== 'object') return []
-    const { name, filters } = item as { name?: unknown; filters?: Record<string, unknown> }
+    const { name, filters, sort } = item as { name?: unknown; filters?: Record<string, unknown>; sort?: { field?: unknown; direction?: unknown } }
     if (typeof name !== 'string' || !name.trim() || !filters || typeof filters !== 'object') return []
     return [{
       name: name.trim(),
@@ -54,6 +58,7 @@ export function parseFilterViews(raw: string | null): FilterView[] {
         excluded: parseExcluded(filters.excluded),
         columns: parseColumnFilters(filters.columns),
       },
+      ...(typeof sort?.field === 'string' ? { sort: { field: sort!.field as SortField, direction: sort!.direction === 'desc' ? 'desc' as const : 'asc' as const } } : {}),
     }]
   })
 }
@@ -69,6 +74,10 @@ export function sameFilters(a: TorrentFilters, b: TorrentFilters) {
     sameSet(a.tags, b.tags) && sameSet(a.trackers, b.trackers) && sameColumnFilters(a.columns, b.columns) &&
     FILTER_LISTS.every(list => sameSet(a.excluded?.[list] ?? [], b.excluded?.[list] ?? []))
 }
+
+// Whether the list shows just what the view saved.
+export const isViewShown = (view: FilterView, filters: TorrentFilters, sort: TorrentSort) =>
+  sameFilters(view.filters, filters) && (!view.sort || (view.sort.field === sort.field && view.sort.direction === sort.direction))
 
 // A view with the same name is replaced, so saving again updates it.
 export function upsertView(views: FilterView[], view: FilterView): FilterView[] {

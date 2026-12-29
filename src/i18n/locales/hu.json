@@ -1564,5 +1564,6 @@
   "Unread only": "Csak olvasatlanok",
   "Mark as read": "Megjelölés olvasottként",
   "No unread articles": "Nincsenek olvasatlan cikkek",
-  "Create download rule": "Letöltési szabály létrehozása"
+  "Create download rule": "Letöltési szabály létrehozása",
+  "The sort order is saved too.": "A rendezés is mentésre kerül."
 }

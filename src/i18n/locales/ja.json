@@ -1564,5 +1564,6 @@
   "Unread only": "未読のみ",
   "Mark as read": "既読にする",
   "No unread articles": "未読の記事はありません",
-  "Create download rule": "ダウンロードのルールを作成"
+  "Create download rule": "ダウンロードのルールを作成",
+  "The sort order is saved too.": "並び順も保存されます。"
 }

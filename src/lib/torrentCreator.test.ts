@@ -1,5 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CREATOR_FORM, PIECE_SIZES, buildCreatorParams, encodeUrlList, isLibtorrentV2 } from './torrentCreator'
+import { DEFAULT_CREATOR_FORM, PIECE_SIZES, buildCreatorParams, encodeUrlList, isLibtorrentV2, rememberCreator, startCreator } from './torrentCreator'
 
 describe('torrent creator', () => {
   it('offers automatic and 16 KiB to 128 MiB pieces', () => {
@@ -42,4 +43,14 @@ describe('ignoreDotfiles', () => {
     expect(buildCreatorParams(form, true)).not.toHaveProperty('ignoreDotfiles')
     expect(buildCreatorParams({ ...form, ignoreDotfiles: false }, true, true)).toHaveProperty('ignoreDotfiles', 'false')
   })
+})
+
+it('starts with the last trackers, but not the last files', () => {
+  localStorage.clear()
+  rememberCreator({ ...DEFAULT_CREATOR_FORM, sourcePath: '/data/a', comment: 'a', trackers: 'https://t.test/announce', source: 'T', isPrivate: true })
+  expect(startCreator()).toEqual({ ...DEFAULT_CREATOR_FORM, trackers: 'https://t.test/announce', source: 'T', isPrivate: true })
+  localStorage.setItem('qbminimal.creator', '{broken')
+  expect(startCreator()).toEqual(DEFAULT_CREATOR_FORM)
+  rememberCreator(DEFAULT_CREATOR_FORM)
+  expect(localStorage).toHaveLength(0)
 })

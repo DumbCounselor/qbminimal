@@ -2,6 +2,7 @@ import * as React from "react"
 import { CheckIcon, ChevronRightIcon } from "lucide-react"
 import { ContextMenu as ContextMenuPrimitive } from "radix-ui"
 
+import { MenuShield } from "@/components/ui/page-shield"
 import { menuOpeners } from "@/lib/menuOpeners"
 import { TONES, type Tone } from "@/lib/tones"
 import { cn } from "@/lib/utils"
@@ -34,11 +35,14 @@ function moveIntoWindow(menu: HTMLElement | null) {
   if (by) menu.style.translate = `${by}px`
 }
 
-function ContextMenuContent({ className, children, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Content>) {
+// `modal` as on its ContextMenu: with false, the page behind goes on taking clicks.
+function ContextMenuContent({ className, children, modal = true, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Content> & { modal?: boolean }) {
   const menu = React.useRef<HTMLDivElement>(null)
   // Radix takes this, though its types leave it out.
   const placed = { onPlaced: () => moveIntoWindow(menu.current) }
   return (
+    <>
+    {modal && <ContextMenuPrimitive.Portal><MenuShield /></ContextMenuPrimitive.Portal>}
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
         ref={menu}
@@ -50,6 +54,7 @@ function ContextMenuContent({ className, children, ...props }: React.ComponentPr
         {children}
       </ContextMenuPrimitive.Content>
     </ContextMenuPrimitive.Portal>
+    </>
   )
 }
 

@@ -1,5 +1,7 @@
+import { WorkIcon } from '@/components/WorkIcon'
+import { RefreshButton } from '@/components/RefreshButton'
 import { useEffect, useState, type FormEvent } from 'react'
-import { Download, RefreshCw, Trash2, X } from 'lucide-react'
+import { Download, Trash2, X } from 'lucide-react'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -23,6 +25,7 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
   const { data: plugins, isLoading, isError } = useSearchPlugins(watching ? WATCH_INTERVAL_MS : false)
   const action = useSearchPluginAction()
   const [source, setSource] = useState('')
+  const [working, setWorking] = useState<'install' | 'check' | null>(null)
 
   useEffect(() => {
     if (watchId === 0) return
@@ -38,6 +41,7 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
   const install = (e: FormEvent) => {
     e.preventDefault()
     const target = source.trim()
+    setWorking('install')
     action.mutateAsync({
       work: () => qbitClient.installSearchPlugin([target]),
       failed: t('Failed to install plugin'),
@@ -46,17 +50,18 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
       setSource(now => (now === source ? '' : now))
       watchForChanges()
       toast.success(t('Installing plugin'), { description: t('It\'ll appear in the list when it\'s ready. If it doesn\'t, check the link.') })
-    }, () => undefined)
+    }, () => undefined).finally(() => setWorking(null))
   }
 
   const checkForUpdates = () => {
+    setWorking('check')
     action.mutateAsync({
       work: () => qbitClient.updateSearchPlugins(),
       failed: t('Failed to check for plugin updates'),
     }).then(() => {
       watchForChanges()
       toast.success(t('Checking for plugin updates'), { description: t('New versions will appear in the list.') })
-    }, () => undefined)
+    }, () => undefined).finally(() => setWorking(null))
   }
 
   return (
@@ -108,13 +113,13 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
             </ul>
           )}
 
-          <Button type="button" variant="outline" size="sm" className="h-auto min-h-8 max-w-full whitespace-normal" disabled={action.isPending} onClick={checkForUpdates}><RefreshCw />{t('Check for updates')}</Button>
+          <RefreshButton busy={working === 'check'} size="sm" className="h-auto min-h-8 max-w-full whitespace-normal" disabled={action.isPending} onClick={checkForUpdates}>{t('Check for updates')}</RefreshButton>
 
           <form onSubmit={install} className="space-y-1 border-t pt-3">
             <Label htmlFor="plugin-source" className="text-xs text-muted-foreground">{t('Install from a link to a plugin\'s .py file')}</Label>
             <div className="flex gap-2">
               <Input id="plugin-source" required value={source} placeholder={t('https://example.com/plugin.py')} onChange={(e) => setSource(e.target.value)} className="h-8 text-sm" />
-              <Button type="submit" size="sm" variant="outline" disabled={action.isPending}><Download />{t('Install')}</Button>
+              <Button type="submit" size="sm" variant="outline" disabled={action.isPending}><WorkIcon busy={working === 'install'} icon={Download} />{t('Install')}</Button>
             </div>
             <p className="text-xs text-muted-foreground">{t('Plugins run as code where qBittorrent is installed, so only install ones you trust.')}</p>
           </form>

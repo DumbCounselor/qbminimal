@@ -17,6 +17,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { hasIncoming, onIncoming } from '@/lib/incoming'
 import { registerServiceWorker } from '@/lib/notify'
 import { pageScroller, WIDE } from '@/lib/pageScroll'
+import { readPlace, writePlace } from '@/lib/storage'
 import { pickedLanguage, t, textDirection, useLanguage } from '@/i18n'
 
 // The torrent list and the Add page (whose form the list's + button opens too) ship in the main
@@ -43,6 +44,12 @@ const preloadPages = () => {
   prefetchSettings(queryClient)
 }
 
+const PAGE_KEY = 'qbminimal.page'
+const readPage = () => readPlace(PAGE_KEY, Object.keys(PAGE_VIEWS) as PageId[], 'torrents')
+// Its code loads while the session is checked, so the page shows without a loading message.
+const reopened = readPage()
+if (Object.hasOwn(LOADERS, reopened)) void LOADERS[reopened as keyof typeof LOADERS]().catch(() => {})
+
 const queryClient = new QueryClient({ defaultOptions: QUERY_DEFAULTS })
 // New data is drawn at once. React Query's own way waits for a timer first, which browsers may hold back.
 notifyManager.setScheduler(queueMicrotask)
@@ -58,12 +65,13 @@ function Screens({ onSettings }: { onSettings: boolean }) {
   const { status } = useSession()
   // A magnet link the page was opened for starts on the Add page.
   // After a language change, back on Settings where it was changed.
-  const [page, setPage] = useState<PageId>(() => (hasIncoming() ? 'add' : onSettings ? 'settings' : 'torrents'))
+  const [page, setPage] = useState<PageId>(() => (hasIncoming() ? 'add' : onSettings ? 'settings' : readPage()))
   const [selected, setSelected] = useState(page)
   // A newly shown page starts at its top. Done as it's put on screen, before it's drawn: doing it
   // when the tab lights up would first jump the old page to its top, which flashes.
   useLayoutEffect(() => { pageScroller().scrollTo(0, 0) }, [page])
-  // So do torrents dropped on the page or handed over later.
+  useEffect(() => writePlace(PAGE_KEY, selected), [selected])
+  // Torrents dropped on the page or handed over later open the Add page.
   useEffect(() => onIncoming(() => { setSelected('add'); setPage('add') }), [])
 
   // Once signed in, the other pages load while the browser is idle.

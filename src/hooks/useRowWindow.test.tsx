@@ -22,7 +22,8 @@ it('draws every row of a list short enough, so a fast scroll never shows an empt
   const { result } = renderHook(() => useRowWindow(scroller, 200))
   // A screenful first, so the page opens at once.
   expect(result.current.end).toBeLessThan(60)
-  act(() => { vi.runAllTimers() })
+  // The rest in small steps, each after the one before it is drawn.
+  for (let step = 0; step < 6; step++) act(() => { vi.runAllTimers() })
   expect(result.current).toEqual({ start: 0, end: 200, before: 0, after: 0 })
   vi.useRealTimers()
 })
