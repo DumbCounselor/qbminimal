@@ -1241,7 +1241,6 @@
   "Hold": "กดค้าง",
   "Select every torrent": "เลือกทอร์เรนต์ทั้งหมด",
   "Show or hide the filters": "แสดงหรือซ่อนตัวกรอง",
-  "Go to a page, in the menu's order": "ไปยังหน้าหนึ่ง ตามลำดับของเมนู",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "คลิกเพื่อแสดงเฉพาะรายการนี้ กด Ctrl หรือ ⌘ แล้วคลิก หรือกดค้าง เพื่อซ่อน",
   "Hidden": "ซ่อนอยู่",
   "Search {section}": "ค้นหาใน{section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "ข้อผิดพลาดอื่นของแทรกเกอร์",
   "Tracker warning": "คำเตือนแทรกเกอร์",
   "Get a notification when a torrent finishes, while the app is open.": "รับการแจ้งเตือนเมื่อทอร์เรนต์เสร็จ ขณะที่แอปเปิดอยู่",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "การแจ้งเตือนต้องมีแอปที่หน้าจอโฮม: แตะแชร์ แล้วแตะเพิ่มลงในหน้าจอโฮม"
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "การแจ้งเตือนต้องมีแอปที่หน้าจอโฮม: แตะแชร์ แล้วแตะเพิ่มลงในหน้าจอโฮม",
+  "Move a page up or down": "เลื่อนขึ้นหรือลงหนึ่งหน้า",
+  "Hide passkeys": "ซ่อน passkey",
+  "Show passkeys": "แสดง passkey",
+  "Go to the menu, the filters, the torrents or the details": "ไปที่เมนู ตัวกรอง ทอร์เรนต์ หรือรายละเอียด",
+  "Card fields": "ข้อมูลบนการ์ด",
+  "What each card shows besides its name, status and progress.": "สิ่งที่การ์ดแต่ละใบแสดงนอกจากชื่อ สถานะ และความคืบหน้า",
+  "Go through a page's fields, buttons and lists": "เลื่อนไปตามช่องกรอก ปุ่ม และรายการของหน้า",
+  "Make a table's column narrower or wider, on its title": "ทำให้คอลัมน์ของตารางแคบลงหรือกว้างขึ้น บนหัวคอลัมน์"
 }

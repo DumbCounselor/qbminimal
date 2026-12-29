@@ -1,6 +1,10 @@
 import { useTotalSpeeds, useTransferInfo } from '@/hooks/useApi'
-import { formatBytes } from '@/lib/format'
+import { formatBytes, formatCount } from '@/lib/format'
+import { useIncognito } from '@/lib/incognito'
+import { CONNECTION_LABELS } from '@/lib/statusNotes'
 import type { ReactNode } from 'react'
+import { Activity, Globe, Network } from 'lucide-react'
+import { Tooltip } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { t } from '@/i18n'
 
@@ -14,8 +18,30 @@ import { t } from '@/i18n'
 export function GlobalSpeeds({ onOpen }: { onOpen: () => void }) {
   const { data: speeds } = useTotalSpeeds()
   const { data: state } = useTransferInfo()
+  const incognito = useIncognito()
   if (!speeds) return null
   const alternative = state?.use_alt_speed_limits === true
+
+  // More of what the statistics show, without opening them. The address isn't for incognito mode.
+  const connection = CONNECTION_LABELS[state?.connection_status ?? '']
+  // With the statistics' own icons.
+  const line = (icon: ReactNode, label: string, value: ReactNode) => (
+    <>
+      <span className="flex justify-center">{icon}</span>
+      <span className="opacity-70">{label}</span>
+      <span className="text-end tabular-nums">{value}</span>
+    </>
+  )
+  const summary = (
+    <span className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 py-0.5">
+      <span className="col-span-full font-medium">{t('Statistics')}</span>
+      {connection && <><span className={cn('size-2 justify-self-center rounded-full', connection.dot)} /><span className="col-span-2">{connection.label}</span></>}
+      {state?.dl_info_data !== undefined && line(<Activity className="size-3.5" />, t('This session'), <bdi dir="ltr">↓ {formatBytes(state.dl_info_data)}&ensp;↑ {formatBytes(state.up_info_data ?? 0)}</bdi>)}
+      {state?.dht_nodes !== undefined && line(<Network className="size-3.5" />, t('DHT nodes'), formatCount(state.dht_nodes))}
+      {!incognito && state?.last_external_address_v4 && line(<Globe className="size-3.5" />, t('External address (IPv4)'), state.last_external_address_v4)}
+      {!incognito && state?.last_external_address_v6 && line(<Globe className="size-3.5" />, t('External address (IPv6)'), <span className="wrap-anywhere">{state.last_external_address_v6}</span>)}
+    </span>
+  )
 
   // Both rows get a limit's slot when either has a limit, so they stay the same width.
   const limited = (state?.dl_rate_limit ?? 0) > 0 || (state?.up_rate_limit ?? 0) > 0
@@ -35,10 +61,10 @@ export function GlobalSpeeds({ onOpen }: { onOpen: () => void }) {
   )
   // As tall as the buttons beside it (32px), its two 16px lines centring the digits on theirs.
   return (
+    <Tooltip side="bottom" label={summary}>
     <button
       type="button"
       onClick={onOpen}
-      title={t('Statistics')}
       aria-label={`${t('Current speeds')}: ↓ ${formatBytes(speeds.down)}/s, ↑ ${formatBytes(speeds.up)}/s${alternative ? `. ${t('Alternative speed limits are on')}` : ''}. ${t('Statistics')}`}
       className={cn(
         'hidden h-8 shrink-0 flex-col justify-center rounded-md px-1 text-xs leading-4 tabular-nums whitespace-nowrap outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring [:root[data-header-speeds=on]_&]:flex',
@@ -48,5 +74,6 @@ export function GlobalSpeeds({ onOpen }: { onOpen: () => void }) {
       {row('↓', speeds.down, state?.dl_rate_limit)}
       {row('↑', speeds.up, state?.up_rate_limit)}
     </button>
+    </Tooltip>
   )
 }

@@ -421,9 +421,9 @@ export function SearchResults({ searchId, results, onAdd, onSearchText, toolbarS
                     <th key={c.key} {...dragProps} className={cn('group/th relative h-10 select-none px-2 text-start align-middle font-medium text-muted-foreground', dragClass)} aria-sort={sort.key === c.key ? (sort.desc ? 'descending' : 'ascending') : undefined}>
                       <div className="flex min-w-0 items-center gap-0.5">
                         <button
-                          type="button" onClick={() => sortBy(c.key)} onKeyDown={(e) => drag.onTitleKey(e, c.key)}
+                          type="button" onClick={() => sortBy(c.key)} onKeyDown={(e) => { drag.onTitleKey(e, c.key); resize.onKey(e, c.key) }}
                           title={t('Sort by {label}. Drag to move, or press Alt and an arrow key.', { label: c.label })}
-                          className={cn('flex min-w-0 flex-1 cursor-grab items-center gap-1 hover:text-foreground active:cursor-grabbing', marked(c.key) && 'text-foreground')}
+                          className={cn('flex min-w-0 flex-1 cursor-grab items-center gap-1 overflow-hidden hover:text-foreground active:cursor-grabbing', marked(c.key) && 'text-foreground')}
                         >
                           <span className="truncate">{c.label}</span>
                           {marked(c.key) && (sort.desc ? <ArrowDown className="size-3.5 shrink-0" /> : <ArrowUp className="size-3.5 shrink-0" />)}

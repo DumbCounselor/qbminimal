@@ -32,7 +32,7 @@ export function SavePathField({ id, value, onChange, category, autoTMM }: { id: 
   const known = [...recentPaths(), defaultPath, ...Object.values(categories ?? {}).map(({ savePath }) => savePath ?? '').sort()]
   return (
     <Field label={t('Save path (blank = default)')} htmlFor={id} aside={<FreeSpaceHint path={(!automatic && value.trim()) || defaultPath} />}>
-      <PathInput id={id} disabled={automatic} value={automatic ? '' : value} onChange={onChange} placeholder={defaultPath} known={known} />
+      <PathInput id={id} label={t('Save path')} disabled={automatic} value={automatic ? '' : value} onChange={onChange} placeholder={defaultPath} known={known} />
     </Field>
   )
 }
@@ -43,7 +43,7 @@ export function DownloadPathField({ id, value, onChange, category, autoTMM }: { 
   const { data: categories } = useCategories()
   return (
     <Field label={t('Folder for incomplete files (blank = default)')} htmlFor={id}>
-      <PathInput id={id} value={value} onChange={onChange} placeholder={defaultDownloadPath(prefs, category, categories?.[category], autoTMM)} known={[]} />
+      <PathInput id={id} label={t('Folder for incomplete files')} value={value} onChange={onChange} placeholder={defaultDownloadPath(prefs, category, categories?.[category], autoTMM)} known={[]} />
     </Field>
   )
 }

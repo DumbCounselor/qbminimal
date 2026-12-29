@@ -1241,7 +1241,6 @@
   "Hold": "Nhấn giữ",
   "Select every torrent": "Chọn mọi torrent",
   "Show or hide the filters": "Hiện hoặc ẩn bộ lọc",
-  "Go to a page, in the menu's order": "Chuyển đến một trang, theo thứ tự menu",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Nhấp để chỉ hiện những mục này. Ctrl hoặc ⌘ rồi nhấp, hoặc nhấn giữ, để ẩn chúng.",
   "Hidden": "Ẩn",
   "Search {section}": "Tìm trong {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Lỗi máy theo dõi khác",
   "Tracker warning": "Cảnh báo máy theo dõi",
   "Get a notification when a torrent finishes, while the app is open.": "Nhận thông báo khi một torrent hoàn tất, trong khi ứng dụng đang mở.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Thông báo cần có ứng dụng trên Màn hình chính: chạm Chia sẻ, rồi Thêm vào Màn hình chính."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Thông báo cần có ứng dụng trên Màn hình chính: chạm Chia sẻ, rồi Thêm vào Màn hình chính.",
+  "Move a page up or down": "Di chuyển lên hoặc xuống một trang",
+  "Hide passkeys": "Ẩn passkey",
+  "Show passkeys": "Hiện passkey",
+  "Go to the menu, the filters, the torrents or the details": "Đến menu, bộ lọc, torrent hoặc chi tiết",
+  "Card fields": "Trường trên thẻ",
+  "What each card shows besides its name, status and progress.": "Những gì mỗi thẻ hiển thị ngoài tên, trạng thái và tiến độ.",
+  "Go through a page's fields, buttons and lists": "Di chuyển qua các ô nhập, nút và danh sách của trang",
+  "Make a table's column narrower or wider, on its title": "Thu hẹp hoặc mở rộng cột của bảng, trên tiêu đề cột"
 }

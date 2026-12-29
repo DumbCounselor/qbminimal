@@ -297,23 +297,6 @@ describe('the torrent list', () => {
     await waitFor(() => expect(region()).toContain('1 torrent'), { timeout: 3000 })
   })
 
-  it('shows the shortcuts with ? while there are no torrents', async () => {
-    const full = api.getMainData
-    api.getMainData = async () => ({ ...await full(), torrents: {} })
-    try {
-      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      render(<QueryClientProvider client={client}><TorrentsView /></QueryClientProvider>)
-      await screen.findByText(/No torrents yet/)
-      // The button in the header and the one under the text.
-      expect(screen.getAllByRole('button', { name: 'Add torrents' })).toHaveLength(2)
-      // There's nothing to filter, so no sidebar.
-      expect(screen.queryByRole('button', { name: /^Filters/ })).toBeNull()
-      fireEvent.keyDown(document.body, { key: '?' })
-      expect(await screen.findByRole('dialog')).toBeInTheDocument()
-    } finally {
-      api.getMainData = full
-    }
-  })
 })
 
 it('lets no dialog open again by itself after the last torrent was removed elsewhere', async () => {

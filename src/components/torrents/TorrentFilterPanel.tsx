@@ -1,8 +1,9 @@
 import { foldCase, sortNames } from '@/lib/collate'
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { memo, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Activity, Bookmark, Filter, RefreshCw, CircleOff, Eye, EyeOff, Folder, FolderPlus, FolderX, Globe, Pause, Pencil, Play, Plus, Tag, Tags, Trash2, Zap, type LucideIcon } from 'lucide-react'
 import { FilterItem, NothingMatches, Section, countOfAll, SidebarHeader } from '@/components/FilterSidebarParts'
 import { useSidebarSections } from '@/hooks/useSidebarSections'
+import { BrowseButton } from '@/components/BrowseButton'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
@@ -55,8 +56,9 @@ function choicesFor(key: FilterList, list: TorrentList, categories: Record<strin
 // Their counts follow the speeds and change with nearly every refresh, so they don't slide.
 const RESTLESS: ReadonlySet<string> = new Set<StatusFilter>(['active', 'inactive', 'stalled', 'stalledUploading', 'stalledDownloading'])
 
-function ChoiceItem({ list, listKey, choice, menu }: { list: TorrentList; listKey: FilterList; choice: Choice; menu?: ReactNode }) {
-  const state = choiceState(list.filters, listKey, choice.value)
+// Drawn again only when what it shows changes, not with every refresh. Its menu is worked out when it
+// opens, and picking goes by the filters as they are then, so neither is ever out of date.
+const ChoiceItem = memo(function ChoiceItem({ list, listKey, choice, state, menu }: { list: TorrentList; listKey: FilterList; choice: Choice; state: ReturnType<typeof choiceState>; menu?: ReactNode }) {
   return (
     <FilterItem
       icon={choice.icon} label={choice.label} muted={choice.value.startsWith('\u0000')} count={choice.count} slides={listKey !== 'statuses' || !RESTLESS.has(choice.value)} checked={state === 'in'} excluded={state === 'out'}
@@ -65,7 +67,11 @@ function ChoiceItem({ list, listKey, choice, menu }: { list: TorrentList; listKe
       menu={menu}
     />
   )
-}
+}, (before, now) => before.listKey === now.listKey && before.state === now.state && !before.menu === !now.menu
+  && before.choice.value === now.choice.value && before.choice.label === now.choice.label && before.choice.icon === now.choice.icon && before.choice.count === now.choice.count)
+
+// A choice's menu, asked for when it opens.
+const ChoiceMenu = ({ open }: { open: () => ReactNode }) => open()
 
 // How the sidebar's tick boxes work, on the titles of the sections that have them.
 const EXCLUDE_HINT = () => t('Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.')
@@ -75,7 +81,7 @@ const EXCLUDE_HINT = () => t('Click to show only these. Ctrl or ⌘ and click, o
 export function FilterChoices({ list, listKey, categories, tags }: { list: TorrentList; listKey: FilterList; categories: Record<string, TorrentCategory>; tags: string[] }) {
   return (
     <ul className="max-h-80 space-y-px overflow-y-auto">
-      {choicesFor(listKey, list, categories, tags).map(choice => <ChoiceItem key={choice.value} list={list} listKey={listKey} choice={choice} />)}
+      {choicesFor(listKey, list, categories, tags).map(choice => <ChoiceItem key={choice.value} list={list} listKey={listKey} choice={choice} state={choiceState(list.filters, listKey, choice.value)} />)}
     </ul>
   )
 }
@@ -255,7 +261,10 @@ function PromptDialog({ prompt, onClose, torrents, taken, onDeleted, onRenamed, 
             <>
               <div className="grid gap-1.5">
                 <Label htmlFor="category-save-path" className="text-xs text-muted-foreground">{t('Save path (blank = default)')}</Label>
-                <Input id="category-save-path" value={path} onChange={(e) => setPath(e.target.value)} />
+                <div className="flex gap-2">
+                  <Input id="category-save-path" value={path} onChange={(e) => setPath(e.target.value)} />
+                  <BrowseButton label={t('Save path')} value={path} onPick={setPath} />
+                </div>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="category-incomplete" className="text-xs text-muted-foreground">{t('Incomplete files')}</Label>
@@ -268,7 +277,10 @@ function PromptDialog({ prompt, onClose, torrents, taken, onDeleted, onRenamed, 
               {folder.incomplete === 'own' && (
                 <div className="grid gap-1.5">
                   <Label htmlFor="category-download-path" className="text-xs text-muted-foreground">{t('Folder for incomplete files')}</Label>
-                  <Input id="category-download-path" value={folder.downloadPath} onChange={(e) => setFolder({ ...folder, downloadPath: e.target.value })} />
+                  <div className="flex gap-2">
+                    <Input id="category-download-path" value={folder.downloadPath} onChange={(e) => setFolder({ ...folder, downloadPath: e.target.value })} />
+                    <BrowseButton label={t('Folder for incomplete files')} value={folder.downloadPath} onPick={(downloadPath) => setFolder({ ...folder, downloadPath })} />
+                  </div>
                 </div>
               )}
               {/* Older qBittorrent versions have seeding limits only for each torrent. */}
@@ -340,6 +352,10 @@ export function FilterSidebar({ list, torrents, categories, tags, views, onViews
   const { folded, fold, searchProps, matching } = useSidebarSections(FOLDED_KEY, initialFolded)
   const [prompt, setPrompt] = useState<Prompt | null>(null)
   const [showEmpty, setShowEmpty] = useState(() => readStored(EMPTY_STATUSES_KEY) === 'true')
+  // Every choice's menu as of the last refresh.
+  const menus = new Map<string, ReactNode>()
+  const latestMenus = useRef<ReadonlyMap<string, ReactNode>>(menus)
+  useLayoutEffect(() => { latestMenus.current = menus })
   // Each choice's menu: its own items first, then the actions on its torrents. Choices with
   // neither get none.
   const items = (key: FilterList, id: string, own?: (name: string) => ReactNode) => {
@@ -359,7 +375,12 @@ export function FilterSidebar({ list, torrents, categories, tags, views, onViews
     if (key === 'statuses' && !showEmpty) choices = choices.filter(choice => choice.count > 0 || choiceState(filters, key, choice.value))
     const shown = matching(id, choices, choice => choice.label)
     if (!shown.length) return <NothingMatches />
-    return shown.map(choice => <ChoiceItem key={choice.value} list={list} listKey={key} choice={choice} menu={menu(choice)} />)
+    return shown.map(choice => {
+      const content = menu(choice)
+      const place = `${key} ${choice.value}`
+      if (content) menus.set(place, content)
+      return <ChoiceItem key={choice.value} list={list} listKey={key} choice={choice} state={choiceState(filters, key, choice.value)} menu={content && <ChoiceMenu open={() => latestMenus.current.get(place)} />} />
+    })
   }
   // A deleted category, tag or tracker can't stay chosen, or it would hide every torrent.
   const forget = (key: FilterList, values: string[]) => {

@@ -18,7 +18,7 @@ describe('column layout', () => {
     expect(layout.hidden).toContain('tags')
     expect(layout.hidden).not.toContain('name')
     expect(layout.hidden).not.toContain('progress')
-    expect(layout.widths).toEqual({ name: 120, ratio: 90 })
+    expect(layout.widths).toEqual({ name: 32, ratio: 90 })
   })
 
   it('brings the # column to the front, shown, in layouts saved before it led', () => {
@@ -44,12 +44,12 @@ describe('column layout', () => {
     expect(moveColumn(DEFAULT_COLUMN_LAYOUT, 'ratio', 'ratio')).toBe(DEFAULT_COLUMN_LAYOUT)
   })
 
-  it('keeps dates whole, even with a narrower saved width', () => {
-    expect(parseColumnLayout(JSON.stringify({ version: 2, order: [...COLUMN_IDS], hidden: [], widths: { added_on: 120 } })).widths.added_on).toBe(132)
+  it('keeps a narrow width picked by hand, down to the filter button', () => {
+    expect(parseColumnLayout(JSON.stringify({ version: 2, order: [...COLUMN_IDS], hidden: [], widths: { added_on: 60, name: 3 } })).widths).toEqual({ added_on: 60, name: 32 })
   })
 
   it('keeps widths within limits', () => {
-    expect(resizeColumn(DEFAULT_COLUMN_LAYOUT, 'size', 10).widths.size).toBe(48)
+    expect(resizeColumn(DEFAULT_COLUMN_LAYOUT, 'size', 10).widths.size).toBe(32)
     expect(resizeColumn(DEFAULT_COLUMN_LAYOUT, 'size', 5000).widths.size).toBe(1200)
   })
 })

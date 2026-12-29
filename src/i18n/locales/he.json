@@ -1241,7 +1241,6 @@
   "Hold": "לחיצה ארוכה",
   "Select every torrent": "בחירת כל הטורנטים",
   "Show or hide the filters": "הצגה או הסתרה של המסננים",
-  "Go to a page, in the menu's order": "מעבר לעמוד, לפי סדר התפריט",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "לחץ כדי להציג רק אלה. Ctrl או ⌘ ולחיצה, או לחיצה ארוכה, כדי להסתיר אותם.",
   "Hidden": "מוסתר",
   "Search {section}": "חיפוש ב{section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "שגיאת עוקבן אחרת",
   "Tracker warning": "אזהרת עוקבן",
   "Get a notification when a torrent finishes, while the app is open.": "קבלת התראה כשטורנט מסתיים, כל עוד האפליקציה פתוחה.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "להתראות נדרשת האפליקציה במסך הבית: הקישו על שיתוף, ואז על הוספה למסך הבית."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "להתראות נדרשת האפליקציה במסך הבית: הקישו על שיתוף, ואז על הוספה למסך הבית.",
+  "Move a page up or down": "מעבר עמוד אחד למעלה או למטה",
+  "Hide passkeys": "הסתרת passkeys",
+  "Show passkeys": "הצגת passkeys",
+  "Go to the menu, the filters, the torrents or the details": "מעבר לתפריט, למסננים, לטורנטים או לפרטים",
+  "Card fields": "שדות הכרטיסים",
+  "What each card shows besides its name, status and progress.": "מה כל כרטיס מציג מלבד השם, המצב וההתקדמות.",
+  "Go through a page's fields, buttons and lists": "מעבר בין השדות, הכפתורים והרשימות בדף",
+  "Make a table's column narrower or wider, on its title": "הצרה או הרחבה של עמודה בטבלה, על הכותרת שלה"
 }

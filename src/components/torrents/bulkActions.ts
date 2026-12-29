@@ -8,7 +8,7 @@ import { saveFile } from '@/lib/fileDownloads'
 import { uniqueFileNames, zipFiles } from '@/lib/zip'
 import type { Torrent } from '@/types'
 import { useIncognito } from '@/lib/incognito'
-import { altKey } from '@/lib/shortcutKeys'
+import { altKey, shiftKey } from '@/lib/shortcutKeys'
 import type { Tone } from '@/lib/tones'
 import { t } from '@/i18n'
 
@@ -88,19 +88,21 @@ function saveTorrentFile(torrent: Torrent) {
 }
 
 // Every action's key, pressed with Option or Alt and torrents selected (S, P and D start, stop and
-// delete). A letter from its name where one is free; the queue moves with the arrows, Home and End.
+// delete). A letter from its name where one is free; the queue moves with Shift and the arrows, Home
+// and End. The arrows without Shift go through the parts of the page (usePaneKeys).
 export const ACTION_KEYS: Record<string, string> = {
   forceStart: 'F', recheck: 'R', reannounce: 'A',
   category: 'C', setTags: 'T', location: 'L', limits: 'E', shareLimits: 'W', comment: 'M',
-  queueTop: 'Home', queueUp: '↑', queueDown: '↓', queueBottom: 'End', queuePosition: 'Q',
+  queueTop: 'Home', queueUp: shiftKey('↑'), queueDown: shiftKey('↓'), queueBottom: 'End', queuePosition: 'Q',
   sequential: 'U', firstLast: 'I', superSeeding: 'B', auto: 'O',
   copyName: 'N', copyHash: 'H', copyMagnet: 'G', export: 'X',
 }
 
 // The name ACTION_KEYS gives a pressed key, by its place on the keyboard.
-export function actionKeyName(code: string): string | null {
+export function actionKeyName(code: string, shift = false): string | null {
+  if (shift) return code === 'ArrowUp' ? shiftKey('↑') : code === 'ArrowDown' ? shiftKey('↓') : null
   if (/^Key[A-Z]$/.test(code)) return code.slice(3)
-  return ({ ArrowUp: '↑', ArrowDown: '↓', Home: 'Home', End: 'End' } as Record<string, string>)[code] ?? null
+  return code === 'Home' || code === 'End' ? code : null
 }
 
 // Everything that can be done to a set of torrents besides starting, stopping, and deleting them.

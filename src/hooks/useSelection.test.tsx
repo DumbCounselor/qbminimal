@@ -24,3 +24,11 @@ it('starts a range anew when the one clicked last is gone', () => {
   act(() => result.current.extendTo('d'))
   expect([...result.current.selected]).toEqual(['b', 'c', 'd'])
 })
+
+it('unselects again what a range had added when it comes back, but nothing selected before', () => {
+  const { result } = renderHook(() => useSelection(['a', 'b', 'c', 'd', 'e']))
+  act(() => result.current.only('e'))
+  act(() => result.current.toggle('b'))
+  const extend = (key: string) => { act(() => result.current.extendTo(key)); return [...result.current.selected].sort().join('') }
+  expect(['c', 'd', 'c', 'b', 'a', 'b'].map(extend)).toEqual(['bce', 'bcde', 'bce', 'be', 'abe', 'be'])
+})

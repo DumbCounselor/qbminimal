@@ -1241,7 +1241,6 @@
   "Hold": "Mantén pulsado",
   "Select every torrent": "Seleccionar todos los torrents",
   "Show or hide the filters": "Mostrar u ocultar los filtros",
-  "Go to a page, in the menu's order": "Ir a una página, en el orden del menú",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Haz clic para mostrar solo estos. Ctrl o ⌘ y clic, o mantén pulsado, para ocultarlos.",
   "Hidden": "Oculto",
   "Search {section}": "Buscar en {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Otro error del rastreador",
   "Tracker warning": "Aviso del rastreador",
   "Get a notification when a torrent finishes, while the app is open.": "Recibe una notificación cuando termine un torrent, mientras la app esté abierta.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Las notificaciones necesitan la app en la pantalla de inicio: toca Compartir y luego Añadir a pantalla de inicio."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Las notificaciones necesitan la app en la pantalla de inicio: toca Compartir y luego Añadir a pantalla de inicio.",
+  "Move a page up or down": "Moverse una página arriba o abajo",
+  "Hide passkeys": "Ocultar passkeys",
+  "Show passkeys": "Mostrar passkeys",
+  "Go to the menu, the filters, the torrents or the details": "Ir al menú, los filtros, los torrents o los detalles",
+  "Card fields": "Campos de las tarjetas",
+  "What each card shows besides its name, status and progress.": "Lo que muestra cada tarjeta además del nombre, el estado y el progreso.",
+  "Go through a page's fields, buttons and lists": "Recorrer los campos, botones y listas de una página",
+  "Make a table's column narrower or wider, on its title": "Estrechar o ensanchar una columna de la tabla, en su título"
 }

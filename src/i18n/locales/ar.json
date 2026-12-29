@@ -1241,7 +1241,6 @@
   "Hold": "اضغط مطولًا",
   "Select every torrent": "تحديد كل التورنتات",
   "Show or hide the filters": "إظهار عوامل التصفية أو إخفاؤها",
-  "Go to a page, in the menu's order": "الانتقال إلى صفحة، بترتيب القائمة",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "انقر لعرض هذه فقط. انقر مع Ctrl أو ⌘، أو اضغط مطولًا، لإخفائها.",
   "Hidden": "مخفي",
   "Search {section}": "البحث في {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "خطأ آخر في المتتبع",
   "Tracker warning": "تحذير من المتتبع",
   "Get a notification when a torrent finishes, while the app is open.": "احصل على إشعار عند اكتمال تورنت، أثناء فتح التطبيق.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "تتطلب الإشعارات إضافة التطبيق إلى الشاشة الرئيسية: اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "تتطلب الإشعارات إضافة التطبيق إلى الشاشة الرئيسية: اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية.",
+  "Move a page up or down": "الانتقال صفحة لأعلى أو لأسفل",
+  "Hide passkeys": "إخفاء passkeys",
+  "Show passkeys": "إظهار passkeys",
+  "Go to the menu, the filters, the torrents or the details": "الانتقال إلى القائمة أو التصفيات أو التورنتات أو التفاصيل",
+  "Card fields": "حقول البطاقات",
+  "What each card shows besides its name, status and progress.": "ما تعرضه كل بطاقة إلى جانب الاسم والحالة والتقدّم.",
+  "Go through a page's fields, buttons and lists": "التنقل بين حقول الصفحة وأزرارها وقوائمها",
+  "Make a table's column narrower or wider, on its title": "تضييق عمود الجدول أو توسيعه، على عنوانه"
 }

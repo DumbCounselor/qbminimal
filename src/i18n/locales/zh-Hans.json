@@ -1241,7 +1241,6 @@
   "Hold": "长按",
   "Select every torrent": "选择所有种子",
   "Show or hide the filters": "显示或隐藏筛选",
-  "Go to a page, in the menu's order": "前往某个页面，按菜单顺序",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "点击只显示这些。按住 Ctrl 或 ⌘ 点击，或长按，可隐藏它们。",
   "Hidden": "隐藏",
   "Search {section}": "搜索{section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "其他 Tracker 错误",
   "Tracker warning": "Tracker 警告",
   "Get a notification when a torrent finishes, while the app is open.": "应用打开时，种子完成后会收到通知。",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "通知需要将应用添加到主屏幕：轻点“分享”，然后轻点“添加到主屏幕”。"
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "通知需要将应用添加到主屏幕：轻点“分享”，然后轻点“添加到主屏幕”。",
+  "Move a page up or down": "向上或向下移动一页",
+  "Hide passkeys": "隐藏 passkey",
+  "Show passkeys": "显示 passkey",
+  "Go to the menu, the filters, the torrents or the details": "转到菜单、过滤器、Torrent 或详情",
+  "Card fields": "卡片字段",
+  "What each card shows besides its name, status and progress.": "除名称、状态和进度外，每张卡片显示的内容。",
+  "Go through a page's fields, buttons and lists": "在页面的输入框、按钮和列表间移动",
+  "Make a table's column narrower or wider, on its title": "缩窄或加宽表格的列(在列标题上)"
 }

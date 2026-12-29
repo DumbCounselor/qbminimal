@@ -1241,7 +1241,6 @@
   "Hold": "Vasthouden",
   "Select every torrent": "Alle torrents selecteren",
   "Show or hide the filters": "Filters tonen of verbergen",
-  "Go to a page, in the menu's order": "Naar een pagina gaan, in de volgorde van het menu",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Klik om alleen deze te tonen. Ctrl of ⌘ en klik, of vasthouden, om ze te verbergen.",
   "Hidden": "Verborgen",
   "Search {section}": "Zoeken in {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Andere tracker-fout",
   "Tracker warning": "Tracker-waarschuwing",
   "Get a notification when a torrent finishes, while the app is open.": "Krijg een melding als een torrent klaar is, zolang de app open is.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Voor meldingen moet de app op je beginscherm staan: tik op Deel en dan op Zet op beginscherm."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Voor meldingen moet de app op je beginscherm staan: tik op Deel en dan op Zet op beginscherm.",
+  "Move a page up or down": "Een pagina omhoog of omlaag",
+  "Hide passkeys": "Passkeys verbergen",
+  "Show passkeys": "Passkeys tonen",
+  "Go to the menu, the filters, the torrents or the details": "Naar het menu, de filters, de torrents of de details",
+  "Card fields": "Velden op kaarten",
+  "What each card shows besides its name, status and progress.": "Wat elke kaart toont naast naam, status en voortgang.",
+  "Go through a page's fields, buttons and lists": "Door de velden, knoppen en lijsten van een pagina gaan",
+  "Make a table's column narrower or wider, on its title": "Een tabelkolom smaller of breder maken, op de titel"
 }

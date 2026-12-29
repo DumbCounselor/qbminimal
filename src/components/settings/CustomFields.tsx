@@ -5,6 +5,7 @@ import { NO_AUTOFILL } from '@/lib/noAutofill'
 import { Copy, Plus, Save, Send, Trash2 } from 'lucide-react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ConfirmAction } from '@/components/ConfirmAction'
+import { BrowseButton } from '@/components/BrowseButton'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toast, reportFailure } from '@/hooks/use-toast'
@@ -64,6 +65,7 @@ export function ScanDirsEditor({ value, onChange, disabled }: { value: unknown; 
         <div key={i} className="space-y-1 rounded-md border p-2">
           <div className="flex gap-2">
             <Input {...folder.props} autoFocus={typing === `path-${i}`} aria-label={t('Watched folder')} placeholder={t('Folder to watch')} onChange={(e) => update(rows.map((row, j) => (j === i ? [e.target.value, row[1]] : row)))} />
+            <BrowseButton label={t('Watched folder')} value={path} disabled={disabled} onPick={(picked) => update(rows.map((row, j) => (j === i ? [picked, row[1]] : row)))} />
             <Button type="button" size="icon" variant="ghost" tone="red" className="size-8 shrink-0" aria-label={t('Remove watched folder')} disabled={disabled} onClick={() => update(rows.filter((_, j) => j !== i))}>
               <Trash2 className="size-4" />
             </Button>
@@ -81,7 +83,10 @@ export function ScanDirsEditor({ value, onChange, disabled }: { value: unknown; 
             <option value="other">{t('Save to another folder')}</option>
           </select>
           {other && (
-            <Input {...other.props} aria-label={t('Save folder')} placeholder={t('Save folder')} onChange={(e) => update(rows.map((row, j) => (j === i ? [row[0], e.target.value] : row)))} />
+            <div className="flex gap-2">
+              <Input {...other.props} aria-label={t('Save folder')} placeholder={t('Save folder')} onChange={(e) => update(rows.map((row, j) => (j === i ? [row[0], e.target.value] : row)))} />
+              <BrowseButton label={t('Save folder')} value={String(target)} disabled={disabled} onPick={(picked) => update(rows.map((row, j) => (j === i ? [row[0], picked] : row)))} />
+            </div>
           )}
           {other?.missing && missingNote(`target-${i}`, t('Enter the folder to save to.'))}
         </div>

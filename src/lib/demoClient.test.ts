@@ -82,7 +82,7 @@ describe('demo details', () => {
       const key = JSON.stringify(peers)
       if (key !== '{}') expect(seen.has(key)).toBe(false)
       seen.add(key)
-      const tracker = (await demoClient.getTorrentTrackers(torrent.hash)).at(-1)!
+      const tracker = (await demoClient.getTorrentTrackers(torrent.hash))[1]
       expect([tracker.url, tracker.num_seeds]).toEqual([torrent.tracker, torrent.num_complete])
     }
     expect(seen.size).toBeGreaterThan(5)

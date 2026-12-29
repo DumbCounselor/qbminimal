@@ -1241,7 +1241,6 @@
   "Hold": "長按",
   "Select every torrent": "選取所有種子",
   "Show or hide the filters": "顯示或隱藏篩選",
-  "Go to a page, in the menu's order": "前往某個頁面，依選單順序",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "點擊只顯示這些。按住 Ctrl 或 ⌘ 點擊，或長按，可隱藏它們。",
   "Hidden": "隱藏",
   "Search {section}": "搜尋{section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "其他 Tracker 錯誤",
   "Tracker warning": "Tracker 警告",
   "Get a notification when a torrent finishes, while the app is open.": "App 開啟時，種子完成後會收到通知。",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "通知需要將 App 加入主畫面：點一下「分享」，然後點一下「加入主畫面」。"
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "通知需要將 App 加入主畫面：點一下「分享」，然後點一下「加入主畫面」。",
+  "Move a page up or down": "向上或向下移動一頁",
+  "Hide passkeys": "隱藏 passkey",
+  "Show passkeys": "顯示 passkey",
+  "Go to the menu, the filters, the torrents or the details": "前往選單、過濾器、Torrent 或詳細資料",
+  "Card fields": "卡片欄位",
+  "What each card shows besides its name, status and progress.": "除名稱、狀態和進度外，每張卡片顯示的內容。",
+  "Go through a page's fields, buttons and lists": "在頁面的欄位、按鈕和清單間移動",
+  "Make a table's column narrower or wider, on its title": "縮窄或加寬表格的欄(在欄標題上)"
 }

@@ -1,0 +1,70 @@
+name: Bug report
+description: Something doesn't work or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Before you post, remove torrent names, tracker addresses, passkeys and server addresses from texts and screenshots. **Incognito mode** in Settings > App hides most of them.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what happened, and what you expected instead. A screenshot or short video helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Torrent list
+        - Torrent details
+        - Adding torrents
+        - Filters
+        - Search
+        - RSS
+        - Settings
+        - Statistics or logs
+        - Installing or updating
+        - Somewhere else
+    validations:
+      required: true
+  - type: dropdown
+    id: demo
+    attributes:
+      label: Does it happen in the demo too?
+      description: "The demo runs the latest code on sample data: https://kajover.github.io/qbminimal/"
+      options:
+        - "Yes"
+        - "No"
+        - I haven't tried, or can't
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: qbminimal version
+      description: At the end of Settings > App.
+      placeholder: 1.6.48
+    validations:
+      required: true
+  - type: input
+    id: qbittorrent
+    attributes:
+      label: qBittorrent version
+      placeholder: 5.2.0
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Safari on iPhone 17, Chrome on Windows 11 …
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: How qbminimal is installed (on this computer, on a server, behind a reverse proxy …), or messages from the browser's console.

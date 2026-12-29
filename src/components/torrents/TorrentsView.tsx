@@ -10,7 +10,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { useTorrentAction, useCategories, useDeleteTorrents, usePauseTorrents, useResumeTorrents, useSessionPausedWarning, useTags, useTorrents, useTrackerMap } from '@/hooks/useApi'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { useRowPress, type RowProps } from '@/hooks/useRowPress'
-import { revealRow } from '@/hooks/useRowWindow'
+import { pageOf, revealRow } from '@/hooks/useRowWindow'
 import { useSelection } from '@/hooks/useSelection'
 import { useTorrentList } from '@/hooks/useTorrentList'
 import { forget, useRemembered } from '@/hooks/useRemembered'
@@ -27,6 +27,8 @@ import { getColumn, loadColumnLayout, saveColumnLayout, TORRENT_FILTER_COLUMNS, 
 import { choiceOptions, NONE } from '@/lib/columnFilters'
 import { type FilterTarget } from '@/components/ColumnFilters'
 import type { Torrent } from '@/types'
+import { CardFieldsDialog } from './CardFieldsDialog'
+import { loadCardFields, saveCardFields } from '@/lib/cardFields'
 import { ACTION_KEYS, actionKeyName, useBulkActions, type BulkPrompt } from './bulkActions'
 import { BulkPromptDialog } from './BulkPromptDialog'
 import { ActionBarDialog } from './ActionBarDialog'
@@ -40,7 +42,6 @@ import { MoreMenu, TorrentContextMenu } from './TorrentMenus'
 import { BarButton, SelectionBar } from './SelectionBar'
 import { shortName } from '@/lib/format'
 import { useListShortcuts } from '@/hooks/useListShortcuts'
-import { ShortcutsDialog } from './ShortcutsDialog'
 import { TorrentTable } from './TorrentTable'
 // Loaded with the list rather than on first use, so the details and dialogs open at once.
 import { AddTorrentDialog } from './AddTorrentView'
@@ -91,7 +92,6 @@ export function TorrentsView() {
   const [deleteRequest, setDeleteRequest] = useState<{ id: number; torrents: Torrent[] }>({ id: 0, torrents: [] })
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [prompt, setPrompt] = useState<BulkPrompt | null>(null)
-  const [shortcutsOpen, setShortcutsOpen] = useState(false)
   // The list's column, which the phone filter sheet lines up with.
   const [listColumn, setListColumn] = useState<HTMLDivElement | null>(null)
   // The details panel lines up with the list, leaving the same room at its sides as the table,
@@ -142,6 +142,8 @@ export function TorrentsView() {
   const [allBarActions, setAllBarActions] = useState(() => ({ wide: loadBarActions('wide'), phone: loadBarActions('phone') }))
   const barActions = allBarActions[barKind]
   const [barDialogOpen, setBarDialogOpen] = useState(false)
+  const [cardFields, setCardFields] = useState(loadCardFields)
+  const [cardFieldsOpen, setCardFieldsOpen] = useState(false)
   const changeBarActions = (ids: string[]) => {
     setAllBarActions(current => ({ ...current, [barKind]: ids }))
     saveBarActions(barKind, ids)
@@ -307,27 +309,36 @@ export function TorrentsView() {
 
   // Only one row is a Tab stop; the arrow keys move between rows, like in a file manager.
   const tabStop = rows.some(t => t.hash === focusHash) ? focusHash : rows[0]?.hash
-  const onRowKey = (event: ReactKeyboardEvent<HTMLElement>, torrent: Torrent) => {
-    // Alt with an arrow, Home or End moves torrents in the queue (ACTION_KEYS), not the selection.
-    if (event.target !== event.currentTarget || event.altKey) return
-    const index = rows.findIndex(t => t.hash === torrent.hash)
+  // Moves on from a torrent with the arrows, Page Up and Down, Home or End. From none, it starts with
+  // the first one.
+  const moveFrom = (event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'metaKey' | 'ctrlKey' | 'preventDefault'>, from: Torrent | undefined, row: HTMLElement | null) => {
+    const index = from ? list.matching.findIndex(t => t.hash === from.hash) : -1
     const moves: Record<string, number> = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: list.matching.length - 1 }
-    if (event.key in moves) {
-      event.preventDefault()
-      const target = Math.max(0, Math.min(list.matching.length - 1, moves[event.key]))
-      if (!list.showTable) growing.showUpTo(target)
-      const next = list.matching[target]
-      if (!next) return
-      // A long list may not have drawn that row yet (Home, End).
-      revealRow(target, next.hash, row => row.focus())
-      // Shift extends the selection, Ctrl or Cmd only moves, and a plain arrow selects the row,
-      // following with the details when they're open.
-      if (event.shiftKey) selection.extendTo(next.hash, torrent.hash)
-      else if (!event.metaKey && !event.ctrlKey) {
-        selection.only(next.hash)
-        if (detailsHash) setDetailsHash(next.hash)
-      }
-    } else if (event.key === 'Enter') {
+    if (event.key === 'PageDown') moves.PageDown = row ? index + pageOf(row) : 0
+    if (event.key === 'PageUp') moves.PageUp = row ? index - pageOf(row) : 0
+    if (!(event.key in moves)) return false
+    event.preventDefault()
+    const target = Math.max(0, Math.min(list.matching.length - 1, moves[event.key]))
+    if (!list.showTable) growing.showUpTo(target)
+    const next = list.matching[target]
+    if (!next) return true
+    // A long list may not have drawn that row yet (Home, End).
+    revealRow(target, next.hash, row => row.focus())
+    // Shift extends the selection, Ctrl or Cmd only moves, and a plain arrow selects the row,
+    // following with the details when they're open.
+    if (event.shiftKey) selection.extendTo(next.hash, from?.hash)
+    else if (!event.metaKey && !event.ctrlKey) {
+      selection.only(next.hash)
+      if (detailsHash) setDetailsHash(next.hash)
+    }
+    return true
+  }
+  const onRowKey = (event: ReactKeyboardEvent<HTMLElement>, torrent: Torrent) => {
+    // With Alt the arrows go through the parts of the page (usePaneKeys) and Home and End move torrents
+    // in the queue (ACTION_KEYS).
+    if (event.target !== event.currentTarget || event.altKey) return
+    if (moveFrom(event, torrent, event.currentTarget)) return
+    if (event.key === 'Enter') {
       event.preventDefault()
       if (!selection.selected.has(torrent.hash)) selection.only(torrent.hash)
       setDetailsHash(torrent.hash)
@@ -367,11 +378,16 @@ export function TorrentsView() {
       if (field) field.focus()
       else setSearchOpen(true)
     },
-    showShortcuts: () => setShortcutsOpen(true),
+    // On from the torrent last gone to or selected, if it still shows. Ctrl or Cmd with an arrow is the browser's.
+    move: (event) => {
+      if (event.metaKey || event.ctrlKey) return
+      const from = list.matching.find(t => t.hash === focusHash && selection.selected.has(t.hash)) ?? selectedTorrents.at(-1)
+      moveFrom(event, from, from ? document.querySelector<HTMLElement>(`[data-hash="${from.hash}"]`) : null)
+    },
     toggleFilters: () => setFiltersOpen(open => !open),
     toggleView: list.switchView,
-    runAction: (code) => {
-      const name = actionKeyName(code)
+    runAction: (code, shift) => {
+      const name = actionKeyName(code, shift)
       const entry = name ? entries.find(entry => ACTION_KEYS[entry.id] === name && !entry.disabled) : undefined
       entry?.onSelect()
       return !!entry
@@ -414,7 +430,7 @@ export function TorrentsView() {
       middle={selectionBar}
       middleWidth={barWidth}
       actions={total > 0
-        ? <TorrentToolbar list={list} filtersOpen={filtersOpen} onToggleFilters={() => setFiltersOpen(open => !open)} searchOpen={searchOpen} onSearchOpenChange={setSearchOpen} columns={columns} onColumnsChange={changeColumns} onAdd={() => setAddOpen(true)} />
+        ? <TorrentToolbar list={list} filtersOpen={filtersOpen} onToggleFilters={() => setFiltersOpen(open => !open)} searchOpen={searchOpen} onSearchOpenChange={setSearchOpen} columns={columns} onColumnsChange={changeColumns} onCardFields={() => setCardFieldsOpen(true)} onAdd={() => setAddOpen(true)} />
         : !isLoading && <AddTorrentButton onAdd={() => setAddOpen(true)} />}
     />
   )
@@ -444,6 +460,7 @@ export function TorrentsView() {
     if (deleteOpen) setDeleteOpen(false)
     if (prompt) setPrompt(null)
     if (barDialogOpen) setBarDialogOpen(false)
+    if (cardFieldsOpen) setCardFieldsOpen(false)
     return (
       <div className="space-y-4">
         {header}
@@ -454,7 +471,6 @@ export function TorrentsView() {
           </EmptyNote>
         )}
         {addDialog}
-        <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
       </div>
     )
   }
@@ -483,7 +499,7 @@ export function TorrentsView() {
         {/* Above the docked details: the table ends 16px above them, with its own frame; cards run
             on under their top edge as far as its rounded corners, so a card cut off there still
             shows its border in the corners, without a gap. */}
-        <div ref={setListColumn} className={cn('flex min-w-0 flex-1 flex-col gap-4 frame:min-h-0', list.showTable ? 'frame:pb-(--details-room)' : 'frame:pb-[max(calc(var(--details-room,0px)-1rem-var(--radius-xl)),0px)]')}>
+        <div ref={setListColumn} data-pane className={cn('flex min-w-0 flex-1 flex-col gap-4 frame:min-h-0', list.showTable ? 'frame:pb-(--details-room)' : 'frame:pb-[max(calc(var(--details-room,0px)-1rem-var(--radius-xl)),0px)]')}>
           {searchOpen && !headerSearch && <QuickSearchField list={list} wide={false} onClose={() => setSearchOpen(false)} />}
 
         {list.matching.length === 0 ? (
@@ -528,6 +544,7 @@ export function TorrentsView() {
           <div className={cn('relative mb-[var(--toolbar-room,0px)] frame:-m-1 frame:min-h-0 frame:overflow-y-auto frame:p-1 frame:pb-2 frame:[clip-path:inset(0_0_4px_0)]', wide && detailsTorrent && 'frame:pb-[calc(0.5rem+var(--radius-xl))]')}>
             <TorrentCards
               torrents={rows}
+              fields={cardFields}
               selected={selection.selected}
               showCheckboxes={mouse || count > 0}
               onToggle={toggleBox}
@@ -548,8 +565,8 @@ export function TorrentsView() {
 
       <DeleteTorrentsDialog key={deleteRequest.id} torrents={deleteRequest.torrents} open={deleteOpen} onOpenChange={setDeleteOpen} onConfirm={confirmDelete} onSchedule={scheduleDelete} onCancelSchedule={() => cancelScheduledDelete(deleteRequest.torrents)} />
       <BulkPromptDialog torrents={selectedTorrents} prompt={prompt} onClose={() => setPrompt(null)} />
+      <CardFieldsDialog open={cardFieldsOpen} onOpenChange={setCardFieldsOpen} fields={cardFields} onChange={(fields) => { setCardFields(fields); saveCardFields(fields) }} />
       <ActionBarDialog kind={barKind} open={barDialogOpen} onOpenChange={setBarDialogOpen} groups={groups} pinned={barActions} onChange={changeBarActions} />
-      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
 
       {addDialog}
       {detailsTorrent && (

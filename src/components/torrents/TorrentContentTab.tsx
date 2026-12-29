@@ -15,6 +15,7 @@ import { CopyButton } from '@/components/CopyButton'
 import { WindowedRows } from '@/components/WindowedRows'
 import { SearchInput } from '@/components/SearchInput'
 import { MultiRenameDialog } from './MultiRenameDialog'
+import { useDetailsTable } from '@/hooks/useDetailsTable'
 import { nextSort, SortMenu, SortTitle, type ListSort } from './DetailsSort'
 import { formatBytes, wholePercent } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -118,7 +119,7 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
     return next
   })
   // Names from A until a column is picked; the titles mark only an order picked.
-  const [picked, setPicked] = useState<ListSort<FileSortField> | null>(null)
+  const { sort: picked, setSort: setPicked } = useDetailsTable<FileSortField>('content', ['name', 'progress', 'size', 'priority'])
   const sort = picked ?? DEFAULT_SORT
   const noSort = { field: '' as FileSortField, descending: false }
   const sortBy = (field: FileSortField) => setPicked(nextSort(picked ?? noSort, field, field !== 'name'))

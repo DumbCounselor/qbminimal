@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+import { fireEvent, render, screen } from '@testing-library/react'
+import { expect, it } from 'vitest'
+import { usePaneKeys } from './usePaneKeys'
+
+function Page({ dialog }: { dialog?: boolean }) {
+  usePaneKeys()
+  return (
+    <>
+      <header data-pane><button>Menu</button></header>
+      <aside data-pane><button>Other</button><button aria-current="page">Page</button></aside>
+      <main data-pane>
+        <div data-pane><button>Title</button><div data-hash="a" tabIndex={-1}>A</div><div data-hash="b" tabIndex={0}>B</div></div>
+        <aside data-pane inert><button>Closed</button></aside>
+        <section data-pane><button role="tab" data-state="inactive">One</button><button role="tab" data-state="active">Two</button></section>
+      </main>
+      {dialog && <div role="dialog" />}
+    </>
+  )
+}
+const press = (key: string, altKey = true) => { fireEvent.keyDown(document.activeElement!, { key, altKey }); return document.activeElement?.textContent }
+const down = () => press('ArrowDown')
+const up = () => press('ArrowUp')
+
+it('goes round the parts of the page with Alt and the down arrow, and back with the up arrow', () => {
+  render(<Page />)
+  expect([down(), down(), down(), down()]).toEqual(['B', 'Two', 'Menu', 'Page'])
+  expect([up(), up()]).toEqual(['Menu', 'Two'])
+})
+
+it('leaves an open dialog alone', () => {
+  render(<Page dialog />)
+  screen.getByText('Title').focus()
+  expect(down()).toBe('Title')
+})
+
+it('goes through the menu with the arrows alone, but not after a click there', () => {
+  render(<Page />)
+  screen.getByText('Page').focus()
+  expect([press('ArrowUp', false), press('ArrowUp', false), press('ArrowDown', false)]).toEqual(['Other', 'Other', 'Page'])
+  document.documentElement.dataset.pointer = ''
+  screen.getByText('Other').focus()
+  expect(press('ArrowDown', false)).toBe('Other')
+  delete document.documentElement.dataset.pointer
+})
+
+it('takes a page\'s section buttons and the rest of it as two parts', () => {
+  const Sections = () => { usePaneKeys(); return <main data-pane><nav data-pane><button>One</button><button aria-current="page">Two</button></nav><textarea aria-label="Text" defaultValue="Text" /></main> }
+  render(<Sections />)
+  expect([down(), down(), down(), up()]).toEqual(['Two', 'Text', 'Two', 'Text'])
+})

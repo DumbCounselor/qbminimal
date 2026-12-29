@@ -1241,7 +1241,6 @@
   "Hold": "長押し",
   "Select every torrent": "すべてのトレントを選択",
   "Show or hide the filters": "フィルターの表示と非表示",
-  "Go to a page, in the menu's order": "ページへ移動、メニューの順",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "クリックでこれらだけを表示します。Ctrl または ⌘ を押しながらクリック、または長押しで非表示にします。",
   "Hidden": "非表示",
   "Search {section}": "{section}を検索",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "その他のトラッカーエラー",
   "Tracker warning": "トラッカー警告",
   "Get a notification when a torrent finishes, while the app is open.": "アプリを開いている間、Torrent が完了すると通知します。",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "通知にはホーム画面のアプリが必要です。「共有」、「ホーム画面に追加」の順にタップしてください。"
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "通知にはホーム画面のアプリが必要です。「共有」、「ホーム画面に追加」の順にタップしてください。",
+  "Move a page up or down": "1ページ上または下へ移動",
+  "Hide passkeys": "passkey を隠す",
+  "Show passkeys": "passkey を表示",
+  "Go to the menu, the filters, the torrents or the details": "メニュー、フィルター、Torrent、詳細に移動",
+  "Card fields": "カードの項目",
+  "What each card shows besides its name, status and progress.": "名前、状態、進捗のほかに各カードに表示する内容。",
+  "Go through a page's fields, buttons and lists": "ページ内の入力欄、ボタン、リストを移動",
+  "Make a table's column narrower or wider, on its title": "表の列の幅を狭く、または広くする(列の見出しで)"
 }

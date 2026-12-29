@@ -468,7 +468,6 @@ export function SettingsView() {
             if (e.key === 'Enter' && found[0]) open(found[0])
           }}
           className="grow basis-48 sm:max-w-52 max-sm:basis-full"
-          inputClassName="h-8"
         />
       </div>
       <div>

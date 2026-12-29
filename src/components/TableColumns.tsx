@@ -47,7 +47,7 @@ function naturalWidth(cells: Element[], host: HTMLElement): number {
 // the column's place among the cells of a row.
 export function fittedWidth(host: HTMLElement | null, index: number): number | null {
   if (!host || index < 0) return null
-  const cells = [...host.querySelectorAll('tbody tr')].map(row => row.children[index]).filter(Boolean)
+  const cells = [...host.querySelectorAll('tbody tr')].map(row => row.children[index] as HTMLTableCellElement | undefined).filter(cell => cell !== undefined && cell.colSpan < 2) as Element[]
   const header = host.querySelectorAll('thead th')[index]
   // Room for the sort arrow, so sorting by the column later doesn't cut its title.
   const headerWidth = header ? naturalWidth([header], host) + 18 : 0
@@ -110,9 +110,16 @@ export function useColumnResize<K extends string>({ widthOf, minWidthOf, onResiz
       <span className={cn('h-full w-px', resizing?.key === key ? 'bg-primary' : 'bg-border group-hover:bg-primary/60')} />
     </span>
   )
+  // Alt, Shift and an arrow on a title: the edge goes where the arrow points.
+  const onKey = (e: KeyboardEvent<HTMLElement>, key: K) => {
+    if (!e.altKey || !e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    e.preventDefault()
+    const wider = (e.key === 'ArrowRight') !== (getComputedStyle(e.currentTarget).direction === 'rtl')
+    onResize(key, Math.max(minWidthOf(key), Math.round(width(key)) + (wider ? 16 : -16)))
+  }
   // So a drag on the edge doesn't also move the column.
   const busy = () => !!start.current
-  return { width, handle, busy }
+  return { width, handle, busy, resizing, onKey }
 }
 
 // Moving columns by dragging their titles, or with Alt and an arrow key on a title.
@@ -158,7 +165,7 @@ export function useColumnDrag<K extends string>({ keys, onMove, busy }: {
     }
   }
   const onTitleKey = (e: KeyboardEvent<HTMLElement>, key: K) => {
-    if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+    if (!e.altKey || e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
     e.preventDefault()
     // The arrow points where the column goes on screen, which is backwards right to left.
     const towardsStart = (e.key === 'ArrowLeft') !== (getComputedStyle(e.currentTarget).direction === 'rtl')

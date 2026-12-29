@@ -16,7 +16,8 @@ export type ResizableSearchColumn = Exclude<SearchSortKey, 'fileName'>
 // those widths are kept. These stand in until the content is measured.
 export type SearchWidths = Partial<Record<SearchSortKey, number>>
 export const FALLBACK_SEARCH_WIDTHS: Record<SearchSortKey, number> = { fileName: 480, fileSize: 110, nbSeeders: 112, nbLeechers: 112, engineName: 130, pubDate: 160 }
-export const MIN_SEARCH_WIDTH = 72
+// The filter button and the padding.
+export const MIN_SEARCH_WIDTH = 38
 
 // The old key held a width for every column, which would keep them from fitting.
 const WIDTHS_KEY = 'qbminimal.searchWidths'

@@ -4,6 +4,7 @@ import { changeTags } from '@/lib/tagChanges'
 import { ArrowDown, ArrowDownToLine, ArrowLeftRight, ArrowUp, ArrowUpToLine, Check, FileCheck, List, FolderInput, Megaphone, Pause, Play, Trash2, Rocket, WandSparkles, Zap, type LucideIcon } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { BrowseButton } from '@/components/BrowseButton'
 import { Button } from '@/components/ui/button'
 import { Input, Textarea } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -65,7 +66,7 @@ const FLAG_DONE = perLanguage((): Record<Flag, [on: string, off: string]> => ({
 // Buttons as small as Add peers in the Peers tab, so the tab stays compact.
 const SMALL = 'h-7 gap-1 px-2 text-xs [&_svg:not([class*=size-])]:size-3.5'
 
-function FieldForm({ id, label, value, onChange, onSave, type = 'text', placeholder, pending, off, className, saveLabel, saveIcon: SaveIcon = Check }: {
+function FieldForm({ id, label, value, onChange, onSave, type = 'text', placeholder, pending, off, className, saveLabel, saveIcon: SaveIcon = Check, folder }: {
   id: string
   // The button's name and icon, when saving does more than save, such as moving files.
   saveLabel?: string
@@ -79,6 +80,8 @@ function FieldForm({ id, label, value, onChange, onSave, type = 'text', placehol
   type?: string
   placeholder?: string
   pending: boolean
+  // For a folder where qBittorrent runs, with a button to pick it.
+  folder?: boolean
   // Why it can't be changed now, if it can't.
   off?: string
 }) {
@@ -92,6 +95,7 @@ function FieldForm({ id, label, value, onChange, onSave, type = 'text', placehol
       <Label htmlFor={id} className="text-xs text-muted-foreground">{label}</Label>
       <div className="flex gap-2">
         <Input id={id} type={type} min={type === 'number' ? 0 : undefined} value={value} placeholder={placeholder} disabled={!!off} title={off} onChange={(e) => onChange(e.target.value)} className="h-7 text-xs" />
+        {folder && <BrowseButton className="size-7" label={label} value={value} onPick={onChange} disabled={!!off} />}
         <Button type="submit" size="sm" variant="outline" className={SMALL} disabled={pending || !!off} title={off}><SaveIcon />{saveLabel ?? t('Save')}</Button>
       </div>
     </form>
@@ -302,9 +306,9 @@ export function TorrentActions({ torrent, onDelete }: { torrent: Torrent; onDele
 
       <FieldForm id="torrent-tags" className="w-full @md:w-80" label={t('Tags, separated by commas')} value={tags.value} onChange={tags.set} onSave={saveTags} pending={action.isPending} />
       <FieldForm id="torrent-name" className="w-full @md:w-[26rem]" label={t('Name')} off={incognito ? t('Renaming is off in incognito mode') : undefined} value={name.value} onChange={name.set} pending={action.isPending} onSave={() => saveField(name, () => qbitClient.renameTorrent(torrent.hash, name.value.trim()), t('Renamed'), t('Failed to rename'))} />
-      <FieldForm id="torrent-location" className="w-full @md:w-[26rem]" label={t('Move files to')} saveLabel={t('Move')} saveIcon={FolderInput} value={location.value} onChange={location.set} pending={action.isPending} onSave={() => saveField(location, () => qbitClient.setLocation(hashes, location.value.trim()), t('Move started'), t('Failed to move'))} />
+      <FieldForm id="torrent-location" folder className="w-full @md:w-[26rem]" label={t('Move files to')} saveLabel={t('Move')} saveIcon={FolderInput} value={location.value} onChange={location.set} pending={action.isPending} onSave={() => saveField(location, () => qbitClient.setLocation(hashes, location.value.trim()), t('Move started'), t('Failed to move'))} />
       {/* qBittorrent leaves the folder of an automatically managed torrent as it is, and doesn't say so. */}
-      <FieldForm id="torrent-download-path" off={isOn('auto_tmm') ? t('qBittorrent sets this torrent\'s location from its category') : undefined} className="w-full @md:w-[26rem]" label={t('Folder for incomplete files (blank = save location)')} value={downloadPath.value} onChange={downloadPath.set} pending={action.isPending} onSave={() => saveField(downloadPath, () => qbitClient.setDownloadPath(hashes, downloadPath.value.trim()), t('Incomplete files folder saved'), t('Failed to save incomplete files folder'))} />
+      <FieldForm id="torrent-download-path" folder off={isOn('auto_tmm') ? t('qBittorrent sets this torrent\'s location from its category') : undefined} className="w-full @md:w-[26rem]" label={t('Folder for incomplete files (blank = save location)')} value={downloadPath.value} onChange={downloadPath.set} pending={action.isPending} onSave={() => saveField(downloadPath, () => qbitClient.setDownloadPath(hashes, downloadPath.value.trim()), t('Incomplete files folder saved'), t('Failed to save incomplete files folder'))} />
       {torrent.comment !== undefined && !incognito && (
         // A row of its own, with room for a few lines.
         <form className="w-full max-w-3xl space-y-1" onSubmit={(e) => { e.preventDefault(); void saveField(comment, () => qbitClient.setComment(hashes, comment.value.trim()), t('Comment saved'), t('Failed to save comment')) }}>

@@ -322,7 +322,16 @@ export interface FilterCounts {
   trackerStatesKnown: boolean
 }
 
-// How many torrents each filter choice would show on its own, like qBittorrent's sidebar.
+// Every torrent with a tracker, kept while the trackers stay the same.
+const trackedBy = new WeakMap<Map<string, Set<string>>, Set<string>>()
+function trackedTorrents(hosts: Map<string, Set<string>>): Set<string> {
+  let tracked = trackedBy.get(hosts)
+  if (!tracked) trackedBy.set(hosts, tracked = new Set([...hosts.values()].flatMap(hashes => [...hashes])))
+  return tracked
+}
+
+// How many torrents each filter choice would show on its own, like qBittorrent's sidebar. Counted again
+// with every refresh, so torrents alike are counted together: thousands share a few states and tags.
 export function countFilterOptions(torrents: Torrent[], hosts: Map<string, Set<string>>): FilterCounts {
   const counts: FilterCounts = {
     all: torrents.length,
@@ -334,14 +343,27 @@ export function countFilterOptions(torrents: Torrent[], hosts: Map<string, Set<s
     trackerless: 0,
     trackerStatesKnown: !torrents.length || torrents.some(torrent => torrent.has_tracker_error !== undefined),
   }
-  const tracked = new Set([...hosts.values()].flatMap(hashes => [...hashes]))
+  const tracked = trackedTorrents(hosts)
+  // All that matchesStatus looks at, with one torrent to ask it about.
+  const states = new Map<string, { torrent: Torrent; count: number }>()
+  const tagTexts = new Map<string, number>()
   for (const torrent of torrents) {
-    for (const { value } of STATUS_FILTERS) if (matchesStatus(torrent, value)) counts.status[value]++
+    const state = `${torrent.state} ${+isActive(torrent)}${+!!torrent.has_tracker_error}${+!!torrent.has_other_announce_error}${+!!torrent.has_tracker_warning}`
+    const alike = states.get(state)
+    if (alike) alike.count++
+    else states.set(state, { torrent, count: 1 })
     const category = torrent.category || UNCATEGORIZED
     counts.category[category] = (counts.category[category] ?? 0) + 1
-    const tags = parseTags(torrent.tags)
-    for (const tag of tags.length ? tags : [UNTAGGED]) counts.tag[tag] = (counts.tag[tag] ?? 0) + 1
+    const tags = torrent.tags ?? ''
+    tagTexts.set(tags, (tagTexts.get(tags) ?? 0) + 1)
     if (!tracked.has(torrent.hash)) counts.trackerless++
+  }
+  for (const { torrent, count } of states.values()) {
+    for (const { value } of STATUS_FILTERS) if (matchesStatus(torrent, value)) counts.status[value] += count
+  }
+  for (const [text, count] of tagTexts) {
+    const tags = parseTags(text)
+    for (const tag of tags.length ? tags : [UNTAGGED]) counts.tag[tag] = (counts.tag[tag] ?? 0) + count
   }
   return counts
 }

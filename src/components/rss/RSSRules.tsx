@@ -2,6 +2,7 @@ import { compareNumbered, foldCase, sortNames } from '@/lib/collate'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Download, Plus, Save, Trash2, Upload } from 'lucide-react'
+import { BrowseButton } from '@/components/BrowseButton'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -248,7 +249,10 @@ export function RSSRules() {
               </div>
               <div className="space-y-1">
                 <Label htmlFor="rule-path">{t('Save location')}</Label>
-                <Input id="rule-path" value={editing.rule.savePath} onChange={(e) => update({ savePath: e.target.value })} />
+                <div className="flex gap-2">
+                  <Input id="rule-path" value={editing.rule.savePath} onChange={(e) => update({ savePath: e.target.value })} />
+                  <BrowseButton label={t('Save location')} value={editing.rule.savePath ?? ''} onPick={(savePath) => update({ savePath })} />
+                </div>
               </div>
               <div className="space-y-1">
                 <Label htmlFor="rule-tags">{t('Tags, separated by commas')}</Label>

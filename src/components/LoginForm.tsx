@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useArrowKeys } from '@/hooks/useArrowKeys'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -7,6 +8,7 @@ import { t } from '@/i18n'
 
 // The fields start empty and use the standard autocomplete names, so password managers fill them.
 export function LoginForm() {
+  useArrowKeys()
   const { signIn } = useSession()
   const [problem, setProblem] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)

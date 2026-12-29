@@ -1241,7 +1241,6 @@
   "Hold": "Podržet",
   "Select every torrent": "Vybrat všechny torrenty",
   "Show or hide the filters": "Zobrazit nebo skrýt filtry",
-  "Go to a page, in the menu's order": "Přejít na stránku, v pořadí nabídky",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Kliknutím zobrazíš jen tyto. Ctrl nebo ⌘ a klik, nebo podržení je skryje.",
   "Hidden": "Skryté",
   "Search {section}": "Hledat v části {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Jiná chyba trackeru",
   "Tracker warning": "Varování trackeru",
   "Get a notification when a torrent finishes, while the app is open.": "Oznámení po dokončení torrentu, dokud je aplikace otevřená.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Oznámení vyžadují aplikaci na ploše: klepněte na Sdílet, poté Přidat na plochu."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Oznámení vyžadují aplikaci na ploše: klepněte na Sdílet, poté Přidat na plochu.",
+  "Move a page up or down": "Posunout o stránku nahoru nebo dolů",
+  "Hide passkeys": "Skrýt passkeys",
+  "Show passkeys": "Zobrazit passkeys",
+  "Go to the menu, the filters, the torrents or the details": "Přejít do nabídky, filtrů, torrentů nebo podrobností",
+  "Card fields": "Pole na kartách",
+  "What each card shows besides its name, status and progress.": "Co každá karta ukazuje kromě názvu, stavu a průběhu.",
+  "Go through a page's fields, buttons and lists": "Procházet pole, tlačítka a seznamy stránky",
+  "Make a table's column narrower or wider, on its title": "Zúžit nebo rozšířit sloupec tabulky, na jeho názvu"
 }

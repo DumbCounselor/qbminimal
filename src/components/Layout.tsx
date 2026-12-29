@@ -7,7 +7,7 @@ import { ConnectionBanner } from '@/components/ConnectionBanner'
 import { DropOverlay } from '@/components/DropOverlay'
 import { TabSpeeds } from '@/components/TabSpeeds'
 import { GlobalSpeeds } from '@/components/GlobalSpeeds'
-import { EXTRA_PAGES, MAIN_PAGES, MENU_PAGES, type PageId } from '@/components/navigation'
+import { EXTRA_PAGES, MAIN_PAGES, type PageId } from '@/components/navigation'
 import { usePageKeys } from '@/components/pageKeys'
 import { StatusDots } from '@/components/StatusDots'
 import { ProgressRing } from '@/components/ProgressRing'
@@ -21,8 +21,9 @@ import { checkForUpdatesIfDue } from '@/lib/updateNotice'
 import { sendPendingCounts } from '@/lib/updates'
 import { readStored, writeStored } from '@/lib/storage'
 import { cn } from '@/lib/utils'
+import { useArrowKeys } from '@/hooks/useArrowKeys'
+import { usePaneKeys } from '@/hooks/usePaneKeys'
 import { PAGE_SCROLL_ID, pageScroller, WIDE } from '@/lib/pageScroll'
-import { pageKeys, withKeys } from '@/lib/shortcutKeys'
 import { t } from '@/i18n'
 
 interface LayoutProps {
@@ -90,20 +91,30 @@ function MenuLines() {
   )
 }
 
-function PagesMenu({ page, onNavigate }: { page: PageId; onNavigate: (page: PageId) => void }) {
+function PagesMenu({ page, onNavigate, open, onOpenChange }: { page: PageId; onNavigate: (page: PageId) => void; open: boolean; onOpenChange: (open: boolean) => void }) {
   const { signOut } = useSession()
   // Closing gives focus back to the button, which browsers then ring as if reached by keyboard.
   // That's kept for the keyboard and left out after a click or tap.
   const byPointer = useRef(false)
+  // Going to a page leaves the button, so the arrows go on in that page rather than open the menu again.
+  const picked = useRef(false)
+  const pick = (id: PageId) => { picked.current = true; onNavigate(id) }
   // A dot in the colour of the first thing out of the ordinary, as the statistics show it.
   const notes = usePageNotes().all
   // With the menu bar on, Settings in the sidebar or tab bar shows the install instead.
   const menuBar = useDisplayOption('menuBar')
   const installNote = useInstallNote()
   const install = menuBar ? null : installNote
+  // The arrows start from the open page, not the first. After the menu's own focus, which is on the first.
+  const content = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const timer = setTimeout(() => content.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus())
+    return () => clearTimeout(timer)
+  }, [open])
   const labels = [...(install ? [install.label] : []), ...notes.map(note => note.label)]
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={onOpenChange}>
       {/* On the same middle as every other button in the header, as is the title beside it. */}
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="relative size-8" aria-label={labels.length ? `${t('Menu')}: ${labels.join(', ')}` : t('Menu')} title={t('Menu')} onPointerDown={() => { byPointer.current = true }} onKeyDown={() => { byPointer.current = false }}>
@@ -114,10 +125,10 @@ function PagesMenu({ page, onNavigate }: { page: PageId; onNavigate: (page: Page
           ) : notes[0] && <span aria-hidden className={cn('absolute end-0.5 top-0.5 size-2.5 rounded-full ring-2 ring-background', notes[0].dot)} />}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="flex w-52 flex-col gap-0.5" onPointerDown={() => { byPointer.current = true }} onKeyDown={() => { byPointer.current = false }} onCloseAutoFocus={(e) => { if (byPointer.current) e.preventDefault() }}>
-        {MAIN_PAGES.map(item => <PageItem key={item.id} {...item} page={page} onNavigate={onNavigate} />)}
+      <DropdownMenuContent ref={content} align="start" className="flex w-52 flex-col gap-0.5" onPointerDown={() => { byPointer.current = true }} onKeyDown={() => { byPointer.current = false }} onCloseAutoFocus={(e) => { if (byPointer.current || picked.current) e.preventDefault(); picked.current = false }}>
+        {MAIN_PAGES.map(item => <PageItem key={item.id} {...item} page={page} onNavigate={pick} />)}
         <DropdownMenuSeparator />
-        {EXTRA_PAGES.map(item => <PageItem key={item.id} {...item} page={page} onNavigate={onNavigate} />)}
+        {EXTRA_PAGES.map(item => <PageItem key={item.id} {...item} page={page} onNavigate={pick} />)}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void signOut()}>
           <LogOut />
@@ -261,6 +272,8 @@ function useSidebar() {
 // The statistics open over the page from the speeds in the header, loaded when first asked for.
 const StatisticsDialog = lazy(() => import('@/components/torrents/TorrentStats').then(m => ({ default: m.StatisticsDialog })))
 
+const ShortcutsDialog = lazy(() => import('@/components/torrents/ShortcutsDialog').then(m => ({ default: m.ShortcutsDialog })))
+
 export function Layout({ page, shownPage = page, onNavigate, children }: LayoutProps) {
   const { signOut } = useSession()
   const { shown: sidebarShown, width: sidebarWidth, measured: sidebarMeasured, box: sidebarBox, show: showSidebar, startDrag, resetWidth } = useSidebar()
@@ -279,8 +292,12 @@ export function Layout({ page, shownPage = page, onNavigate, children }: LayoutP
   const [statsOpen, setStatsOpen] = useState(false)
   // A dropped file opens the Add page, which the dialog would cover.
   useEffect(() => onIncoming(() => setStatsOpen(false)), [])
-  usePageKeys(onNavigate)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [keysOpen, setKeysOpen] = useState(false)
+  usePageKeys(onNavigate, () => setMenuOpen(true), () => setKeysOpen(true))
+  useArrowKeys()
   usePageScrollKeys()
+  usePaneKeys()
   // Where each page's title row goes; on phones without the selection bar.
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
   // The same object until something changes, or every page's title row is measured on each refresh.
@@ -288,7 +305,7 @@ export function Layout({ page, shownPage = page, onNavigate, children }: LayoutP
 
   const notes = usePageNotes()
   const navButton = ({ id, label, icon: Icon }: (typeof MAIN_PAGES)[number]) => (
-    <Button key={id} variant={page === id ? 'secondary' : 'ghost'} className="justify-start gap-2 overflow-hidden" title={withKeys(label, pageKeys(MENU_PAGES.findIndex(item => item.id === id) + 1))} aria-current={page === id ? 'page' : undefined} onClick={() => onNavigate(id)}>
+    <Button key={id} variant={page === id ? 'secondary' : 'ghost'} className="justify-start gap-2 overflow-hidden" title={label} aria-current={page === id ? 'page' : undefined} onClick={() => onNavigate(id)}>
       {/* 14px labels like the tab bar's, with 16px icons beside them, as on the other buttons. */}
       <Icon strokeWidth={iconStroke(page === id)} className="size-4" />
       <PageLabel label={label} current={page === id} />
@@ -309,13 +326,13 @@ export function Layout({ page, shownPage = page, onNavigate, children }: LayoutP
       {/* Fixed where the window scrolls: iPhone Safari stops drawing a sticky header while the page
           is pulled past its end, leaving an empty strip. The page leaves its height free at the
           top instead. Not a transform, which would hold the selection bar fixed inside it. */}
-      <header ref={headerRef} className="glass-bar sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] window-scroll:fixed window-scroll:inset-x-0 frame:shrink-0">
+      <header ref={headerRef} data-pane className="glass-bar sticky top-0 z-40 border-b pt-[env(safe-area-inset-top)] window-scroll:fixed window-scroll:inset-x-0 frame:shrink-0">
         {/* The same side room as the content below, so the menu button lines up with the list's
             start and the last button with its end: on phones the cards and table reach 0.5rem
             past the page's 1rem margin. */}
         <div className="flex h-12 items-center justify-between gap-2 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1rem,env(safe-area-inset-right))]">
           <div className="flex shrink-0 items-center gap-2">
-            <PagesMenu page={page} onNavigate={onNavigate} />
+            <PagesMenu page={page} onNavigate={onNavigate} open={menuOpen} onOpenChange={setMenuOpen} />
             {/* Left out for room; screen readers still hear it. */}
             <h1 className="sr-only">{t('qBittorrent')}</h1>
           </div>
@@ -332,7 +349,7 @@ export function Layout({ page, shownPage = page, onNavigate, children }: LayoutP
           <div ref={sidebarBox} className={cn('relative z-35 hidden h-full shrink-0', menuBar && 'wide:flex')}>
             {/* The header's room at the start, so the pages line up under the menu button. */}
             {sidebarShown && (
-              <aside style={sidebarWidth ? { width: sidebarWidth } : undefined} className="flex w-max min-w-38 flex-col overflow-x-hidden overflow-y-auto pt-2 pe-2 pb-4 ps-4">
+              <aside data-pane style={sidebarWidth ? { width: sidebarWidth } : undefined} className="flex w-max min-w-38 flex-col overflow-x-hidden overflow-y-auto pt-2 pe-2 pb-4 ps-4">
                 <nav aria-label={t('Pages')} className="flex flex-col gap-1">{MAIN_PAGES.map(navButton)}</nav>
                 <div className="mt-2 flex flex-col gap-1 border-t pt-2">
                   {EXTRA_PAGES.map(navButton)}
@@ -363,7 +380,7 @@ export function Layout({ page, shownPage = page, onNavigate, children }: LayoutP
               </Button>
             </div>
           </div>
-          <main id={PAGE_SCROLL_ID} className={cn('min-w-0 flex-1 frame:h-full frame:overflow-x-hidden frame:overflow-y-auto pt-4 window-scroll:pt-[calc(var(--header-height,calc(3rem+1px+env(safe-area-inset-top)))+1rem)] pb-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] narrow:pb-[calc(var(--bottom-nav-height,5rem)+1rem)]')}>
+          <main data-pane id={PAGE_SCROLL_ID} className={cn('min-w-0 flex-1 frame:h-full frame:overflow-x-hidden frame:overflow-y-auto pt-4 window-scroll:pt-[calc(var(--header-height,calc(3rem+1px+env(safe-area-inset-top)))+1rem)] pb-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] narrow:pb-[calc(var(--bottom-nav-height,5rem)+1rem)]')}>
             {/* The torrent list and search results take the whole width; the other pages are easier to read narrower. */}
             {/* Sized for the page on screen, which can trail the tapped tab by a few frames. Some fill
                 the frame's height, so only their lists scroll. */}
@@ -376,6 +393,7 @@ export function Layout({ page, shownPage = page, onNavigate, children }: LayoutP
 
       <DropOverlay />
       <TabSpeeds />
+      {keysOpen && <Suspense fallback={null}><ShortcutsDialog open onOpenChange={setKeysOpen} /></Suspense>}
       {statsOpen && <Suspense fallback={null}><StatisticsDialog open onOpenChange={setStatsOpen} /></Suspense>}
 
       {/* Phones: a floating glass capsule, clear of the screen's edges and the home indicator. */}

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 // A label that shows while the pointer rests on a button, or while it has keyboard focus. For
 // buttons that show only an icon; the button's own aria-label still names it for screen readers.
 // Gone as soon as the pointer leaves the button, so it never stands beside the next one's.
-function Tooltip({ label, children, side = "top" }: { label: string; children: React.ReactNode; side?: "top" | "bottom" | "left" | "right" }) {
+function Tooltip({ label, children, side = "top" }: { label: React.ReactNode; children: React.ReactNode; side?: "top" | "bottom" | "left" | "right" }) {
   return (
     <TooltipPrimitive.Provider delayDuration={300} skipDelayDuration={200} disableHoverableContent>
       <TooltipPrimitive.Root>

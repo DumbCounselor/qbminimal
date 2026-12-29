@@ -1241,7 +1241,6 @@
   "Hold": "Удерживайте",
   "Select every torrent": "Выбрать все торренты",
   "Show or hide the filters": "Показать или скрыть фильтры",
-  "Go to a page, in the menu's order": "Перейти на страницу, в порядке меню",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Нажмите, чтобы показать только эти. Ctrl или ⌘ и щелчок, либо удержание, скрывает их.",
   "Hidden": "Спрятано",
   "Search {section}": "Искать в разделе «{section}»",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Другая ошибка трекера",
   "Tracker warning": "Предупреждение трекера",
   "Get a notification when a torrent finishes, while the app is open.": "Уведомление о завершении торрента, пока приложение открыто.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Для уведомлений нужно приложение на экране «Домой»: нажмите «Поделиться», затем «На экран Домой»."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Для уведомлений нужно приложение на экране «Домой»: нажмите «Поделиться», затем «На экран Домой».",
+  "Move a page up or down": "Перейти на страницу вверх или вниз",
+  "Hide passkeys": "Скрыть passkey",
+  "Show passkeys": "Показать passkey",
+  "Go to the menu, the filters, the torrents or the details": "Перейти к меню, фильтрам, торрентам или сведениям",
+  "Card fields": "Поля карточек",
+  "What each card shows besides its name, status and progress.": "Что показывает каждая карточка, кроме имени, состояния и прогресса.",
+  "Go through a page's fields, buttons and lists": "Переход по полям, кнопкам и спискам страницы",
+  "Make a table's column narrower or wider, on its title": "Сузить или расширить столбец таблицы, на его заголовке"
 }

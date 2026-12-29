@@ -24,7 +24,7 @@ export interface ColumnDef {
   // The name in menus, and in the header unless it has a shorter one.
   label: string
   header?: string
-  // Pixels.
+  // Pixels. `minWidth` is the least it opens with; by hand it can be made narrower.
   width: number
   minWidth: number
   defaultVisible: boolean
@@ -60,8 +60,7 @@ export const COLUMNS: ColumnDef[] = [
   col('popularity', () => t('Popularity'), 88, true, { numeric: true }),
   col('category', () => t('Category'), 130, true),
   col('tags', () => t('Tags'), 150, false),
-  // Dates always show whole: "2026-11-06 19:11" with a margin for wider fonts, even when a narrower
-  // width was saved.
+  // Dates show whole: "2026-11-06 19:11" with a margin for wider fonts.
   col('added_on', () => t('Added'), 132, true, { minWidth: 132 }),
   col('completion_on', () => t('Completed on'), 132, false, { minWidth: 132 }),
   // When the .torrent file was made.
@@ -94,6 +93,8 @@ export const COLUMNS: ColumnDef[] = [
 const BY_ID = new Map(COLUMNS.map(def => [def.id, def]))
 export const getColumn = (id: ColumnId): ColumnDef => BY_ID.get(id)!
 const MAX_WIDTH = 1200
+// The narrowest a column can be made by hand: its filter button and the padding.
+export const MIN_WIDTH = 32
 
 // Layouts saved before version 2 had the queue column hidden near the end; it now leads, as in qBittorrent.
 const LAYOUT_VERSION = 2
@@ -150,14 +151,14 @@ export function parseColumnLayout(raw: string | null): ColumnLayout {
   const widths: Partial<Record<ColumnId, number>> = {}
   if (saved.widths && typeof saved.widths === 'object') {
     for (const [id, width] of Object.entries(saved.widths as Record<string, unknown>)) {
-      if (isColumnId(id) && typeof width === 'number' && Number.isFinite(width)) widths[id] = clampWidth(id, width)
+      if (isColumnId(id) && typeof width === 'number' && Number.isFinite(width)) widths[id] = clampWidth(width)
     }
   }
   return { order, hidden: savedOrder.length ? [...new Set([...hidden, ...newColumns])] : hidden, widths }
 }
 
-function clampWidth(id: ColumnId, width: number): number {
-  return Math.round(Math.min(MAX_WIDTH, Math.max(getColumn(id).minWidth, width)))
+function clampWidth(width: number): number {
+  return Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width)))
 }
 
 export const columnWidth = (layout: ColumnLayout, id: ColumnId): number => layout.widths[id] ?? getColumn(id).width
@@ -195,7 +196,7 @@ export function torrentColumnChoices(layout: ColumnLayout, onChange: (layout: Co
 }
 
 export function resizeColumn(layout: ColumnLayout, id: ColumnId, width: number): ColumnLayout {
-  return { ...layout, widths: { ...layout.widths, [id]: clampWidth(id, width) } }
+  return { ...layout, widths: { ...layout.widths, [id]: clampWidth(width) } }
 }
 
 const STORAGE_KEY = 'qbminimal.torrentColumns'

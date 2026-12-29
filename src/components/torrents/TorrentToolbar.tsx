@@ -25,6 +25,8 @@ interface TorrentToolbarProps {
   onSearchOpenChange: (open: boolean) => void
   columns: ColumnLayout
   onColumnsChange: (layout: ColumnLayout) => void
+  // Opens the choice of what cards show.
+  onCardFields: () => void
   onAdd: () => void
 }
 
@@ -86,7 +88,8 @@ export function QuickSearchField({ list, wide, onClose }: { list: TorrentList; w
       }}
       // On phones as wide as the list below it.
       className={wide ? 'w-56 min-w-24 shrink' : 'max-sm:-mx-2 max-sm:w-auto'}
-      inputClassName="h-8"
+      // In the header as tall as the buttons beside it, elsewhere as the other pages' searches.
+      inputClassName={wide ? 'h-8' : undefined}
     />
   )
 }
@@ -103,7 +106,7 @@ function QuickSearch({ list, open, onOpenChange }: { list: TorrentList; open: bo
   )
 }
 
-export function TorrentToolbar({ list, filtersOpen, onToggleFilters, searchOpen, onSearchOpenChange, columns, onColumnsChange, onAdd }: TorrentToolbarProps) {
+export function TorrentToolbar({ list, filtersOpen, onToggleFilters, searchOpen, onSearchOpenChange, columns, onColumnsChange, onCardFields, onAdd }: TorrentToolbarProps) {
   // The default order, by queue position, isn't marked in the sort menu until it's picked.
   const defaultSort = !list.sortShown
   return (
@@ -123,6 +126,7 @@ export function TorrentToolbar({ list, filtersOpen, onToggleFilters, searchOpen,
           onReset={list.resetSort}
           isDefault={defaultSort}
           marked={!defaultSort}
+          onCardFields={onCardFields}
         />
       )}
 

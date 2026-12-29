@@ -138,7 +138,11 @@ export function UpdateCheck() {
                     <ExternalLink className="size-3.5" aria-hidden />
                   </a>
                 ) : (
-                  <span className="text-green-600 dark:text-green-500">{t('Up to date')}</span>
+                  // To the newest release, which is the one installed.
+                  <a href={link} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-green-600 underline-offset-2 hover:underline dark:text-green-500">
+                    {t('Up to date')}
+                    <ExternalLink className="size-3.5" aria-hidden />
+                  </a>
                 )}
               </dd>
             </div>

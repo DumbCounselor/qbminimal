@@ -1241,7 +1241,6 @@
   "Hold": "نگه دار",
   "Select every torrent": "انتخاب همه تورنت‌ها",
   "Show or hide the filters": "نمایش یا پنهان کردن فیلترها",
-  "Go to a page, in the menu's order": "رفتن به یک صفحه، به ترتیب منو",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "برای نمایش فقط این‌ها کلیک کن. برای پنهان کردنشان Ctrl یا ⌘ و کلیک کن، یا نگه دار.",
   "Hidden": "پنهان",
   "Search {section}": "جستجو در {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "خطای دیگر ردیاب",
   "Tracker warning": "هشدار ردیاب",
   "Get a notification when a torrent finishes, while the app is open.": "وقتی تورنتی تمام شود اعلان بگیرید، تا زمانی که برنامه باز است.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "برای اعلان‌ها، برنامه باید در Home Screen باشد: Share و سپس Add to Home Screen را بزنید."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "برای اعلان‌ها، برنامه باید در Home Screen باشد: Share و سپس Add to Home Screen را بزنید.",
+  "Move a page up or down": "یک صفحه بالا یا پایین رفتن",
+  "Hide passkeys": "پنهان کردن passkeyها",
+  "Show passkeys": "نمایش passkeyها",
+  "Go to the menu, the filters, the torrents or the details": "رفتن به منو، فیلترها، تورنت‌ها یا جزئیات",
+  "Card fields": "فیلدهای کارت‌ها",
+  "What each card shows besides its name, status and progress.": "آنچه هر کارت در کنار نام، وضعیت و پیشرفت نشان می‌دهد.",
+  "Go through a page's fields, buttons and lists": "رفتن میان فیلدها، دکمه‌ها و فهرست‌های صفحه",
+  "Make a table's column narrower or wider, on its title": "باریک‌تر یا پهن‌تر کردن ستون جدول، روی عنوان آن"
 }

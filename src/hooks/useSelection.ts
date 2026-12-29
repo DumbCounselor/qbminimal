@@ -7,6 +7,8 @@ import { rangeBetween } from '@/lib/selection'
 export function useSelection(order: readonly string[], memoryKey?: string) {
   const [selected, setSelected] = useRemembered<ReadonlySet<string>>(memoryKey, () => new Set())
   const anchor = useRef<string | null>(null)
+  // What was selected before the Shift range from the anchor began, which stays whatever the range does.
+  const before = useRef<ReadonlySet<string> | null>(null)
   // The newest order, for ranges, so the actions below can stay the same function for good.
   const latestOrder = useRef(order)
   useLayoutEffect(() => { latestOrder.current = order })
@@ -15,6 +17,7 @@ export function useSelection(order: readonly string[], memoryKey?: string) {
   const actions = useMemo(() => ({
     toggle(key: string) {
       anchor.current = key
+      before.current = null
       setSelected(current => {
         const next = new Set(current)
         if (!next.delete(key)) next.add(key)
@@ -23,19 +26,29 @@ export function useSelection(order: readonly string[], memoryKey?: string) {
     },
     only(key: string) {
       anchor.current = key
+      before.current = null
       setSelected(new Set([key]))
     },
-    // Adds everything between the anchor and this key. The anchor stays, as in file managers. With
-    // nothing clicked yet, or that one gone since, it starts at `start`: the row the keyboard is on.
+    // Selects everything between the anchor and this key. The anchor stays, as in file managers, so
+    // coming back towards it unselects again what the range had added. With nothing clicked yet, or
+    // that one gone since, it starts at `start`: the row the keyboard is on.
     extendTo(key: string, start = key) {
-      if (anchor.current === null || !latestOrder.current.includes(anchor.current)) anchor.current = start
+      if (anchor.current === null || !latestOrder.current.includes(anchor.current)) {
+        anchor.current = start
+        before.current = null
+      }
       const from = anchor.current
-      setSelected(current => new Set([...current, ...rangeBetween(latestOrder.current, from, key)]))
+      setSelected(current => {
+        before.current ??= current
+        return new Set([...before.current, ...rangeBetween(latestOrder.current, from, key)])
+      })
     },
     replace(keys: Iterable<string>) {
+      before.current = null
       setSelected(new Set(keys))
     },
     remove(keys: readonly string[]) {
+      before.current = null
       const drop = new Set(keys)
       const without = (current: ReadonlySet<string>): ReadonlySet<string> => new Set([...current].filter(key => !drop.has(key)))
       // Often after an answer, when another page may show.
@@ -44,6 +57,7 @@ export function useSelection(order: readonly string[], memoryKey?: string) {
     },
     clear() {
       anchor.current = null
+      before.current = null
       setSelected(new Set())
     },
   }), [setSelected, memoryKey])

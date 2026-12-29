@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { DOWN_SPEED_COLOR, UP_SPEED_COLOR } from '@/lib/torrentState'
 import type { TorrentPeer } from '@/types'
 import { SearchInput } from '@/components/SearchInput'
+import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
 import { ariaSort, nextSort, SortMenu, SortTitle, titleWidth, type ListSort } from './DetailsSort'
 import { PeerFlag } from './PeerFlag'
 import { t } from '@/i18n'
@@ -126,7 +127,7 @@ function PeerRow({ id, peer, children }: { id: string; peer: TorrentPeer; childr
           </div>
         </td>
         <td className={cell}><span className="block truncate text-muted-foreground" title={peer.client || undefined}>{peer.client || t('Unknown client')}</span></td>
-        <td className={cn(cell, 'tabular-nums')}>{percent(peer.progress)}</td>
+        <td className={cn(cell, 'truncate tabular-nums')}>{percent(peer.progress)}</td>
         <td className={cn(cell, 'truncate tabular-nums')}>{speed(peer.dl_speed, DOWN_SPEED_COLOR)}</td>
         <td className={cn(cell, 'truncate tabular-nums')}>{speed(peer.up_speed, UP_SPEED_COLOR)}</td>
         <td className="px-1 py-0.5">
@@ -140,7 +141,7 @@ function PeerRow({ id, peer, children }: { id: string; peer: TorrentPeer; childr
       </tr>
       {expanded && (
         <tr className="bg-muted/30">
-          <td colSpan={6} className="space-y-1 px-2 py-2">
+          <td colSpan={7} className="space-y-1 px-2 py-2">
             {(peer.host_name || peer.country) && (
               <p className="break-all text-muted-foreground">{[peer.host_name, peer.country].filter(Boolean).join(' · ')}</p>
             )}
@@ -224,7 +225,15 @@ export function PeersTab({ hash }: { hash: string }) {
   }
 
   // Fastest downloads first until a column is picked; the titles mark only an order picked.
-  const [picked, setPicked] = useState<ListSort<SortField> | null>(null)
+  const table = useDetailsTable('peers', sortFields.map(([field]) => field))
+  const { sort: picked, setSort: setPicked } = table
+  const { frame, handle, style, colgroup } = useDetailsColumns(table, [
+    { field: 'ip' },
+    { field: 'client', width: titleWidth(t('Client'), 8.5) },
+    { field: 'progress', width: titleWidth(t('Progress'), 6) },
+    { field: 'dl_speed', width: titleWidth(t('Down speed'), 7) },
+    { field: 'up_speed', width: titleWidth(t('Up speed'), 7) },
+  ], '3.5rem')
   const sort = picked ?? DEFAULT_SORT
   // The search matches the address, client, country and host name.
   const [search, setSearch] = useState('')
@@ -241,10 +250,10 @@ export function PeersTab({ hash }: { hash: string }) {
   const [room, roomy] = useRoomFor(40)
 
   const status = (text: string) => <p className="py-6 text-center text-xs text-muted-foreground">{text}</p>
-  const headCell = 'truncate px-2 py-1 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase'
+  const headCell = 'relative truncate px-2 py-1 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase'
 
   // Sorted from the arrows' menu, or by clicking a column title.
-  const sortControls = <SortMenu fields={sortFields.map(([field, label]) => [field, label()])} sort={sort} onSort={sortBy} onReset={() => setPicked(null)} isDefault={!picked} />
+  const sortControls = <SortMenu fields={sortFields.map(([field, label]) => [field, label()])} sort={sort} onSort={sortBy} onReset={() => setPicked(null)} isDefault={!picked} onResetWidths={roomy ? table.resetWidths : undefined} />
 
   // An I2P peer has no IP address, and qBittorrent bans nothing else.
   // The question is asked here, not in the row, as the row goes when the peer disconnects.
@@ -285,17 +294,17 @@ export function PeersTab({ hash }: { hash: string }) {
               </ul>
               )}
               {roomy && (
-              <div className="overflow-x-auto">
-                {/* Widths are set on the titles, so a column hidden on phones takes no room. */}
-                <table className="w-full table-fixed text-xs">
+              <div ref={frame} className="relative overflow-x-auto">
+                <table className="table-fixed text-xs" style={style}>
+                  {colgroup}
                   <thead>
                     <tr className="border-b">
-                      <th aria-sort={ariaSort(picked, 'ip')} className={headCell}><SortTitle field="ip" sort={picked ?? noSort} onSort={sortBy}>{t('IP address')}</SortTitle></th>
-                      <th aria-sort={ariaSort(picked, 'client')} className={headCell} style={titleWidth(t('Client'), 8.5)}><SortTitle field="client" sort={picked ?? noSort} onSort={sortBy}>{t('Client')}</SortTitle></th>
-                      <th aria-sort={ariaSort(picked, 'progress')} className={headCell} style={titleWidth(t('Progress'), 6)}><SortTitle field="progress" sort={picked ?? noSort} onSort={sortBy}>{t('Progress')}</SortTitle></th>
-                      <th aria-sort={ariaSort(picked, 'dl_speed')} className={headCell} style={titleWidth(t('Down speed'), 7)}><SortTitle field="dl_speed" sort={picked ?? noSort} onSort={sortBy}>{t('Down speed')}</SortTitle></th>
-                      <th aria-sort={ariaSort(picked, 'up_speed')} className={headCell} style={titleWidth(t('Up speed'), 7)}><SortTitle field="up_speed" sort={picked ?? noSort} onSort={sortBy}>{t('Up speed')}</SortTitle></th>
-                      <th className={cn(headCell, 'w-14')}><span className="sr-only">{t('Show more')}</span></th>
+                      <th aria-sort={ariaSort(picked, 'ip')} className={headCell}><SortTitle field="ip" sort={picked ?? noSort} onSort={sortBy}>{t('IP address')}</SortTitle>{handle('ip', t('IP address'))}</th>
+                      <th aria-sort={ariaSort(picked, 'client')} className={headCell}><SortTitle field="client" sort={picked ?? noSort} onSort={sortBy}>{t('Client')}</SortTitle>{handle('client', t('Client'))}</th>
+                      <th aria-sort={ariaSort(picked, 'progress')} className={headCell}><SortTitle field="progress" sort={picked ?? noSort} onSort={sortBy}>{t('Progress')}</SortTitle>{handle('progress', t('Progress'))}</th>
+                      <th aria-sort={ariaSort(picked, 'dl_speed')} className={headCell}><SortTitle field="dl_speed" sort={picked ?? noSort} onSort={sortBy}>{t('Down speed')}</SortTitle>{handle('dl_speed', t('Down speed'))}</th>
+                      <th aria-sort={ariaSort(picked, 'up_speed')} className={headCell}><SortTitle field="up_speed" sort={picked ?? noSort} onSort={sortBy}>{t('Up speed')}</SortTitle>{handle('up_speed', t('Up speed'))}</th>
+                      <th className={headCell}><span className="sr-only">{t('Show more')}</span></th>
                     </tr>
                   </thead>
                   <tbody>

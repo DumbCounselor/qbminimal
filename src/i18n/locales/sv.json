@@ -1241,7 +1241,6 @@
   "Hold": "Håll nere",
   "Select every torrent": "Markera alla torrenter",
   "Show or hide the filters": "Visa eller dölj filtren",
-  "Go to a page, in the menu's order": "Gå till en sida, i menyns ordning",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Klicka för att bara visa dessa. Ctrl eller ⌘ och klicka, eller håll nere, för att dölja dem.",
   "Hidden": "Dold",
   "Search {section}": "Sök i {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Annat spårarfel",
   "Tracker warning": "Spårarvarning",
   "Get a notification when a torrent finishes, while the app is open.": "Få en avisering när en torrent är klar, medan appen är öppen.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Aviseringar kräver appen på hemskärmen: tryck på Dela, sedan Lägg till på hemskärmen."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Aviseringar kräver appen på hemskärmen: tryck på Dela, sedan Lägg till på hemskärmen.",
+  "Move a page up or down": "Flytta en sida upp eller ned",
+  "Hide passkeys": "Dölj passkeys",
+  "Show passkeys": "Visa passkeys",
+  "Go to the menu, the filters, the torrents or the details": "Gå till menyn, filtren, torrenterna eller detaljerna",
+  "Card fields": "Fält på korten",
+  "What each card shows besides its name, status and progress.": "Vad varje kort visar utöver namn, status och framsteg.",
+  "Go through a page's fields, buttons and lists": "Gå genom en sidas fält, knappar och listor",
+  "Make a table's column narrower or wider, on its title": "Gör en tabellkolumn smalare eller bredare, på dess rubrik"
 }

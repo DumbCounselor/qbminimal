@@ -8,6 +8,7 @@ import { SearchInput } from '@/components/SearchInput'
 import { SlidingCount } from '@/components/SlidingCount'
 import { useSlide } from '@/hooks/useSlide'
 import { useLongPress } from '@/hooks/useLongPress'
+import { isMac } from '@/lib/shortcutKeys'
 import { cn } from '@/lib/utils'
 import { formatCount } from '@/lib/format'
 import { keepOpenForNotices } from '@/lib/notices'
@@ -66,6 +67,12 @@ export function FilterItem({ label, icon: Icon, count, slides, checked, mixed, e
       <button
         type="button" role={single ? undefined : 'checkbox'} aria-checked={single ? undefined : mixed ? 'mixed' : checked} aria-pressed={single ? checked : undefined}
         onClick={(e) => { if (!press.wasHeld()) onToggle(e) }}
+        // As a click with ⌘ or Ctrl: a Mac keeps ⌘ and Space for itself, and Enter with ⌘ presses nothing.
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || !(isMac ? e.metaKey : e.ctrlKey)) return
+          e.preventDefault()
+          e.currentTarget.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true, metaKey: e.metaKey, ctrlKey: e.ctrlKey }))
+        }}
         {...press.handlers}
         onPointerDown={(e) => { point.current = { x: e.clientX, y: e.clientY }; press.handlers.onPointerDown(e) }}
         onContextMenu={(e) => { if (!menu) press.handlers.onContextMenu(e) }}
@@ -266,7 +273,7 @@ function FilterAside({ open, children }: { open: boolean; children: ReactNode })
     // Sticks at the top of the scrolling area, whose own padding already leaves the gap; an offset
     // would add to it and push the sidebar below what's beside it. Where the window scrolls, it
     // sticks below the header, which lies over the page.
-    <aside ref={panel} inert={!open} aria-label={t('Filters')} className={cn('select-none sticky top-0 max-h-[calc(100dvh-var(--header-height,3rem)-2rem)] w-66 shrink-0 min-[1048px]:w-72 overflow-y-auto rounded-xl border bg-card p-3 window-scroll:top-[calc(var(--header-height,3rem)+1rem)] window-scroll:max-h-[calc(100dvh-var(--header-height,3rem)-var(--bottom-nav-height,0px)-2rem)]', open ? 'ms-4' : 'z-30 -ms-66 min-[1048px]:-ms-72')}>
+    <aside ref={panel} data-pane inert={!open} aria-label={t('Filters')} className={cn('select-none sticky top-0 max-h-[calc(100dvh-var(--header-height,3rem)-2rem)] w-66 shrink-0 min-[1048px]:w-72 overflow-y-auto rounded-xl border bg-card p-3 window-scroll:top-[calc(var(--header-height,3rem)+1rem)] window-scroll:max-h-[calc(100dvh-var(--header-height,3rem)-var(--bottom-nav-height,0px)-2rem)]', open ? 'ms-4' : 'z-30 -ms-66 min-[1048px]:-ms-72')}>
       {children}
     </aside>
   )

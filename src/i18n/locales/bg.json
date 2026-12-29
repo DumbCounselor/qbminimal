@@ -1241,7 +1241,6 @@
   "Hold": "Задръжте",
   "Select every torrent": "Избиране на всички торенти",
   "Show or hide the filters": "Показване или скриване на филтрите",
-  "Go to a page, in the menu's order": "Отиване на страница, в реда на менюто",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Щракнете, за да покажете само тези. Ctrl или ⌘ и щракване, или задържане, за да ги скриете.",
   "Hidden": "Скрито",
   "Search {section}": "Търсене в {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Друга грешка в тракера",
   "Tracker warning": "Предупреждение от тракера",
   "Get a notification when a torrent finishes, while the app is open.": "Известие при завършване на торент, докато приложението е отворено.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "За известия приложението трябва да е на началния екран: докоснете Споделяне, после Добавяне към началния екран."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "За известия приложението трябва да е на началния екран: докоснете Споделяне, после Добавяне към началния екран.",
+  "Move a page up or down": "Преместване с една страница нагоре или надолу",
+  "Hide passkeys": "Скриване на passkey ключовете",
+  "Show passkeys": "Показване на passkey ключовете",
+  "Go to the menu, the filters, the torrents or the details": "Към менюто, филтрите, торентите или подробностите",
+  "Card fields": "Полета на картите",
+  "What each card shows besides its name, status and progress.": "Какво показва всяка карта освен име, състояние и напредък.",
+  "Go through a page's fields, buttons and lists": "Преминаване през полетата, бутоните и списъците на страница",
+  "Make a table's column narrower or wider, on its title": "Стесняване или разширяване на колона в таблицата, върху заглавието ѝ"
 }

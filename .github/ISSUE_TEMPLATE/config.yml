@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question or early idea
+    url: https://github.com/kajover/qbminimal/discussions
+    about: Ask, or talk something through, in Discussions.
+  - name: A problem in qBittorrent itself
+    url: https://github.com/qbittorrent/qBittorrent/issues
+    about: If it also happens in qBittorrent's own web UI, report it there.

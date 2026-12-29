@@ -10,10 +10,14 @@ import { cn } from '@/lib/utils'
 import type { RowProps } from '@/hooks/useRowPress'
 import { useRowHandlers, type RowHandlers } from '@/hooks/useRowHandlers'
 import type { Torrent } from '@/types'
+import { CARD_EXTRAS, CARD_FACTS, type CardField } from '@/lib/cardFields'
+import { getColumn } from '@/lib/torrentColumns'
+import { Cell } from './TorrentTable'
 import { t } from '@/i18n'
 
 interface TorrentCardsProps {
   torrents: Torrent[]
+  fields: readonly CardField[]
   selected: ReadonlySet<string>
   // Checkboxes show while selecting, and always where there's a mouse.
   showCheckboxes: boolean
@@ -51,11 +55,16 @@ function Speed({ icon, bytes, color, label }: { icon: ComponentType<{ className?
   return <Fact icon={icon} label={label} placeholder="999.9 KB/s" className={bytes > 0 ? color : 'text-muted-foreground/60'}>{bytes > 0 ? `${formatBytes(bytes)}/s` : '-'}</Fact>
 }
 
+// Texts a torrent may not have, left out then rather than shown empty.
+const MAY_LACK: ReadonlySet<CardField> = new Set(['category', 'tags', 'tracker', 'save_path'])
+
 // One card. It draws again only when its own torrent, selection, open state or focus changes, so a
 // click redraws the two or three cards it affects, not the whole page of them. Its handlers stay
 // the same and pass each event on to the list's current ones.
-const TorrentCard = memo(function TorrentCard({ torrent, isSelected, isOpen, showCheckboxes, tabIndex, handlers }: {
+const TorrentCard = memo(function TorrentCard({ torrent, fields, isSelected, isOpen, showCheckboxes, tabIndex, handlers }: {
   torrent: Torrent
+  // Joined by commas: text, so it only counts as changed when the fields do.
+  fields: string
   isSelected: boolean
   isOpen: boolean
   showCheckboxes: boolean
@@ -63,6 +72,9 @@ const TorrentCard = memo(function TorrentCard({ torrent, isSelected, isOpen, sho
   handlers: RowHandlers
 }) {
   const { onToggle, ...events } = handlers
+  const shown = new Set(fields.split(',')) as ReadonlySet<string>
+  const facts = CARD_FACTS.filter(field => shown.has(field)).length
+  const extras = CARD_EXTRAS.filter(field => shown.has(field) && !(MAY_LACK.has(field) && !torrent[field]))
   return (
     <li
       role="row"
@@ -112,21 +124,31 @@ const TorrentCard = memo(function TorrentCard({ torrent, isSelected, isOpen, sho
         <div>
         {/* One line, cut where the facts and the % end; hovering or the details give the whole name. */}
         <CardName torrent={torrent} />
-        <div className="mt-0.5 flex flex-wrap items-center justify-between gap-x-[clamp(0.125rem,calc((100cqw-20rem)/4),0.75rem)] gap-y-0.5 text-xs whitespace-nowrap @max-[20.5rem]:justify-start [:root[data-text-size]_&]:justify-start text-muted-foreground tabular-nums">
-          <Fact icon={HardDrive} label={t('Size')} placeholder="999.9 MB">{formatBytes(torrent.size)}</Fact>
-          <Speed icon={ArrowDown} bytes={torrent.dlspeed} color={DOWN_SPEED_COLOR} label={t('Down speed')} />
-          <Speed icon={ArrowUp} bytes={torrent.upspeed} color={UP_SPEED_COLOR} label={t('Up speed')} />
-          {torrent.progress < 1 ? (
+        {facts > 0 && <div className={cn('mt-0.5 flex flex-wrap items-center gap-x-[clamp(0.125rem,calc((100cqw-20rem)/4),0.75rem)] gap-y-0.5 text-xs whitespace-nowrap text-muted-foreground tabular-nums', facts === CARD_FACTS.length && 'justify-between @max-[20.5rem]:justify-start [:root[data-text-size]_&]:justify-start')}>
+          {shown.has('size') && <Fact icon={HardDrive} label={t('Size')} placeholder="999.9 MB">{formatBytes(torrent.size)}</Fact>}
+          {shown.has('dlspeed') && <Speed icon={ArrowDown} bytes={torrent.dlspeed} color={DOWN_SPEED_COLOR} label={t('Down speed')} />}
+          {shown.has('upspeed') && <Speed icon={ArrowUp} bytes={torrent.upspeed} color={UP_SPEED_COLOR} label={t('Up speed')} />}
+          {shown.has('eta') && (torrent.progress < 1 ? (
             <Fact icon={Clock} label={t('ETA {eta}', { eta: formatEta(torrent.eta) })} placeholder="99.99">{formatEta(torrent.eta)}</Fact>
           ) : (
             <Fact icon={ArrowUpDown} label={t('Ratio {value}', { value: formatRatio(torrent.ratio) })} placeholder="99.99">{formatRatio(torrent.ratio)}</Fact>
-          )}
+          ))}
           {/* Connected seeds and peers; the title adds how many are in the swarm. Its slot fits two-
               and one-digit counts, so the row, and the bar below it, has the same length on most cards. */}
-          <Fact icon={Users} label={t('Seeds {seeds} · Peers {peers}', { seeds: pair(torrent.num_seeds, torrent.num_complete), peers: pair(torrent.num_leechs, torrent.num_incomplete) })} placeholder="99/9" end>
+          {shown.has('num_seeds') && <Fact icon={Users} label={t('Seeds {seeds} · Peers {peers}', { seeds: pair(torrent.num_seeds, torrent.num_complete), peers: pair(torrent.num_leechs, torrent.num_incomplete) })} placeholder="99/9" end={facts === CARD_FACTS.length}>
             {Math.max(torrent.num_seeds, 0)}/{Math.max(torrent.num_leechs, 0)}
-          </Fact>
-        </div>
+          </Fact>}
+        </div>}
+        {/* The other fields chosen, by name, on as many lines as they need. */}
+        {extras.length > 0 && (
+          <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
+            {extras.map(field => (
+              <span key={field} className="max-w-full truncate">
+                {getColumn(field).label} <span className="text-foreground"><Cell torrent={torrent} id={field} /></span>
+              </span>
+            ))}
+          </div>
+        )}
         {/* As in the table: the bar, and the percentage at its end, in whole percents rounded down
             so only a finished torrent reads 100%. Right-aligned, so the % ends where the facts do.
             The percentage's box is trimmed to its digits (padded back to a line, where browsers can trim), so the bar sits on
@@ -146,7 +168,7 @@ const TorrentCard = memo(function TorrentCard({ torrent, isSelected, isOpen, sho
 // The phone layout: one card per torrent. A tap opens its details, and holding a card starts
 // selecting, after which taps add or remove cards. Wide screens get a grid. On phones the cards
 // reach 8px from the screen's edges, which gives a card's line of facts room at 12px.
-export function TorrentCards({ torrents, selected, showCheckboxes, onToggle, openHash, rowProps, wrapList }: TorrentCardsProps) {
+export function TorrentCards({ torrents, fields, selected, showCheckboxes, onToggle, openHash, rowProps, wrapList }: TorrentCardsProps) {
   const handlersFor = useRowHandlers(torrents, rowProps, onToggle)
   return <div className="max-sm:-mx-2">{wrapList(
     // A grid of one-cell rows for screen readers, which say what's selected only there.
@@ -155,6 +177,7 @@ export function TorrentCards({ torrents, selected, showCheckboxes, onToggle, ope
         <TorrentCard
           key={torrent.hash}
           torrent={torrent}
+          fields={fields.join()}
           isSelected={selected.has(torrent.hash)}
           isOpen={openHash === torrent.hash}
           showCheckboxes={showCheckboxes}

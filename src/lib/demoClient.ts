@@ -250,7 +250,7 @@ function toTorrent(t: DemoTorrent, jitter: number, queuePosition: number): Torre
   const swarm = swarmOf(t)
   return {
     hash: hashOf(t), name: t.name, magnet_uri: `magnet:?xt=urn:btih:${hashOf(t)}`,
-    category: t.category, tags: t.tags, tracker: t.tracker, trackers_count: 1, private: t.category === 'Movies', has_metadata: true,
+    category: t.category, tags: t.tags, tracker: t.tracker, trackers_count: t.category === 'Movies' ? 2 : 1, private: t.category === 'Movies', has_metadata: true,
     infohash_v1: hashOf(t), infohash_v2: t.category === 'Movies' ? '' : `${hashOf(t)}${fakeHash(`v2 ${t.firstName ?? t.name}`).slice(0, 24)}`,
     comment: t.comment ?? '', created_by: 'mktorrent 1.1', creation_date: added - 86400,
     state, progress: t.progress, size: t.size, total_size: t.size, amount_left: left, completed: downloaded,
@@ -610,6 +610,8 @@ class DemoClient implements ApiClient {
     return [
       { url: '** [DHT] **', status: 2, tier: '', num_peers: dht, num_seeds: Math.round(dht * 0.7), num_leeches: dht - Math.round(dht * 0.7), num_downloaded: 0, msg: '' },
       { url, status: torrent.trackerIssue && torrent.trackerIssue !== 'warning' ? 4 : 2, tier: 0, num_peers: allSeeds + allLeeches, num_seeds: allSeeds, num_leeches: allLeeches, num_downloaded: ownNumber(torrent, 'downloads', 100, 5000), msg },
+      // A made-up private one, to show how its key is hidden.
+      ...(torrent.category === 'Movies' ? [{ url: 'https://private.example.org/0a1b2c3d4e5f60718293a4b5c6d7e8f9/announce', status: 2, tier: 1, num_peers: 9, num_seeds: 7, num_leeches: 2, num_downloaded: 64, msg: '' }] : []),
     ]
   }
 

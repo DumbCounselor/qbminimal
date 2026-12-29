@@ -1241,7 +1241,6 @@
   "Hold": "Tahan",
   "Select every torrent": "Pilih semua torrent",
   "Show or hide the filters": "Tampilkan atau sembunyikan filter",
-  "Go to a page, in the menu's order": "Buka halaman, sesuai urutan menu",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Klik untuk menampilkan hanya ini. Ctrl atau ⌘ dan klik, atau tahan, untuk menyembunyikannya.",
   "Hidden": "Disembunyikan",
   "Search {section}": "Cari di {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Masalah pelacak lain",
   "Tracker warning": "Peringatan pelacak",
   "Get a notification when a torrent finishes, while the app is open.": "Dapatkan notifikasi saat torrent selesai, selama aplikasi terbuka.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Notifikasi memerlukan aplikasi di Layar Utama: ketuk Bagikan, lalu Tambah ke Layar Utama."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Notifikasi memerlukan aplikasi di Layar Utama: ketuk Bagikan, lalu Tambah ke Layar Utama.",
+  "Move a page up or down": "Pindah satu halaman ke atas atau ke bawah",
+  "Hide passkeys": "Sembunyikan passkey",
+  "Show passkeys": "Tampilkan passkey",
+  "Go to the menu, the filters, the torrents or the details": "Ke menu, filter, torrent, atau detail",
+  "Card fields": "Bidang kartu",
+  "What each card shows besides its name, status and progress.": "Yang ditampilkan setiap kartu selain nama, status, dan progres.",
+  "Go through a page's fields, buttons and lists": "Telusuri bidang, tombol, dan daftar di halaman",
+  "Make a table's column narrower or wider, on its title": "Persempit atau perlebar kolom tabel, pada judulnya"
 }

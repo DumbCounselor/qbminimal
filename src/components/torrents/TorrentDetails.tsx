@@ -251,6 +251,7 @@ export function TorrentDetailsPanel({ torrent, onClose, onDelete, edges }: Panel
       <section
         aria-label={t('Torrent details')}
         data-keeps-swipes
+        data-pane
         // Lined up with the list, it also ends 16px above the window's bottom, as the lists and the
         // filters sidebar do.
         ref={section}

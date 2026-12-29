@@ -8,7 +8,8 @@ import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { ShortTime } from '@/components/ShortTime'
 import { formatBytes, formatDuration, formatRatio, wholePercent } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { columnWidth, DEFAULT_COLUMN_LAYOUT, getColumn, isDefaultLayout, moveColumn, ratioLimitShown, resizeColumn, torrentColumnChoices, trackerHost, visibleColumns, type ColumnId, type ColumnLayout } from '@/lib/torrentColumns'
+import { columnWidth, DEFAULT_COLUMN_LAYOUT, getColumn, isDefaultLayout, MIN_WIDTH, moveColumn, ratioLimitShown, resizeColumn, torrentColumnChoices, trackerHost, visibleColumns, type ColumnId, type ColumnLayout } from '@/lib/torrentColumns'
+import { hidePasskeys } from '@/lib/passkeys'
 import { getStateIcon } from '@/lib/stateIcons'
 import { DOWN_SPEED_COLOR, formatEta, getStatePill, getStateIconStyle, getStateLabel, stateLabels, UP_SPEED_COLOR, peerPair as pair } from '@/lib/torrentState'
 import type { SortDirection } from '@/lib/listSettings'
@@ -50,7 +51,8 @@ const PINNED_SELECTED = 'bg-muted group-hover:bg-muted'
 const speed = (bytes: number, color: string) => (bytes > 0 ? <span className={color}>{formatBytes(bytes)}/s</span> : <span className="text-muted-foreground/60">-</span>)
 const limit = (bytes: number) => (bytes > 0 ? `${formatBytes(bytes)}/s` : '∞')
 
-function Cell({ torrent, id }: { torrent: Torrent; id: ColumnId }): ReactNode {
+// A column's value, for the table and for the cards' extra fields.
+export function Cell({ torrent, id }: { torrent: Torrent; id: ColumnId }): ReactNode {
   switch (id) {
     // One span: compact rows centre an svg that sits straight in a cell, as for the status icon.
     case 'name': return <span dir="auto" className="own-direction block truncate text-foreground" title={torrent.name}><ScheduledDeleteMark torrent={torrent} />{torrent.name}</span>
@@ -71,7 +73,7 @@ function Cell({ torrent, id }: { torrent: Torrent; id: ColumnId }): ReactNode {
       return (
         // Inline, so its text sits on the same line as the text in the other columns.
         <span data-pill className={getStatePill(torrent.state)} title={torrent.error || undefined}>
-          {getStateLabel(torrent.state)}
+          <span className="truncate">{getStateLabel(torrent.state)}</span>
         </span>
       )
     case 'state_icon': {
@@ -88,7 +90,7 @@ function Cell({ torrent, id }: { torrent: Torrent; id: ColumnId }): ReactNode {
     case 'tags': return <span title={torrent.tags}>{torrent.tags}</span>
     case 'added_on': return <ShortTime seconds={torrent.added_on} />
     case 'completion_on': return <ShortTime seconds={torrent.completion_on} />
-    case 'tracker': return <span title={torrent.tracker}>{trackerHost(torrent.tracker)}</span>
+    case 'tracker': return <span title={hidePasskeys(torrent.tracker)}>{trackerHost(torrent.tracker)}</span>
     case 'downloaded': return formatBytes(torrent.downloaded ?? torrent.total_downloaded ?? 0)
     case 'uploaded': return formatBytes(torrent.uploaded ?? 0)
     case 'amount_left': return formatBytes(torrent.amount_left ?? 0)
@@ -222,7 +224,7 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
   // Widths are saved as they were for 12px text, so the table's 14px text and a larger text size
   // widen them to keep their text fitting.
   const scale = textScale() * (14 / 12)
-  // No column is narrower than its title needs, with room for the sort arrow and the filter button,
+  // No column opens narrower than its title needs, with room for the sort arrow and the filter button,
   // in any language and text size.
   const columnKey = columns.map(def => def.id).join()
   const queueDigits = String(torrents.reduce((most, torrent) => Math.max(most, torrent.priority), 0)).length
@@ -240,10 +242,10 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
     )])) as Partial<Record<ColumnId, number>>,
   // oxlint-disable-next-line react/exhaustive-deps -- the ids stand for the columns
   [columnKey, scale, queueDigits])
-  const minWidthOf = (id: ColumnId) => Math.max(getColumn(id).minWidth * scale, titleWidths[id] ?? 0)
   const resize = useColumnResize<ColumnId>({
-    widthOf: id => Math.max(columnWidth(layout, id) * scale, minWidthOf(id)),
-    minWidthOf,
+    // One resized by hand keeps that width, also where it cuts the title.
+    widthOf: id => (layout.widths[id] !== undefined ? layout.widths[id] * scale : Math.max(columnWidth(layout, id) * scale, getColumn(id).minWidth * scale, titleWidths[id] ?? 0)),
+    minWidthOf: () => MIN_WIDTH * scale,
     onResize: (id, width) => onLayoutChange(resizeColumn(layout, id, width / scale)),
     // Double-clicking the edge fits the column to its widest value on this page, and to its title.
     // The first cell of each row is the checkbox.
@@ -349,10 +351,10 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
                     <button
                       type="button"
                       onClick={() => { if (!def.unsorted) onSort(def.id) }}
-                      onKeyDown={(e) => drag.onTitleKey(e, def.id)}
+                      onKeyDown={(e) => { drag.onTitleKey(e, def.id); resize.onKey(e, def.id) }}
                       title={def.unsorted ? t('{label}. Drag to move, or press Alt and an arrow key.', { label: def.label }) : t('Sort by {label}. Drag to move, or press Alt and an arrow key.', { label: def.label })}
                       aria-label={def.header || def.icon ? def.label : undefined}
-                      className={cn('flex min-w-0 flex-1 cursor-grab items-center gap-1 hover:text-foreground active:cursor-grabbing', sorted && 'text-foreground', CENTERED_COLUMNS.has(def.id) && 'relative justify-center')}
+                      className={cn('flex min-w-0 flex-1 cursor-grab items-center gap-1 hover:text-foreground active:cursor-grabbing', sorted && 'text-foreground', CENTERED_COLUMNS.has(def.id) ? 'relative justify-center' : 'overflow-hidden')}
                     >
                       {def.icon ? <def.icon aria-hidden className="size-4 shrink-0" /> : <span className="truncate">{def.header ?? def.label}</span>}
                       {/* Beside a centered icon it takes no room, so the icon stays in the middle. */}

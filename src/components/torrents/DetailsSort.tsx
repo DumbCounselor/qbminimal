@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, RotateCcw } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, ListChecks, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { textWidth } from '@/components/TableColumns'
@@ -25,19 +25,23 @@ export function nextSort<F extends string>(sort: ListSort<F>, field: F, descendi
 export function titleWidth(label: string, rem: number) {
   // The letters are 0.3px apart; the cell's padding is 16px and the arrow 16px.
   const needed = Math.ceil(textWidth(label.toLocaleUpperCase(), 12) + label.length * 0.3 + 34) / 16
-  return { width: needed <= rem ? `${rem}rem` : `clamp(${rem}rem, ${rem}rem + (100cqw - 40rem) / 4, ${needed}rem)` }
+  return needed <= rem ? `${rem}rem` : `clamp(${rem}rem, ${rem}rem + (100cqw - 40rem) / 4, ${needed}rem)`
 }
 
 // The sort menu of every list of cards: the details' tabs, the torrent cards and Search's.
 // `onReset` goes back to the list's own order; it's greyed out while that's the order shown
 // (`isDefault`). Without `marked`, no field has an arrow (the default order isn't picked yet).
 // `large` is the header buttons' size.
-export function SortMenu<F extends string>({ fields, sort, onSort, onReset, isDefault, marked = true, large }: {
+export function SortMenu<F extends string>({ fields, sort, onSort, onReset, isDefault, onResetWidths, onCardFields, marked = true, large }: {
   fields: (readonly [F, string])[]
   sort: ListSort<F>
   onSort: (field: F) => void
   onReset?: () => void
   isDefault?: boolean
+  // For a table with columns resized by hand.
+  onResetWidths?: () => void
+  // For the torrent cards: opens the choice of what they show.
+  onCardFields?: () => void
   marked?: boolean
   large?: boolean
 }) {
@@ -62,8 +66,10 @@ export function SortMenu<F extends string>({ fields, sort, onSort, onReset, isDe
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem disabled={isDefault} onClick={onReset}><RotateCcw />{t('Reset sorting')}</DropdownMenuItem>
+            {onResetWidths && <DropdownMenuItem onClick={onResetWidths}><RotateCcw />{t('Reset columns')}</DropdownMenuItem>}
           </>
         )}
+        {onCardFields && <DropdownMenuItem onClick={onCardFields}><ListChecks />{t('Card fields')}</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
   )

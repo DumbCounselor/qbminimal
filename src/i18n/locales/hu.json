@@ -1241,7 +1241,6 @@
   "Hold": "Nyomva tartás",
   "Select every torrent": "Összes torrent kijelölése",
   "Show or hide the filters": "Szűrők megjelenítése vagy elrejtése",
-  "Go to a page, in the menu's order": "Ugrás egy oldalra, a menü sorrendjében",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Kattints, hogy csak ezek látszanak. Ctrl vagy ⌘ és kattintás, vagy nyomva tartás az elrejtésükhöz.",
   "Hidden": "Rejtve",
   "Search {section}": "Keresés: {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Egyéb tracker hiba",
   "Tracker warning": "Tracker figyelmeztetés",
   "Get a notification when a torrent finishes, while the app is open.": "Értesítés, ha egy torrent elkészül, amíg az app meg van nyitva.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Az értesítésekhez az appnak a Főképernyőn kell lennie: koppints a Megosztás, majd a Főképernyőre lehetőségre."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Az értesítésekhez az appnak a Főképernyőn kell lennie: koppints a Megosztás, majd a Főképernyőre lehetőségre.",
+  "Move a page up or down": "Ugrás egy oldallal feljebb vagy lejjebb",
+  "Hide passkeys": "Passkeyek elrejtése",
+  "Show passkeys": "Passkeyek megjelenítése",
+  "Go to the menu, the filters, the torrents or the details": "Ugrás a menüre, a szűrőkre, a torrentekre vagy a részletekre",
+  "Card fields": "Kártyák mezői",
+  "What each card shows besides its name, status and progress.": "Amit minden kártya a néven, az állapoton és a készültségen kívül mutat.",
+  "Go through a page's fields, buttons and lists": "Lépkedés az oldal mezői, gombjai és listái között",
+  "Make a table's column narrower or wider, on its title": "Táblázatoszlop keskenyítése vagy szélesítése, a címén"
 }

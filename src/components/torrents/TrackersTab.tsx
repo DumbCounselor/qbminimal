@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { AddLinesForm } from './AddLinesForm'
-import { Check, Globe, Pencil, Trash2 } from 'lucide-react'
+import { Check, Eye, EyeOff, Globe, Pencil, Trash2 } from 'lucide-react'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -8,6 +8,9 @@ import { Label } from '@/components/ui/label'
 import { disguiseText, useIncognito } from '@/lib/incognito'
 import { useTorrentAction, useTorrentTrackers } from '@/hooks/useApi'
 import { SearchInput } from '@/components/SearchInput'
+import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
+import { useRemembered } from '@/hooks/useRemembered'
+import { hidePasskeys } from '@/lib/passkeys'
 import { ariaSort, nextSort, SortMenu, SortTitle, titleWidth, type ListSort } from './DetailsSort'
 import { cn } from '@/lib/utils'
 import { AddButtonLabel, WebSeedsSection } from './WebSeedsSection'
@@ -62,7 +65,7 @@ const sortValue = (tracker: TorrentTracker, field: SortField): number | string =
 
 // One tracker: a table row on wide screens, a card on phones like the Peers tab's, with its address
 // and message, then its status and counts on a line below.
-function TrackerRow({ hash, tracker, card, typed, onType }: { hash: string; tracker: TorrentTracker; card?: boolean; typed?: string; onType: (url: string | null) => void }) {
+function TrackerRow({ hash, tracker, card, bare, typed, onType }: { hash: string; tracker: TorrentTracker; card?: boolean; bare: boolean; typed?: string; onType: (url: string | null) => void }) {
   const action = useTorrentAction()
   const editing = typed !== undefined
   const url = typed ?? tracker.url
@@ -93,7 +96,9 @@ function TrackerRow({ hash, tracker, card, typed, onType }: { hash: string; trac
 
   // A tracker may name the torrent in what it says.
   const incognito = useIncognito()
-  const message = incognito ? disguiseText(tracker.msg ?? '') : tracker.msg
+  const address = bare ? tracker.url : hidePasskeys(tracker.url)
+  const said = (tracker.msg ?? '').split(tracker.url).join(address)
+  const message = incognito ? disguiseText(said) : said
   const seeds = countText(tracker.num_seeds)
   const peers = countText(tracker.num_leeches)
   const [statusLabel, statusClass] = statusOf(tracker)
@@ -111,21 +116,21 @@ function TrackerRow({ hash, tracker, card, typed, onType }: { hash: string; trac
   if (editing) {
     return card ? <li className="px-2 py-2">{editForm}</li> : (
       <tr>
-        <td colSpan={7} className="px-2 py-2">{editForm}</td>
+        <td colSpan={8} className="px-2 py-2">{editForm}</td>
       </tr>
     )
   }
 
   const buttons = (
     <div className="flex shrink-0 justify-end gap-0.5">
-      <Button type="button" variant="ghost" size="icon" className="size-6 shrink-0" aria-label={t('Edit {url}', { url: tracker.url })} title={t('Edit tracker')} onClick={() => onType(tracker.url)}>
+      <Button type="button" variant="ghost" size="icon" className="size-6 shrink-0" aria-label={t('Edit {url}', { url: address })} title={t('Edit tracker')} onClick={() => onType(tracker.url)}>
         <Pencil className="size-3" />
       </Button>
       <ConfirmAction
         small
-        label={t('Remove {url}', { url: tracker.url })}
+        label={t('Remove {url}', { url: address })}
         title={t('Remove this tracker?')}
-        message={t('{url} will be removed from this torrent. If it\'s a private tracker, you may need this URL to add it back.', { url: tracker.url })}
+        message={t('{url} will be removed from this torrent. If it\'s a private tracker, you may need this URL to add it back.', { url: address })}
         confirmLabel={t('Remove')}
         disabled={action.isPending}
         onConfirm={remove}
@@ -139,7 +144,7 @@ function TrackerRow({ hash, tracker, card, typed, onType }: { hash: string; trac
       <li className="px-2 py-1.5 text-xs">
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <TrackerUrl url={tracker.url} />
+            <TrackerUrl url={address} />
             {message && <p className="mt-0.5 wrap-anywhere text-muted-foreground">{message}</p>}
             <p className="mt-0.5 text-muted-foreground tabular-nums">
               <span className={statusClass}>{statusLabel}</span>
@@ -158,14 +163,14 @@ function TrackerRow({ hash, tracker, card, typed, onType }: { hash: string; trac
     <tr className="align-top hover:bg-muted/50" title={t('Seeds {seeds} · Peers {peers}', { seeds, peers })}>
       {/* The tracker's own message, such as an error, under its address. */}
       <td className="min-w-0 px-2 py-1.5">
-        <TrackerUrl url={tracker.url} />
+        <TrackerUrl url={address} />
         {message && <p className="mt-0.5 wrap-anywhere text-muted-foreground">{message}</p>}
       </td>
       <td className={cn('truncate px-2 py-1.5 whitespace-nowrap', statusClass)} title={statusLabel}>{statusLabel}</td>
-      <td className="px-2 py-1.5 tabular-nums">{tracker.tier}</td>
-      <td className="px-2 py-1.5 tabular-nums">{seeds}</td>
-      <td className="px-2 py-1.5 tabular-nums">{peers}</td>
-      <td className="px-2 py-1.5 tabular-nums">{countText(tracker.num_downloaded)}</td>
+      <td className="truncate px-2 py-1.5 tabular-nums">{tracker.tier}</td>
+      <td className="truncate px-2 py-1.5 tabular-nums">{seeds}</td>
+      <td className="truncate px-2 py-1.5 tabular-nums">{peers}</td>
+      <td className="truncate px-2 py-1.5 tabular-nums">{countText(tracker.num_downloaded)}</td>
       <td className="px-2 py-0.5">
         {buttons}
       </td>
@@ -200,10 +205,25 @@ export function TrackersTab({ hash }: { hash: string }) {
 
   // qBittorrent lists DHT, PeX, and LSD here as pseudo-trackers, with ** around their names.
   // Sorted from the arrows' menu or by clicking a column title; in qBittorrent's order at first.
-  const [sort, setSort] = useState<ListSort<SortField> | null>(null)
+  const table = useDetailsTable('trackers', SORT_FIELDS().map(([field]) => field))
+  const { sort, setSort } = table
+  const { frame, handle, style, colgroup } = useDetailsColumns(table, [
+    { field: 'url' },
+    { field: 'status', width: titleWidth(t('Status'), 8.5) },
+    { field: 'tier', width: titleWidth(t('Tier'), 3.5) },
+    { field: 'seeds', width: titleWidth(t('Seeds'), 4.5) },
+    { field: 'peers', width: titleWidth(t('Peers'), 4.5) },
+    { field: 'downloaded', width: titleWidth(t('Downloaded'), 7) },
+  ], '4rem')
   const sortBy = (field: SortField) => setSort(nextSort(sort ?? { field: 'tier', descending: false }, field, field !== 'url' && field !== 'tier' && field !== 'status'))
   const [search, setSearch] = useState('')
   const all = (trackers ?? []).filter(tracker => !tracker.url.startsWith('**'))
+  // Keys in the addresses are hidden until asked for, and again after a reload; always in incognito mode.
+  const [shownKeys, setShownKeys] = useRemembered('trackers.passkeys', false)
+  const incognito = useIncognito()
+  const bare = shownKeys && !incognito
+  const withKeys = !incognito && all.some(tracker => hidePasskeys(tracker.url) !== tracker.url)
+  const keysLabel = bare ? t('Hide passkeys') : t('Show passkeys')
   // The search matches the address and the tracker's message.
   const wanted = foldCase(search.trim())
   const real = wanted ? all.filter(tracker => foldCase(`${tracker.url} ${tracker.msg ?? ''}`).includes(wanted)) : all
@@ -217,7 +237,7 @@ export function TrackersTab({ hash }: { hash: string }) {
   const title = (field: SortField, label: string) => <SortTitle field={field} sort={sort ?? { field: '' as SortField, descending: false }} onSort={sortBy}>{label}</SortTitle>
 
   const status = (text: string) => <p className="py-6 text-center text-xs text-muted-foreground">{text}</p>
-  const headCell = 'truncate px-2 py-1 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase'
+  const headCell = 'relative truncate px-2 py-1 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase'
 
   return (
     // By the room in the panel, which shares the window with the menu and the filters.
@@ -227,7 +247,12 @@ export function TrackersTab({ hash }: { hash: string }) {
         <div className="flex items-center gap-2 px-2 pb-1.5">
           <SearchInput aria-label={t('Search')} placeholder={t('Search')} value={search} onValueChange={setSearch} className="w-40 min-w-0 shrink sm:w-64" inputClassName="h-7 text-xs" />
           <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">{trackers && (all.length === 1 ? t('1 tracker') : t('{count} trackers', { count: all.length }))}</span>
-          <SortMenu fields={SORT_FIELDS()} sort={shownSort} onSort={sortBy} onReset={() => setSort(null)} isDefault={!sort} />
+          {withKeys && (
+            <Button type="button" variant="outline" size="icon" className="size-7 shrink-0" aria-label={keysLabel} title={keysLabel} onClick={() => setShownKeys(!shownKeys)}>
+              {bare ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
+            </Button>
+          )}
+          <SortMenu fields={SORT_FIELDS()} sort={shownSort} onSort={sortBy} onReset={() => setSort(null)} isDefault={!sort} onResetWidths={table.resetWidths} />
         </div>
         {isLoading ? status(t('Loading trackers...'))
           : isError && !trackers ? status(t('Couldn\'t load trackers'))
@@ -240,25 +265,27 @@ export function TrackersTab({ hash }: { hash: string }) {
               <span className="min-w-0 flex-1 truncate">{t('Tracker')}</span>
             </div>
             <ul className="@min-[40rem]:hidden">
-              {real.map(tracker => <TrackerRow key={tracker.url} hash={hash} tracker={tracker} card {...edit(tracker.url)} />)}
+              {real.map(tracker => <TrackerRow key={tracker.url} hash={hash} tracker={tracker} card bare={bare} {...edit(tracker.url)} />)}
             </ul>
-            {/* Widths are set on the titles, so the address gets the rest. */}
-            <table className="w-full table-fixed text-xs @max-[40rem]:hidden">
+            <div ref={frame} className="relative overflow-x-auto @max-[40rem]:hidden">
+            <table className="table-fixed text-xs" style={style}>
+              {colgroup}
               <thead>
                 <tr className="border-b">
-                  <th aria-sort={ariaSort(sort, 'url')} className={headCell}>{title('url', t('Tracker'))}</th>
-                  <th aria-sort={ariaSort(sort, 'status')} className={headCell} style={titleWidth(t('Status'), 8.5)}>{title('status', t('Status'))}</th>
-                  <th aria-sort={ariaSort(sort, 'tier')} className={headCell} style={titleWidth(t('Tier'), 3.5)}>{title('tier', t('Tier'))}</th>
-                  <th aria-sort={ariaSort(sort, 'seeds')} className={headCell} style={titleWidth(t('Seeds'), 4.5)}>{title('seeds', t('Seeds'))}</th>
-                  <th aria-sort={ariaSort(sort, 'peers')} className={headCell} style={titleWidth(t('Peers'), 4.5)}>{title('peers', t('Peers'))}</th>
-                  <th aria-sort={ariaSort(sort, 'downloaded')} className={headCell} style={titleWidth(t('Downloaded'), 7)} title={t('How many have downloaded it in full, as the tracker says')}>{title('downloaded', t('Downloaded'))}</th>
-                  <th className={cn(headCell, 'w-16')}><span className="sr-only">{t('Edit tracker')}</span></th>
+                  <th aria-sort={ariaSort(sort, 'url')} className={headCell}>{title('url', t('Tracker'))}{handle('url', t('Tracker'))}</th>
+                  <th aria-sort={ariaSort(sort, 'status')} className={headCell}>{title('status', t('Status'))}{handle('status', t('Status'))}</th>
+                  <th aria-sort={ariaSort(sort, 'tier')} className={headCell}>{title('tier', t('Tier'))}{handle('tier', t('Tier'))}</th>
+                  <th aria-sort={ariaSort(sort, 'seeds')} className={headCell}>{title('seeds', t('Seeds'))}{handle('seeds', t('Seeds'))}</th>
+                  <th aria-sort={ariaSort(sort, 'peers')} className={headCell}>{title('peers', t('Peers'))}{handle('peers', t('Peers'))}</th>
+                  <th aria-sort={ariaSort(sort, 'downloaded')} className={headCell} title={t('How many have downloaded it in full, as the tracker says')}>{title('downloaded', t('Downloaded'))}{handle('downloaded', t('Downloaded'))}</th>
+                  <th className={headCell}><span className="sr-only">{t('Edit tracker')}</span></th>
                 </tr>
               </thead>
               <tbody>
-                {real.map(tracker => <TrackerRow key={tracker.url} hash={hash} tracker={tracker} {...edit(tracker.url)} />)}
+                {real.map(tracker => <TrackerRow key={tracker.url} hash={hash} tracker={tracker} bare={bare} {...edit(tracker.url)} />)}
               </tbody>
             </table>
+            </div>
             </>
           )}
       </section>

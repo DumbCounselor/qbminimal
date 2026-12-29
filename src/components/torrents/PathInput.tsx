@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { BrowseButton } from '@/components/BrowseButton'
 import { Input } from '@/components/ui/input'
 import { qbitClient } from '@/lib/api'
 import { compareNumbered } from '@/lib/collate'
@@ -9,9 +10,10 @@ import { compareNumbered } from '@/lib/collate'
 const folderOf = (path: string) => /^([/\\]|[A-Za-z]:[/\\])/.test(path) ? path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')) + 1) : ''
 
 // A field for a folder where qBittorrent runs. It suggests the known paths, then, while typing, the
-// folders there. qBittorrent before 5.0 can't list folders, so only the known ones show.
-export function PathInput({ id, value, onChange, placeholder, known, disabled }: {
+// folders there, and its button opens them to pick from. qBittorrent before 5.0 can't list folders, so only the known ones show.
+export function PathInput({ id, label, value, onChange, placeholder, known, disabled }: {
   id: string
+  label: string
   value: string
   onChange: (value: string) => void
   placeholder: string
@@ -36,7 +38,10 @@ export function PathInput({ id, value, onChange, placeholder, known, disabled }:
   const suggestions = [...new Set([...known, ...(settled === folder && folders ? folders.toSorted(compareNumbered) : [])])].filter(path => path && path !== value)
   return (
     <>
-      <Input id={id} disabled={disabled} list={listId} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-9" />
+      <div className="flex gap-2">
+        <Input id={id} disabled={disabled} list={listId} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="h-9" />
+        <BrowseButton label={label} value={value} start={placeholder} onPick={onChange} disabled={disabled} />
+      </div>
       <datalist id={listId}>{suggestions.map(path => <option key={path} value={path} />)}</datalist>
     </>
   )

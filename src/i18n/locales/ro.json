@@ -1241,7 +1241,6 @@
   "Hold": "Ține apăsat",
   "Select every torrent": "Selectează toate torentele",
   "Show or hide the filters": "Arată sau ascunde filtrele",
-  "Go to a page, in the menu's order": "Mergi la o pagină, în ordinea meniului",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Fă clic ca să vezi doar acestea. Ctrl sau ⌘ și clic, ori ține apăsat, ca să le ascunzi.",
   "Hidden": "Ascuns",
   "Search {section}": "Caută în {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Altă eroare urmăritor",
   "Tracker warning": "Avertisment urmăritor",
   "Get a notification when a torrent finishes, while the app is open.": "Primești o notificare când se termină un torrent, cât timp aplicația este deschisă.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Notificările au nevoie de aplicație pe ecranul principal: atinge Partajare, apoi Adaugă pe ecranul principal."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Notificările au nevoie de aplicație pe ecranul principal: atinge Partajare, apoi Adaugă pe ecranul principal.",
+  "Move a page up or down": "Mută o pagină în sus sau în jos",
+  "Hide passkeys": "Ascunde passkey-urile",
+  "Show passkeys": "Arată passkey-urile",
+  "Go to the menu, the filters, the torrents or the details": "Mergi la meniu, filtre, torente sau detalii",
+  "Card fields": "Câmpurile cardurilor",
+  "What each card shows besides its name, status and progress.": "Ce arată fiecare card pe lângă nume, stare și progres.",
+  "Go through a page's fields, buttons and lists": "Parcurge câmpurile, butoanele și listele unei pagini",
+  "Make a table's column narrower or wider, on its title": "Îngustează sau lățește o coloană a tabelului, pe titlul ei"
 }

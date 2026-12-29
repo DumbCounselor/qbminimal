@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useLayoutEffect, useState, type RefObject } from 'react'
+import { pageScroller } from '@/lib/pageScroll'
 
 // Long lists draw only the rows near the view. Browsers scroll without waiting for the page, so rows
 // drawn too late leave the table empty: lists up to 300 (as many as the cards draw at once) draw
@@ -66,6 +67,15 @@ export function useRowWindow(scroller: RefObject<HTMLElement | null>, count: num
   const end = Math.min(count, first + shown + extra)
   // The view starts up to a step below `first`.
   return { start, end, before: start * view.row, after: (count - end) * view.row, visible: Math.min(first + (first && STEP), end - 1) }
+}
+
+// How many rows or cards Page Up and Down move by: a screenful, less one that stays in view.
+export function pageOf(row: HTMLElement): number {
+  const height = row.getBoundingClientRect().height || ROW_HEIGHT
+  const view = row.closest('[data-row-scroller]')?.clientHeight ?? pageScroller().clientHeight
+  // Cards can lie side by side.
+  const across = [...row.parentElement?.children ?? []].filter(other => other instanceof HTMLElement && other.offsetTop === row.offsetTop).length
+  return Math.max(1, Math.floor(view / height) - 1) * Math.max(1, across)
 }
 
 // Brings a row that may not be drawn yet into view, then hands it over once it is.

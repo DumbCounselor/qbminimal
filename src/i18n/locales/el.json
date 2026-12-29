@@ -1241,7 +1241,6 @@
   "Hold": "Πάτημα παρατεταμένα",
   "Select every torrent": "Επιλογή όλων των torrents",
   "Show or hide the filters": "Εμφάνιση ή απόκρυψη των φίλτρων",
-  "Go to a page, in the menu's order": "Μετάβαση σε σελίδα, με τη σειρά του μενού",
   "Click to show only these. Ctrl or ⌘ and click, or hold, to hide them.": "Κάνε κλικ για να δεις μόνο αυτά. Ctrl ή ⌘ και κλικ, ή παρατεταμένο πάτημα, για να τα κρύψεις.",
   "Hidden": "Κρυφό",
   "Search {section}": "Αναζήτηση σε {section}",
@@ -1555,5 +1554,13 @@
   "Other tracker error": "Άλλο σφάλμα tracker",
   "Tracker warning": "Προειδοποίηση tracker",
   "Get a notification when a torrent finishes, while the app is open.": "Ειδοποίηση όταν ολοκληρώνεται ένα torrent, όσο η εφαρμογή είναι ανοιχτή.",
-  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Οι ειδοποιήσεις χρειάζονται την εφαρμογή στην Αρχική οθόνη: πατήστε Κοινοποίηση, μετά Προσθήκη στην αρχική οθόνη."
+  "Notifications need the app on your Home Screen: tap Share, then Add to Home Screen.": "Οι ειδοποιήσεις χρειάζονται την εφαρμογή στην Αρχική οθόνη: πατήστε Κοινοποίηση, μετά Προσθήκη στην αρχική οθόνη.",
+  "Move a page up or down": "Μετακίνηση μία σελίδα πάνω ή κάτω",
+  "Hide passkeys": "Απόκρυψη των passkey",
+  "Show passkeys": "Εμφάνιση των passkey",
+  "Go to the menu, the filters, the torrents or the details": "Μετάβαση στο μενού, τα φίλτρα, τα torrent ή τις λεπτομέρειες",
+  "Card fields": "Πεδία καρτών",
+  "What each card shows besides its name, status and progress.": "Τι δείχνει κάθε κάρτα εκτός από όνομα, κατάσταση και πρόοδο.",
+  "Go through a page's fields, buttons and lists": "Μετακίνηση στα πεδία, τα κουμπιά και τις λίστες μιας σελίδας",
+  "Make a table's column narrower or wider, on its title": "Στένεμα ή φάρδεμα μιας στήλης του πίνακα, στον τίτλο της"
 }

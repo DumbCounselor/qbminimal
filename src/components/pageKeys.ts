@@ -15,30 +15,33 @@ function pressPageKey(key: string, event: KeyboardEvent) {
   else target.click()
 }
 
-// G and then a page's number, 1 to 7 in the menu's order, goes to that page. Not while typing or
+// A page's number, 1 to 7 in the menu's order, goes to that page; M opens the menu and ? the list of keys. Not while typing or
 // with a window or menu open.
-export function usePageKeys(onNavigate: (page: PageId) => void) {
+export function usePageKeys(onNavigate: (page: PageId) => void, onMenu: () => void, onHelp: () => void) {
   const navigate = useRef(onNavigate)
-  useEffect(() => { navigate.current = onNavigate })
+  const openMenu = useRef(onMenu)
+  const showHelp = useRef(onHelp)
+  useEffect(() => { navigate.current = onNavigate; openMenu.current = onMenu; showHelp.current = onHelp })
   useEffect(() => {
-    let armed = 0
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement
       if (event.metaKey || event.ctrlKey || event.altKey || target.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector(KEY_TAKING_LAYERS)) return
-      // French keyboards need Shift for a digit, which doesn't end the wait for one.
-      if (event.key === 'Shift') return
       const key = pressedKey(event)
-      if (armed && Date.now() - armed < 1500 && /^[1-9]$/.test(key)) {
-        const next = MENU_PAGES[Number(key) - 1]
-        armed = 0
-        if (next) {
-          event.preventDefault()
-          navigate.current(next.id)
-        }
-      } else {
-        armed = key === 'g' && !event.shiftKey ? Date.now() : 0
-        if (!armed && !event.shiftKey && !event.defaultPrevented) pressPageKey(key, event)
-      }
+      // French keyboards type a digit only with Shift; without it, the digit's key counts.
+      const digit = /^[1-9]$/.test(key) ? key : event.shiftKey ? undefined : /^Digit([1-9])$/.exec(event.code)?.[1]
+      const page = digit && MENU_PAGES[Number(digit) - 1]
+      if (event.defaultPrevented) return
+      if (page) {
+        event.preventDefault()
+        navigate.current(page.id)
+      } else if (event.key === '?') {
+        event.preventDefault()
+        showHelp.current()
+      } else if (event.shiftKey) return
+      else if (key === 'm') {
+        event.preventDefault()
+        openMenu.current()
+      } else pressPageKey(key, event)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

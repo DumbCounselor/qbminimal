@@ -2,6 +2,7 @@ import { foldCase, sortNames } from '@/lib/collate'
 import { useState, type FormEvent } from 'react'
 import { changeTags, typedTags } from '@/lib/tagChanges'
 import { Check, FileCheck, Folder, Plus, Power, Tag as TagIcon } from 'lucide-react'
+import { BrowseButton } from '@/components/BrowseButton'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input, Textarea } from '@/components/ui/input'
@@ -273,7 +274,12 @@ function PromptForm({ prompt, torrents: opened, onClose }: { prompt: BulkPrompt;
           />
         )}
         {prompt === 'comment' && <Textarea aria-label={t('Comment')} placeholder={commentsDiffer ? t('Unchanged') : undefined} rows={6} autoFocus value={value} onChange={(e) => setValue(e.target.value)} className="text-sm" />}
-        {prompt === 'location' && <Input aria-label={t('Folder')} autoFocus required value={value} onChange={(e) => setValue(e.target.value)} />}
+        {prompt === 'location' && (
+          <div className="flex gap-2">
+            <Input aria-label={t('Folder')} autoFocus required value={value} onChange={(e) => setValue(e.target.value)} />
+            <BrowseButton label={t('Folder')} value={value} onPick={setValue} />
+          </div>
+        )}
         {prompt === 'queuePosition' && <Input aria-label={t('Queue position')} type="number" inputMode="numeric" min={1} max={length} step={1} autoFocus value={value} onChange={(e) => setValue(e.target.value)} />}
         {prompt === 'limits' && (
           // A label that wraps to more lines than its neighbour's keeps both fields on one level.

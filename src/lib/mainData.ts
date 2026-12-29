@@ -70,7 +70,9 @@ export function applyMainDataUpdate(previous: MainData | null, update: MainDataU
   for (const hash of update.torrents_removed ?? []) delete torrents[hash]
 
   // A tracker's entry is sent whole whenever its torrent list changes.
-  const trackers: Record<string, string[]> = full ? {} : { ...previous.trackers }
+  // The same object while none changes, so what's worked out from it is kept.
+  const sameTrackers = !full && !Object.keys(update.trackers ?? {}).length && !update.trackers_removed?.length
+  const trackers: Record<string, string[]> = full ? {} : sameTrackers ? previous.trackers : { ...previous.trackers }
   for (const [url, hashes] of Object.entries(update.trackers ?? {})) trackers[url] = hashes
   for (const url of update.trackers_removed ?? []) delete trackers[url]
 

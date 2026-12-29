@@ -1,8 +1,5 @@
-import { useState } from 'react'
 import { NO_AUTOFILL } from '@/lib/noAutofill'
-import { FolderOpen } from 'lucide-react'
 import { BannedPeers } from '@/components/BannedPeers'
-import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
 import { Input, Textarea } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -10,7 +7,7 @@ import { isApiAtLeast } from '@/lib/apiVersion'
 import type { PrefDef } from '@/lib/preferences'
 import { useBuildInfo } from '@/hooks/useApi'
 import { ApiKeyField, CookiesEditor, InterfaceAddressField, NetworkInterfaceField, ScanDirsEditor, ShutdownButton, TestEmailButton, TrackerUrlList } from './CustomFields'
-import { FolderPicker } from './FolderPicker'
+import { BrowseButton } from '@/components/BrowseButton'
 import { t } from '@/i18n'
 
 // Drop-downs and numbers sit at the end of their row, as the switches do, only as wide as they need.
@@ -49,7 +46,6 @@ function TimeField({ id, def, minutes, getValue, onEdit, disabled }: { id: strin
 }
 
 export function PreferenceField({ def, value, getValue, onChange, onEdit, disabled, hasUnsavedChanges }: PreferenceFieldProps) {
-  const [picking, setPicking] = useState(false)
   const id = `pref-${def.key}`
   const libtorrent = useBuildInfo().data?.libtorrent
   const help = def.help && <p className="text-xs text-muted-foreground">{def.help}</p>
@@ -110,12 +106,7 @@ export function PreferenceField({ def, value, getValue, onChange, onEdit, disabl
       control = (
         <div className="flex gap-2">
           <Input id={id} {...NO_AUTOFILL} value={String(value ?? '')} disabled={disabled} onChange={(e) => onChange(e.target.value)} className="h-9" />
-          <Button type="button" size="icon" variant="outline" className="size-9 shrink-0" aria-label={t('Browse for {label}', { label: def.label })} title={t('Browse')} disabled={disabled} onClick={() => setPicking(true)}>
-            <FolderOpen className="size-4" />
-          </Button>
-          {picking && (
-            <FolderPicker open onOpenChange={setPicking} mode={def.type === 'path' ? 'dirs' : 'all'} start={String(value || '/')} onPick={(path) => onChange(path)} />
-          )}
+          <BrowseButton label={def.label} value={String(value ?? '')} mode={def.type === 'path' ? 'dirs' : 'all'} onPick={onChange} disabled={disabled} />
         </div>
       )
       break

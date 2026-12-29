@@ -1,5 +1,5 @@
 // Keyboard shortcuts named in hover labels and menus, so each one is found where it's used.
-const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+export const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 export const MOD = isMac ? '⌘' : 'Ctrl'
 export const ALT = isMac ? '⌥' : 'Alt'
 
@@ -10,11 +10,11 @@ export const modKey = (key: string) => (isMac ? `${MOD}${key}` : `${MOD}+${key}`
 // run by accident; Ctrl or ⌘ with C, T, L, R or M belongs to the browser.
 export const altKey = (key: string) => (isMac ? `${ALT}${key}` : `${ALT}+${key}`)
 
+// Shift with a key: ⇧↑, Shift+↑.
+export const shiftKey = (key: string) => (isMac ? `⇧${key}` : `Shift+${key}`)
+
 // A label with its shortcut after it, as in "Start (⌥S)".
 export const withKeys = (label: string, keys: string) => `${label} (${keys})`
-
-// The keys that go to a page: G, then its place in the menu.
-export const pageKeys = (place: number) => `G ${place}`
 
 // The key pressed, as the shortcuts name it. A keyboard of another script (Russian, Greek, Arabic) types
 // its own letters and digits, so there it's the Latin one on the same key.

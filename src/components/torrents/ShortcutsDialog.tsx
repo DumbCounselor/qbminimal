@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { ALT, MOD } from '@/lib/shortcutKeys'
+import { MENU_PAGES } from '@/components/navigation'
+import { ALT, isMac, MOD } from '@/lib/shortcutKeys'
 import { cn } from '@/lib/utils'
 import { perLanguage, t } from '@/i18n'
 
@@ -18,7 +19,7 @@ const GROUPS = perLanguage((): { title: string; keys: [string[], string][] }[] =
     title: t('Filter sidebar'),
     keys: [
       [[t('Click')], t('Show only these')],
-      [[MOD, t('Click')], t('Hide these')],
+      [[MOD, t('Click'), '/', MOD, t('Enter')], t('Hide these')],
       [[t('Right-click')], t('Its actions, such as editing it or starting its torrents')],
       [[t('Hold')], t('Its actions and Hide these, on touch screens')],
     ],
@@ -29,20 +30,27 @@ const GROUPS = perLanguage((): { title: string; keys: [string[], string][] }[] =
       [['↑', '↓'], t('Move to the torrent above or below')],
       [[t('Shift'), '↑ ↓'], t('Extend the selection')],
       [[t('Home'), t('End')], t('Move to the first or last torrent')],
+      [['PgUp', 'PgDn'], t('Move a page up or down')],
       [[t('Enter')], t('Show details')],
       [[t('Space')], t('Select or unselect')],
       [[MOD, 'A'], t('Select every torrent')],
       [[MOD, t('Shift'), 'A'], t('Unselect every torrent')],
       [[MOD, 'I'], t('Select the others instead')],
-      [[t('Shift'), 'F10'], t('Actions for the selection')],
+      [isMac ? ['Ctrl', t('Enter')] : [t('Shift'), 'F10'], t('Actions for the selection')],
       [['S'], t('Search')],
       [['F'], t('Show or hide the filters')],
       [['N'], t('Add torrents, a feed or a rule')],
       [['V'], t('Switch between table, compact and cards')],
-      [['G', '1–7'], t('Go to a page, in the menu\'s order')],
+      [['↑ ↓ ← →'], t('Go through a page\'s fields, buttons and lists')],
+      [[ALT, t('Shift'), '← →'], t('Make a table\'s column narrower or wider, on its title')],
+      [[ALT, '↑ ↓'], t('Go to the menu, the filters, the torrents or the details')],
       [[t('Esc')], t('Close the details, then clear the selection')],
       [['?'], t('Show this list')],
     ],
+  },
+  {
+    title: t('Pages'),
+    keys: [[['M'], t('Menu')], ...MENU_PAGES.map((page, i): [string[], string] => [[String(i + 1)], page.label])],
   },
   {
     title: t('Actions for the selection'),
@@ -60,8 +68,8 @@ const GROUPS = perLanguage((): { title: string; keys: [string[], string][] }[] =
       [[ALT, 'W'], t('Seeding limits')],
       [[ALT, 'M'], t('Comment')],
       [[ALT, t('Home')], t('Move to top')],
-      [[ALT, '↑'], t('Move up')],
-      [[ALT, '↓'], t('Move down')],
+      [[ALT, t('Shift'), '↑'], t('Move up')],
+      [[ALT, t('Shift'), '↓'], t('Move down')],
       [[ALT, t('End')], t('Move to bottom')],
       [[ALT, 'Q'], t('Set queue position')],
       [[ALT, 'U'], t('Sequential download')],
@@ -89,7 +97,7 @@ function ShortcutsList() {
               <div key={what + keys.join()} className="flex items-center justify-between gap-4">
                 <dt className="flex max-w-1/2 shrink-0 flex-wrap items-center gap-1">
                   {/* A slash between two ways to do the same. */}
-                  {keys.map(key => (key === '/' ? <span key={key} className="text-muted-foreground">/</span> : <kbd key={key} className="whitespace-nowrap rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{key}</kbd>))}
+                  {keys.map((key, i) => (key === '/' ? <span key={i} className="text-muted-foreground">/</span> : <kbd key={i} className="whitespace-nowrap rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{key}</kbd>))}
                 </dt>
                 <dd className="hyphens-auto text-end text-muted-foreground">{what}</dd>
               </div>
