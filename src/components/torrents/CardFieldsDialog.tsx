@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { CheckField } from '@/components/CheckField'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { CARD_EXTRAS, CARD_FACTS, DEFAULT_CARD_FIELDS, isDefaultCard, toggleCardField, type CardField } from '@/lib/cardFields'
 import { getColumn } from '@/lib/torrentColumns'
 import { t } from '@/i18n'
@@ -15,14 +14,12 @@ export function CardFieldsDialog({ open, onOpenChange, fields, onChange }: { ope
       <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('Card fields')}</DialogTitle>
-          <DialogDescription>{t('What each card shows besides its name, status and progress.')}</DialogDescription>
+          <DialogDescription>{t('Extra details on each card.')}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-x-6 sm:grid-cols-2">
           {[...CARD_FACTS, ...CARD_EXTRAS].map(field => (
-            <div key={field} className="flex min-h-8 items-center gap-2">
-              <Checkbox id={`card-field-${field}`} checked={fields.includes(field)} onCheckedChange={() => onChange(toggleCardField(fields, field))} />
-              <Label htmlFor={`card-field-${field}`} className="min-w-0 flex-1 font-normal">{labelOf(field)}</Label>
-            </div>
+            // The whole row, with no gap to the next, so quick clicks down the list all count.
+            <CheckField key={field} id={`card-field-${field}`} className="min-h-8 w-full" label={labelOf(field)} checked={fields.includes(field)} onChange={() => onChange(toggleCardField(fields, field))} />
           ))}
         </div>
         <DialogFooter>

@@ -1556,7 +1556,6 @@
   "Show passkeys": "Passkeys tonen",
   "Go to the menu, the filters, the torrents or the details": "Naar het menu, de filters, de torrents of de details",
   "Card fields": "Velden op kaarten",
-  "What each card shows besides its name, status and progress.": "Wat elke kaart toont naast naam, status en voortgang.",
   "Go through a page's fields, buttons and lists": "Door de velden, knoppen en lijsten van een pagina gaan",
   "Make a table's column narrower or wider, on its title": "Een tabelkolom smaller of breder maken, op de titel",
   "Selected articles": "Geselecteerde artikelen",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Als gelezen markeren",
   "No unread articles": "Geen ongelezen artikelen",
   "Create download rule": "Downloadregel maken",
-  "The sort order is saved too.": "De sorteervolgorde wordt ook opgeslagen."
+  "The sort order is saved too.": "De sorteervolgorde wordt ook opgeslagen.",
+  "Extra details on each card.": "Extra details op elke kaart."
 }

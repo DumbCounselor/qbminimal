@@ -1556,7 +1556,6 @@
   "Show passkeys": "passkey दिखाएँ",
   "Go to the menu, the filters, the torrents or the details": "मेन्यू, छन्नियों, टॉरेंट या विवरण पर जाएँ",
   "Card fields": "कार्ड के फ़ील्ड",
-  "What each card shows besides its name, status and progress.": "नाम, स्थिति और प्रगति के अलावा हर कार्ड क्या दिखाता है।",
   "Go through a page's fields, buttons and lists": "पेज के फ़ील्ड, बटन और सूचियों में जाएँ",
   "Make a table's column narrower or wider, on its title": "तालिका का कॉलम सँकरा या चौड़ा करें, उसके शीर्षक पर",
   "Selected articles": "चुने गए लेख",
@@ -1565,5 +1564,6 @@
   "Mark as read": "पढ़ा हुआ मार्क करें",
   "No unread articles": "कोई अपठित लेख नहीं",
   "Create download rule": "डाउनलोड नियम बनाएँ",
-  "The sort order is saved too.": "सॉर्ट क्रम भी सेव होता है।"
+  "The sort order is saved too.": "सॉर्ट क्रम भी सेव होता है।",
+  "Extra details on each card.": "हर कार्ड पर अतिरिक्त जानकारी।"
 }

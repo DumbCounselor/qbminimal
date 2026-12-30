@@ -1556,7 +1556,6 @@
   "Show passkeys": "إظهار passkeys",
   "Go to the menu, the filters, the torrents or the details": "الانتقال إلى القائمة أو التصفيات أو التورنتات أو التفاصيل",
   "Card fields": "حقول البطاقات",
-  "What each card shows besides its name, status and progress.": "ما تعرضه كل بطاقة إلى جانب الاسم والحالة والتقدّم.",
   "Go through a page's fields, buttons and lists": "التنقل بين حقول الصفحة وأزرارها وقوائمها",
   "Make a table's column narrower or wider, on its title": "تضييق عمود الجدول أو توسيعه، على عنوانه",
   "Selected articles": "المقالات المحددة",
@@ -1565,5 +1564,6 @@
   "Mark as read": "تعليم كمقروء",
   "No unread articles": "لا توجد مقالات غير مقروءة",
   "Create download rule": "إنشاء قاعدة تنزيل",
-  "The sort order is saved too.": "يُحفظ ترتيب الفرز أيضًا."
+  "The sort order is saved too.": "يُحفظ ترتيب الفرز أيضًا.",
+  "Extra details on each card.": "تفاصيل إضافية على كل بطاقة."
 }

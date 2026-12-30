@@ -1556,7 +1556,6 @@
   "Show passkeys": "Zobrazit passkeys",
   "Go to the menu, the filters, the torrents or the details": "Přejít do nabídky, filtrů, torrentů nebo podrobností",
   "Card fields": "Pole na kartách",
-  "What each card shows besides its name, status and progress.": "Co každá karta ukazuje kromě názvu, stavu a průběhu.",
   "Go through a page's fields, buttons and lists": "Procházet pole, tlačítka a seznamy stránky",
   "Make a table's column narrower or wider, on its title": "Zúžit nebo rozšířit sloupec tabulky, na jeho názvu",
   "Selected articles": "Vybrané články",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Označit jako přečtené",
   "No unread articles": "Žádné nepřečtené články",
   "Create download rule": "Vytvořit pravidlo stahování",
-  "The sort order is saved too.": "Uloží se i řazení."
+  "The sort order is saved too.": "Uloží se i řazení.",
+  "Extra details on each card.": "Další údaje na každé kartě."
 }

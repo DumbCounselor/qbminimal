@@ -1556,7 +1556,6 @@
   "Show passkeys": "แสดง passkey",
   "Go to the menu, the filters, the torrents or the details": "ไปที่เมนู ตัวกรอง ทอร์เรนต์ หรือรายละเอียด",
   "Card fields": "ข้อมูลบนการ์ด",
-  "What each card shows besides its name, status and progress.": "สิ่งที่การ์ดแต่ละใบแสดงนอกจากชื่อ สถานะ และความคืบหน้า",
   "Go through a page's fields, buttons and lists": "เลื่อนไปตามช่องกรอก ปุ่ม และรายการของหน้า",
   "Make a table's column narrower or wider, on its title": "ทำให้คอลัมน์ของตารางแคบลงหรือกว้างขึ้น บนหัวคอลัมน์",
   "Selected articles": "บทความที่เลือก",
@@ -1565,5 +1564,6 @@
   "Mark as read": "ทำเครื่องหมายว่าอ่านแล้ว",
   "No unread articles": "ไม่มีบทความที่ยังไม่ได้อ่าน",
   "Create download rule": "สร้างกฎการดาวน์โหลด",
-  "The sort order is saved too.": "ลำดับการเรียงจะถูกบันทึกด้วย"
+  "The sort order is saved too.": "ลำดับการเรียงจะถูกบันทึกด้วย",
+  "Extra details on each card.": "รายละเอียดเพิ่มเติมบนการ์ดแต่ละใบ"
 }

@@ -1556,7 +1556,6 @@
   "Show passkeys": "Показване на passkey ключовете",
   "Go to the menu, the filters, the torrents or the details": "Към менюто, филтрите, торентите или подробностите",
   "Card fields": "Полета на картите",
-  "What each card shows besides its name, status and progress.": "Какво показва всяка карта освен име, състояние и напредък.",
   "Go through a page's fields, buttons and lists": "Преминаване през полетата, бутоните и списъците на страница",
   "Make a table's column narrower or wider, on its title": "Стесняване или разширяване на колона в таблицата, върху заглавието ѝ",
   "Selected articles": "Избрани статии",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Отбелязване като прочетено",
   "No unread articles": "Няма непрочетени статии",
   "Create download rule": "Създаване на правило за изтегляне",
-  "The sort order is saved too.": "Запазва се и редът на сортиране."
+  "The sort order is saved too.": "Запазва се и редът на сортиране.",
+  "Extra details on each card.": "Допълнителни данни на всяка карта."
 }

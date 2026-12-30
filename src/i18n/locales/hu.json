@@ -1556,7 +1556,6 @@
   "Show passkeys": "Passkeyek megjelenítése",
   "Go to the menu, the filters, the torrents or the details": "Ugrás a menüre, a szűrőkre, a torrentekre vagy a részletekre",
   "Card fields": "Kártyák mezői",
-  "What each card shows besides its name, status and progress.": "Amit minden kártya a néven, az állapoton és a készültségen kívül mutat.",
   "Go through a page's fields, buttons and lists": "Lépkedés az oldal mezői, gombjai és listái között",
   "Make a table's column narrower or wider, on its title": "Táblázatoszlop keskenyítése vagy szélesítése, a címén",
   "Selected articles": "Kijelölt cikkek",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Megjelölés olvasottként",
   "No unread articles": "Nincsenek olvasatlan cikkek",
   "Create download rule": "Letöltési szabály létrehozása",
-  "The sort order is saved too.": "A rendezés is mentésre kerül."
+  "The sort order is saved too.": "A rendezés is mentésre kerül.",
+  "Extra details on each card.": "További adatok minden kártyán."
 }

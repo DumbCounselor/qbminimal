@@ -1556,7 +1556,6 @@
   "Show passkeys": "顯示 passkey",
   "Go to the menu, the filters, the torrents or the details": "前往選單、過濾器、Torrent 或詳細資料",
   "Card fields": "卡片欄位",
-  "What each card shows besides its name, status and progress.": "除名稱、狀態和進度外，每張卡片顯示的內容。",
   "Go through a page's fields, buttons and lists": "在頁面的欄位、按鈕和清單間移動",
   "Make a table's column narrower or wider, on its title": "縮窄或加寬表格的欄(在欄標題上)",
   "Selected articles": "所選文章",
@@ -1565,5 +1564,6 @@
   "Mark as read": "標示為已讀",
   "No unread articles": "沒有未讀文章",
   "Create download rule": "建立下載規則",
-  "The sort order is saved too.": "排序方式也會一併儲存。"
+  "The sort order is saved too.": "排序方式也會一併儲存。",
+  "Extra details on each card.": "每張卡片上的額外資訊。"
 }

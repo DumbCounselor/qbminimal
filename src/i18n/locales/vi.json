@@ -1556,7 +1556,6 @@
   "Show passkeys": "Hiện passkey",
   "Go to the menu, the filters, the torrents or the details": "Đến menu, bộ lọc, torrent hoặc chi tiết",
   "Card fields": "Trường trên thẻ",
-  "What each card shows besides its name, status and progress.": "Những gì mỗi thẻ hiển thị ngoài tên, trạng thái và tiến độ.",
   "Go through a page's fields, buttons and lists": "Di chuyển qua các ô nhập, nút và danh sách của trang",
   "Make a table's column narrower or wider, on its title": "Thu hẹp hoặc mở rộng cột của bảng, trên tiêu đề cột",
   "Selected articles": "Bài viết đã chọn",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Đánh dấu đã đọc",
   "No unread articles": "Không có bài viết chưa đọc",
   "Create download rule": "Tạo quy tắc tải xuống",
-  "The sort order is saved too.": "Thứ tự sắp xếp cũng được lưu."
+  "The sort order is saved too.": "Thứ tự sắp xếp cũng được lưu.",
+  "Extra details on each card.": "Thông tin bổ sung trên mỗi thẻ."
 }

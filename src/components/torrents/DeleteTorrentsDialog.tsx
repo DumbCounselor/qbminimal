@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import { Clock, Lock, LockOpen, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { CheckField } from '@/components/CheckField'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -84,8 +84,7 @@ export function DeleteTorrentsDialog({ torrents, open, onOpenChange, onConfirm, 
         </DialogHeader>
         <TorrentNames torrents={torrents} />
         <div className="flex items-center gap-1">
-          <Checkbox id="delete-files" checked={withFiles} onCheckedChange={(checked) => changeFiles(checked === true)} />
-          <label htmlFor="delete-files" className="ps-1 text-sm font-medium">{t('Also delete the downloaded files')}</label>
+          <CheckField id="delete-files" className="leading-normal font-medium" label={t('Also delete the downloaded files')} checked={withFiles} onChange={changeFiles} />
           <Button
             type="button"
             variant="ghost"
@@ -101,10 +100,7 @@ export function DeleteTorrentsDialog({ torrents, open, onOpenChange, onConfirm, 
         </div>
         {schedulable && (
           <div className="space-y-3">
-            <div className="flex items-center gap-1">
-              <Checkbox id="delete-later" checked={later} onCheckedChange={(checked) => setLater(checked === true)} />
-              <label htmlFor="delete-later" className="ps-1 text-sm font-medium">{t('Delete later')}</label>
-            </div>
+            <CheckField id="delete-later" className="leading-normal font-medium" label={t('Delete later')} checked={later} onChange={setLater} />
             {later && (
               <>
                 {/* Enter accepts, as anywhere else in the dialog. */}

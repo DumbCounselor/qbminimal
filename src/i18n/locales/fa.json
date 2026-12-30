@@ -1556,7 +1556,6 @@
   "Show passkeys": "نمایش passkeyها",
   "Go to the menu, the filters, the torrents or the details": "رفتن به منو، فیلترها، تورنت‌ها یا جزئیات",
   "Card fields": "فیلدهای کارت‌ها",
-  "What each card shows besides its name, status and progress.": "آنچه هر کارت در کنار نام، وضعیت و پیشرفت نشان می‌دهد.",
   "Go through a page's fields, buttons and lists": "رفتن میان فیلدها، دکمه‌ها و فهرست‌های صفحه",
   "Make a table's column narrower or wider, on its title": "باریک‌تر یا پهن‌تر کردن ستون جدول، روی عنوان آن",
   "Selected articles": "مقاله‌های انتخاب‌شده",
@@ -1565,5 +1564,6 @@
   "Mark as read": "علامت‌گذاری به‌عنوان خوانده‌شده",
   "No unread articles": "مقاله خوانده‌نشده‌ای نیست",
   "Create download rule": "ایجاد قانون دانلود",
-  "The sort order is saved too.": "ترتیب مرتب‌سازی هم ذخیره می‌شود."
+  "The sort order is saved too.": "ترتیب مرتب‌سازی هم ذخیره می‌شود.",
+  "Extra details on each card.": "جزئیات بیشتر روی هر کارت."
 }

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { setLanguage } from '@/i18n'
 import { setCatalogForTests } from '@/i18n'
-import { formatBytes, formatCount, formatDateTime, formatDuration, formatShortTime, fromKiB, percentOf, shortName, wholePercent } from './format'
+import { formatBytes, formatCount, formatDateTime, formatDuration, formatMicroseconds, formatShortTime, fromKiB, percentOf, shortName, wholePercent } from './format'
 
 it('shows a dash for a time that is unset or impossible', () => {
   for (const seconds of [undefined, 0, -1, 9e15]) expect(formatDateTime(seconds)).toBe('-')
@@ -39,6 +39,10 @@ it('separates thousands as the app\'s language does, with the same digits everyw
   await setLanguage('fa')
   expect(formatCount(12)).toBe('12')
   await setLanguage('en')
+})
+
+it('gives a wait in microseconds in the unit that reads best', () => {
+  expect([0, 850, 12_480, 999_960, 1_400_000].map(formatMicroseconds)).toEqual(['0 µs', '850 µs', '12.5 ms', '1 s', '1.4 s'])
 })
 
 describe('formatDuration', () => {

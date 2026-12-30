@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Activity, Database, Gauge, Globe, HardDrive, History, Network, Rabbit, Turtle, Layers, type LucideIcon } from 'lucide-react'
+import { ArrowDownUp, Database, Gauge, Globe, HardDrive, Network, Rabbit, Turtle, Layers, Users, type LucideIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/PageHeader'
@@ -10,8 +10,9 @@ import { usePreferences, useTorrents, useTrackerMap, useTransferInfo } from '@/h
 import { toast, reportFailure } from '@/hooks/use-toast'
 import { qbitClient } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { formatBytes, formatCount, formatDuration } from '@/lib/format'
+import { formatBytes, formatCount, formatDuration, formatMicroseconds, formatRatio } from '@/lib/format'
 import { SpeedChart } from './SpeedChart'
+import type { ServerState } from '@/lib/mainData'
 import { torrentOverview } from '@/lib/torrentOverview'
 import { CONNECTION_LABELS } from '@/lib/statusNotes'
 import { t } from '@/i18n'
@@ -21,13 +22,13 @@ const size = (bytes: number | undefined) => (bytes === undefined ? '-' : formatB
 const count = (value: number | undefined) => (value === undefined ? '-' : formatCount(value))
 const limit = (bytes: number | undefined) => (bytes === undefined ? '-' : bytes > 0 ? `${formatBytes(bytes)}/s` : t('Unlimited'))
 
-function Fact({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
+function Fact({ icon, label, value, className }: { icon: ReactNode; label: string; value: string; className?: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-2 rounded-md bg-muted/60 px-3 py-2">
+    <div className={cn('flex min-w-0 items-center gap-2 rounded-md bg-muted/60 px-3 py-2', className)}>
       <span className="shrink-0 text-muted-foreground">{icon}</span>
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="truncate text-sm tabular-nums" title={value}>{value}</p>
+        <p className="text-sm wrap-anywhere tabular-nums">{value}</p>
       </div>
     </div>
   )
@@ -109,6 +110,39 @@ export function StatisticsDialog({ open, onOpenChange }: { open: boolean; onOpen
   )
 }
 
+// What this session and all of them moved, beside each other to compare.
+function TransferTotals({ state }: { state: ServerState }) {
+  const { dl_info_data: down, up_info_data: up } = state
+  const sessionRatio = down === undefined || up === undefined || (!down && !up) ? '-' : formatRatio(down ? up / down : Infinity)
+  const rows: [string, string, string][] = [
+    [t('Downloaded'), size(down), size(state.alltime_dl)],
+    [t('Uploaded'), size(up), size(state.alltime_ul)],
+    [t('Ratio'), sessionRatio, state.global_ratio ?? '-'],
+    // qBittorrent counts it for the session only.
+    [t('Wasted'), size(state.total_wasted_session), '-'],
+  ]
+  return (
+    <table className="w-full text-sm">
+      <thead className="text-xs text-muted-foreground">
+        <tr className="*:pb-1 *:align-bottom *:font-medium">
+          <th scope="col" className="text-start"><span className="flex items-center gap-1.5"><ArrowDownUp className="size-3.5 shrink-0" />{t('Transfer')}</span></th>
+          <th scope="col" className="ps-4 text-end">{t('This session')}</th>
+          <th scope="col" className="ps-4 text-end">{t('All time')}</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y">
+        {rows.filter(([, session, all]) => session !== '-' || all !== '-').map(([label, session, all]) => (
+          <tr key={label} className="*:py-1.5">
+            <th scope="row" className="text-start font-normal text-muted-foreground">{label}</th>
+            <td className="ps-4 text-end whitespace-nowrap tabular-nums">{session}</td>
+            <td className="ps-4 text-end whitespace-nowrap tabular-nums">{all}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function Statistics() {
   const { data: state } = useTransferInfo()
   const { data: torrents } = useTorrents()
@@ -126,25 +160,6 @@ function Statistics() {
       ],
     },
     {
-      title: t('All time'),
-      icon: History,
-      rows: [
-        [t('Downloaded'), size(state.alltime_dl)],
-        [t('Uploaded'), size(state.alltime_ul)],
-        [t('Ratio'), state.global_ratio ?? '-'],
-      ],
-    },
-    {
-      title: t('This session'),
-      icon: Activity,
-      rows: [
-        [t('Downloaded'), size(state.dl_info_data)],
-        [t('Uploaded'), size(state.up_info_data)],
-        [t('Wasted'), size(state.total_wasted_session)],
-        [t('Connected peers'), count(state.total_peer_connections)],
-      ],
-    },
-    {
       title: t('Cache and disk'),
       icon: Database,
       rows: [
@@ -153,7 +168,8 @@ function Statistics() {
         [t('Write cache overload'), state.write_cache_overload !== undefined ? `${state.write_cache_overload}%` : '-'],
         [t('Total buffer size'), size(state.total_buffers_size)],
         [t('Queued disk jobs'), count(state.queued_io_jobs)],
-        [t('Average time in queue'), state.average_time_queue === undefined ? '-' : `${state.average_time_queue} ms`],
+        // In microseconds, though qBittorrent up to 5.2 calls them ms.
+        [t('Average time in queue'), state.average_time_queue === undefined ? '-' : formatMicroseconds(state.average_time_queue)],
         [t('Total queued size'), size(state.total_queued_size)],
       ],
     },
@@ -224,30 +240,44 @@ function Statistics() {
               </div>
             </section>
 
-            {/* The node count needs little room, each address the rest; IPv4 and IPv6 apart. */}
-            <div className="flex flex-wrap gap-2 *:min-w-0">
-              <Fact icon={<Network className="size-4" />} label={t('DHT nodes')} value={count(state.dht_nodes)} />
-              {state.last_external_address_v4 && <div className="flex-1 basis-40"><Fact icon={<Globe className="size-4" />} label={t('External address (IPv4)')} value={state.last_external_address_v4} /></div>}
-              {state.last_external_address_v6 && <div className="flex-1 basis-56"><Fact icon={<Globe className="size-4" />} label={t('External address (IPv6)')} value={state.last_external_address_v6} /></div>}
+            {/* As far below the limits as those are apart. Equal boxes that fill each row. With little room an address takes a row of its own; with
+                both addresses there are two rows, as an IPv6 one is long. */}
+            <div className="@container -mt-2">
+              <div className={cn('grid grid-cols-2 gap-2 *:min-w-0', !state.last_external_address_v4 !== !state.last_external_address_v6 && '@lg:grid-cols-3')}>
+                <Fact icon={<Network className="size-4" />} label={t('DHT nodes')} value={count(state.dht_nodes)} />
+                <Fact icon={<Users className="size-4" />} label={t('Connected peers')} value={count(state.total_peer_connections)} />
+                {state.last_external_address_v4 && <Fact className="col-span-2 @lg:col-span-1" icon={<Globe className="size-4" />} label={t('External address (IPv4)')} value={state.last_external_address_v4} />}
+                {state.last_external_address_v6 && <Fact className="col-span-2 @lg:col-span-1" icon={<Globe className="size-4" />} label={t('External address (IPv6)')} value={state.last_external_address_v6} />}
+              </div>
             </div>
 
-            {groups.map(group => (
+            {/* On wide screens beside each other, so a value stays near its name. */}
+            <div className="@container">
+            <div className="grid gap-x-10 gap-y-4 @2xl:grid-cols-2">
+            {[groups.filter(group => group.icon !== Layers), groups.filter(group => group.icon === Layers)].map((column, side) => (
+            <div key={side} className="min-w-0 space-y-4">
+            {side === 0 && <TransferTotals state={state} />}
+            {column.map(group => (
               <section key={group.title}>
                 <h3 className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><group.icon className="size-3.5" />{group.title}</h3>
                 <dl className="divide-y text-sm">
                   {group.rows.map(([label, value], index) => (
                     <div key={index} className="flex justify-between gap-4 py-1.5">
-                      {/* A torrent's or tracker's name can be long, so it's cut short; the value never is. */}
-                      <dt className="min-w-0 truncate text-muted-foreground" title={label}>{label}</dt>
+                      {/* A long name wraps; the value never does. */}
+                      <dt className="min-w-0 wrap-break-word text-muted-foreground">{label}</dt>
                       <dd className="shrink-0 text-end tabular-nums">{value}</dd>
                     </div>
                   ))}
                 </dl>
               </section>
             ))}
+            </div>
+            ))}
+            </div>
+            </div>
 
-            {state.average_time_queue !== undefined && state.average_time_queue > 5000 && (
-              <p className="text-xs text-amber-600">{t('Disk jobs are waiting {time} on average, so the disk may be slowing transfers.', { time: formatDuration(state.average_time_queue / 1000) })}</p>
+            {state.average_time_queue !== undefined && state.average_time_queue > 1_000_000 && (
+              <p className="text-xs text-amber-600">{t('Disk jobs are waiting {time} on average, so the disk may be slowing transfers.', { time: formatMicroseconds(state.average_time_queue) })}</p>
             )}
           </>
         )}

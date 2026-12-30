@@ -1556,7 +1556,6 @@
   "Show passkeys": "הצגת passkeys",
   "Go to the menu, the filters, the torrents or the details": "מעבר לתפריט, למסננים, לטורנטים או לפרטים",
   "Card fields": "שדות הכרטיסים",
-  "What each card shows besides its name, status and progress.": "מה כל כרטיס מציג מלבד השם, המצב וההתקדמות.",
   "Go through a page's fields, buttons and lists": "מעבר בין השדות, הכפתורים והרשימות בדף",
   "Make a table's column narrower or wider, on its title": "הצרה או הרחבה של עמודה בטבלה, על הכותרת שלה",
   "Selected articles": "מאמרים שנבחרו",
@@ -1565,5 +1564,6 @@
   "Mark as read": "סימון כנקרא",
   "No unread articles": "אין מאמרים שלא נקראו",
   "Create download rule": "יצירת כלל הורדה",
-  "The sort order is saved too.": "גם סדר המיון נשמר."
+  "The sort order is saved too.": "גם סדר המיון נשמר.",
+  "Extra details on each card.": "פרטים נוספים בכל כרטיס."
 }

@@ -1556,7 +1556,6 @@
   "Show passkeys": "Показати passkey",
   "Go to the menu, the filters, the torrents or the details": "Перейти до меню, фільтрів, торентів або відомостей",
   "Card fields": "Поля карток",
-  "What each card shows besides its name, status and progress.": "Що показує кожна картка, крім назви, стану та прогресу.",
   "Go through a page's fields, buttons and lists": "Перехід по полях, кнопках і списках сторінки",
   "Make a table's column narrower or wider, on its title": "Звузити або розширити стовпець таблиці, на його заголовку",
   "Selected articles": "Вибрані статті",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Позначити як прочитане",
   "No unread articles": "Немає непрочитаних статей",
   "Create download rule": "Створити правило завантаження",
-  "The sort order is saved too.": "Порядок сортування теж зберігається."
+  "The sort order is saved too.": "Порядок сортування теж зберігається.",
+  "Extra details on each card.": "Додаткові відомості на кожній картці."
 }

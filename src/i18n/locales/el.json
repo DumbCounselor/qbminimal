@@ -1556,7 +1556,6 @@
   "Show passkeys": "Εμφάνιση των passkey",
   "Go to the menu, the filters, the torrents or the details": "Μετάβαση στο μενού, τα φίλτρα, τα torrent ή τις λεπτομέρειες",
   "Card fields": "Πεδία καρτών",
-  "What each card shows besides its name, status and progress.": "Τι δείχνει κάθε κάρτα εκτός από όνομα, κατάσταση και πρόοδο.",
   "Go through a page's fields, buttons and lists": "Μετακίνηση στα πεδία, τα κουμπιά και τις λίστες μιας σελίδας",
   "Make a table's column narrower or wider, on its title": "Στένεμα ή φάρδεμα μιας στήλης του πίνακα, στον τίτλο της",
   "Selected articles": "Επιλεγμένα άρθρα",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Σήμανση ως αναγνωσμένου",
   "No unread articles": "Κανένα μη αναγνωσμένο άρθρο",
   "Create download rule": "Δημιουργία κανόνα λήψης",
-  "The sort order is saved too.": "Αποθηκεύεται και η σειρά ταξινόμησης."
+  "The sort order is saved too.": "Αποθηκεύεται και η σειρά ταξινόμησης.",
+  "Extra details on each card.": "Επιπλέον στοιχεία σε κάθε κάρτα."
 }

@@ -1556,7 +1556,6 @@
   "Show passkeys": "Mostra le passkey",
   "Go to the menu, the filters, the torrents or the details": "Vai al menu, ai filtri, ai torrent o ai dettagli",
   "Card fields": "Campi delle schede",
-  "What each card shows besides its name, status and progress.": "Cosa mostra ogni scheda oltre a nome, stato e avanzamento.",
   "Go through a page's fields, buttons and lists": "Scorri i campi, i pulsanti e gli elenchi di una pagina",
   "Make a table's column narrower or wider, on its title": "Restringi o allarga una colonna della tabella, sul suo titolo",
   "Selected articles": "Articoli selezionati",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Segna come letto",
   "No unread articles": "Nessun articolo non letto",
   "Create download rule": "Crea regola di download",
-  "The sort order is saved too.": "Viene salvato anche l'ordinamento."
+  "The sort order is saved too.": "Viene salvato anche l'ordinamento.",
+  "Extra details on each card.": "Dettagli aggiuntivi su ogni scheda."
 }

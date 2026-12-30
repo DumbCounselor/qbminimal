@@ -1556,7 +1556,6 @@
   "Show passkeys": "Passkey'leri göster",
   "Go to the menu, the filters, the torrents or the details": "Menüye, süzgeçlere, torrentlere veya ayrıntılara git",
   "Card fields": "Kart alanları",
-  "What each card shows besides its name, status and progress.": "Her kartın ad, durum ve ilerleme dışında gösterdikleri.",
   "Go through a page's fields, buttons and lists": "Bir sayfanın alanları, düğmeleri ve listeleri arasında gezin",
   "Make a table's column narrower or wider, on its title": "Tablo sütununu daralt veya genişlet, başlığının üzerindeyken",
   "Selected articles": "Seçili makaleler",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Okundu olarak işaretle",
   "No unread articles": "Okunmamış makale yok",
   "Create download rule": "İndirme kuralı oluştur",
-  "The sort order is saved too.": "Sıralama düzeni de kaydedilir."
+  "The sort order is saved too.": "Sıralama düzeni de kaydedilir.",
+  "Extra details on each card.": "Her kartta ek ayrıntılar."
 }

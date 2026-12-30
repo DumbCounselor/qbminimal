@@ -13,6 +13,8 @@ import { SearchInput } from '@/components/SearchInput'
 import { LogBadge, LogEntryDialog, type LogRow } from '@/components/logs/LogEntryDialog'
 import { textWidth } from '@/components/TableColumns'
 import { useLogs, usePeerLog, useTorrents } from '@/hooks/useApi'
+import { useGrowingList } from '@/hooks/useGrowingList'
+import { useRemembered } from '@/hooks/useRemembered'
 import { disguiseText, useIncognito } from '@/lib/incognito'
 import { t } from '@/i18n'
 import { parseLogMessage, type ParsedLogMessage } from '@/lib/logDetails'
@@ -49,9 +51,6 @@ const DEFAULT_SHOWN: Shown = { normal: true, info: true, warning: true, critical
 // Every level is loaded, so each one's count shows even while it's hidden; the filter only
 // chooses what's listed.
 const ALL_LEVELS = { normal: true, info: true, warning: true, critical: true }
-
-// Newest first, and only this many, so a long session stays quick to show.
-const MAX_ROWS = 500
 
 // What each entry's message says, read once: the log only grows, and the entries held stay the same.
 const parsedLogs = new WeakMap<LogEntry, ParsedLogMessage>()
@@ -125,13 +124,17 @@ function useNewEntries(scroller: RefObject<HTMLElement | null>, latest: (number 
     anchor.current = null
     if (!box || box.scrollTop <= 0) return
     const edge = box.getBoundingClientRect().top
-    for (const row of box.querySelectorAll<HTMLElement>('[data-log-key]')) {
-      const rect = row.getBoundingClientRect()
-      if (rect.bottom > edge) {
-        anchor.current = { key: row.dataset.logKey!, top: rect.top }
-        return
-      }
+    // Halving the list each time, as thousands of rows can be drawn by the end of a long log.
+    const drawn = box.querySelectorAll<HTMLElement>('[data-log-key]')
+    let from = 0
+    let to = drawn.length
+    while (from < to) {
+      const middle = (from + to) >> 1
+      if (drawn[middle].getBoundingClientRect().bottom > edge) to = middle
+      else from = middle + 1
     }
+    const row = drawn[from]
+    if (row) anchor.current = { key: row.dataset.logKey!, top: row.getBoundingClientRect().top }
   }
 
   useLayoutEffect(() => {
@@ -171,12 +174,14 @@ function Message({ row }: { row: LogRow }) {
 // A table on wide screens and a compact list on phones, from the same rows: time and badge on one
 // line, the message below. The column titles stay while the entries scroll below them. A row
 // opens the entry on its own.
-function LogWindow({ rows, note, latest, autoScroll, onOpen }: { rows: LogRow[]; note: ReactNode; latest: (number | undefined)[]; autoScroll: boolean; onOpen: (row: LogRow) => void }) {
+function LogWindow({ rows, restart, note, latest, autoScroll, onOpen }: { rows: LogRow[]; restart: string; note: ReactNode; latest: (number | undefined)[]; autoScroll: boolean; onOpen: (row: LogRow) => void }) {
   const box = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
   const size = useFitToScreen(box)
   const onScroll = useNewEntries(scroller, latest, autoScroll)
   const levelColumn = useMemo(() => levelWidth(), [])
+  // A long log draws its next entries as the end comes near.
+  const growing = useGrowingList(rows, restart)
   return (
     // Columns with titles wherever the list has room for them, as on wide screens: it follows its
     // own width, so a tablet or a phone on its side gets them too.
@@ -189,9 +194,10 @@ function LogWindow({ rows, note, latest, autoScroll, onOpen }: { rows: LogRow[];
             <span className="min-w-0 flex-1">{t('Message')}</span>
           </div>
           {/* The browser's own scroll anchoring is left out, as useNewEntries keeps the rows in place. */}
-          <div ref={scroller} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]">
+          {/* Another search or filter starts at the top. */}
+          <div key={restart} ref={scroller} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto [overflow-anchor:none]">
             <ul className="list-lines">
-              {rows.map(row => (
+              {growing.shown.map(row => (
                 <li key={row.key} data-log-key={row.key}>
                   <button type="button" onClick={() => onOpen(row)} className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 px-2 py-2 @lg:gap-x-3 text-start hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring @lg:flex-nowrap @lg:items-start">
                     {/* Columns under the titles where they fit; elsewhere the level follows the time closely. */}
@@ -202,6 +208,7 @@ function LogWindow({ rows, note, latest, autoScroll, onOpen }: { rows: LogRow[];
                 </li>
               ))}
             </ul>
+            {growing.endMarker}
           </div>
         </>
       )}
@@ -281,8 +288,8 @@ const Note = ({ children }: { children: string }) => <p className="py-8 text-cen
 const newestId = (entries: { id: number }[] | undefined) => entries?.length ? Math.max(...entries.map(entry => entry.id)) : undefined
 
 export function LogsView() {
-  const [shown, setShown] = useState<Shown>(DEFAULT_SHOWN)
-  const [search, setSearch] = useState('')
+  const [shown, setShown] = useRemembered<Shown>('logs.shown', DEFAULT_SHOWN)
+  const [search, setSearch] = useRemembered('logs.search', '')
   const [open, setOpen] = useState<LogRow | null>(null)
   const main = useLogs(ALL_LEVELS)
   // Only loaded while its entries are shown.
@@ -339,7 +346,7 @@ export function LogsView() {
       }
     }
     // Same second: the general log's entries before the peers', then the later id first.
-    return all.sort((a, b) => b.timestamp - a.timestamp || Number(a.key[0] === 'p') - Number(b.key[0] === 'p') || b.id - a.id).slice(0, MAX_ROWS)
+    return all.sort((a, b) => b.timestamp - a.timestamp || Number(a.key[0] === 'p') - Number(b.key[0] === 'p') || b.id - a.id)
   }, [mainRows, peers.data, search, shown, hidden])
 
   // Counts of every level's entries, before the search and whether or not the level is shown.
@@ -389,6 +396,7 @@ export function LogsView() {
           </div>
           <LogWindow
             rows={rows}
+            restart={JSON.stringify([search, shown])}
             latest={[newestId(main.data), shown.peers ? newestId(peers.data) : undefined]}
             autoScroll={autoScroll}
             onOpen={setOpen}

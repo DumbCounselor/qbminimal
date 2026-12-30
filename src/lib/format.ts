@@ -33,6 +33,13 @@ export function formatDuration(seconds: number | undefined): string {
   return parts.length ? parts.join(' ') : '0s'
 }
 
+// A short wait given in microseconds, like 850 µs, 12.5 ms or 1.4 s.
+export function formatMicroseconds(us: number): string {
+  if (us < 1000) return `${Math.round(us)} µs`
+  // From where one decimal would round it up to 1000 ms.
+  return us < 999_950 ? `${Number((us / 1000).toFixed(1))} ms` : `${Number((us / 1e6).toFixed(1))} s`
+}
+
 // Compact local date and time, like 2026-11-06 09:41. Unset times (0 or less) show as '-'.
 export function formatDateTime(seconds: number | undefined): string {
   if (!seconds || seconds <= 0) return '-'

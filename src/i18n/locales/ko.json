@@ -1556,7 +1556,6 @@
   "Show passkeys": "passkey 표시",
   "Go to the menu, the filters, the torrents or the details": "메뉴, 필터, 토렌트 또는 세부 정보로 이동",
   "Card fields": "카드 항목",
-  "What each card shows besides its name, status and progress.": "이름, 상태, 진행률 외에 각 카드에 표시할 내용입니다.",
   "Go through a page's fields, buttons and lists": "페이지의 입력란, 버튼, 목록 사이를 이동",
   "Make a table's column narrower or wider, on its title": "표의 열 너비를 좁히거나 넓히기(열 제목에서)",
   "Selected articles": "선택한 글",
@@ -1565,5 +1564,6 @@
   "Mark as read": "읽음으로 표시",
   "No unread articles": "읽지 않은 글 없음",
   "Create download rule": "다운로드 규칙 만들기",
-  "The sort order is saved too.": "정렬 순서도 저장됩니다."
+  "The sort order is saved too.": "정렬 순서도 저장됩니다.",
+  "Extra details on each card.": "각 카드에 표시할 추가 정보입니다."
 }

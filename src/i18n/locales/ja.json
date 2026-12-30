@@ -1556,7 +1556,6 @@
   "Show passkeys": "passkey を表示",
   "Go to the menu, the filters, the torrents or the details": "メニュー、フィルター、Torrent、詳細に移動",
   "Card fields": "カードの項目",
-  "What each card shows besides its name, status and progress.": "名前、状態、進捗のほかに各カードに表示する内容。",
   "Go through a page's fields, buttons and lists": "ページ内の入力欄、ボタン、リストを移動",
   "Make a table's column narrower or wider, on its title": "表の列の幅を狭く、または広くする(列の見出しで)",
   "Selected articles": "選択した記事",
@@ -1565,5 +1564,6 @@
   "Mark as read": "既読にする",
   "No unread articles": "未読の記事はありません",
   "Create download rule": "ダウンロードのルールを作成",
-  "The sort order is saved too.": "並び順も保存されます。"
+  "The sort order is saved too.": "並び順も保存されます。",
+  "Extra details on each card.": "各カードに表示する追加情報。"
 }

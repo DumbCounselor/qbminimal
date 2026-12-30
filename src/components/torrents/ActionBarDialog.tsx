@@ -1,8 +1,7 @@
 import { ArrowDown, ArrowUp } from 'lucide-react'
-import { Checkbox } from '@/components/ui/checkbox'
+import { CheckField } from '@/components/CheckField'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { DEFAULT_BAR_ACTIONS, toggleBarAction, type BarKind } from '@/lib/actionBar'
 import type { MenuEntry, MenuGroup } from './bulkActions'
 import { toast } from '@/hooks/use-toast'
@@ -10,15 +9,13 @@ import { t } from '@/i18n'
 
 // One action with its checkbox; pinned ones also have arrows to move them along the bar.
 function ActionRow({ entry, checked, onToggle, onMove }: { entry: MenuEntry; checked: boolean; onToggle: () => void; onMove?: { up?: () => void; down?: () => void } }) {
-  const id = `bar-action-${entry.id}`
   const Icon = entry.icon
   return (
     <div className="flex min-h-7 items-center gap-2">
-      <Checkbox id={id} checked={checked} onCheckedChange={onToggle} />
-      <Label htmlFor={id} className="flex min-w-0 flex-1 items-center gap-2 font-normal">
+      <CheckField id={`bar-action-${entry.id}`} className="min-h-7 flex-1" checked={checked} onChange={onToggle} label={<>
         {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
-        <span className="truncate">{entry.label}</span>
-      </Label>
+        <span className="truncate leading-normal">{entry.label}</span>
+      </>} />
       {onMove && (
         <span className="flex shrink-0 gap-1">
           <Button type="button" variant="ghost" size="icon" className="size-7" aria-label={`${entry.label}: ${t('Move up')}`} title={t('Move up')} disabled={!onMove.up} onClick={onMove.up}><ArrowUp className="size-3.5" /></Button>

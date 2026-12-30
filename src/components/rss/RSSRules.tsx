@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Download, Plus, Save, Trash2, Upload } from 'lucide-react'
 import { BrowseButton } from '@/components/BrowseButton'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { CheckField } from '@/components/CheckField'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -337,10 +337,7 @@ export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | 
                 <Input id="rule-episodes" className="[font-feature-settings:'calt'_0]" placeholder="1x2;8-15;30-;" value={editing.rule.episodeFilter ?? ''} onChange={(e) => update({ episodeFilter: e.target.value })} />
                 <p className="text-xs text-muted-foreground [font-feature-settings:'calt'_0]">{EPISODE_HELP()}</p>
               </div>
-              <div className="flex items-center gap-2">
-                <Checkbox id="rule-smart" checked={!!editing.rule.smartFilter} onCheckedChange={(checked) => update({ smartFilter: !!checked })} />
-                <Label htmlFor="rule-smart">{t('Smart episode filter: skip episodes already added')}</Label>
-              </div>
+              <CheckField id="rule-smart" className="font-medium" label={t('Smart episode filter: skip episodes already added')} checked={!!editing.rule.smartFilter} onChange={(smartFilter) => update({ smartFilter })} />
               <div className="space-y-1">
                 <Label htmlFor="rule-ignore">{t('After a match, ignore new ones for (days, 0 = never)')}</Label>
                 <Input id="rule-ignore" type="number" min={0} step={1} value={editing.rule.ignoreDays ?? 0} onChange={(e) => update({ ignoreDays: Math.max(0, Math.floor(Number(e.target.value) || 0)) })} />
@@ -365,36 +362,27 @@ export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | 
                 </div>
                 {editing.adding.shareLimits.mode === 'custom' && <ShareLimitDetails idPrefix="rule-share" form={editing.adding.shareLimits} onChange={(shareLimits) => updateAdding({ shareLimits })} supportsAction={limitAction} warnings={{}} roomy />}
               </div>
-              <div className="flex items-center gap-2">
-                <Checkbox id="rule-regex" checked={editing.rule.useRegex} onCheckedChange={(checked) => update({ useRegex: !!checked })} />
-                <Label htmlFor="rule-regex">{t('Use regular expressions')}</Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Checkbox id="rule-enabled" checked={editing.rule.enabled} onCheckedChange={(checked) => update({ enabled: !!checked })} />
-                <Label htmlFor="rule-enabled">{t('Rule is on')}</Label>
-              </div>
+              <CheckField id="rule-regex" className="font-medium" label={t('Use regular expressions')} checked={editing.rule.useRegex} onChange={(useRegex) => update({ useRegex })} />
+              <CheckField id="rule-enabled" className="font-medium" label={t('Rule is on')} checked={editing.rule.enabled} onChange={(enabled) => update({ enabled })} />
               <fieldset className="space-y-1">
                 <legend className="text-sm font-medium">{t('Feeds')}</legend>
                 {feeds.length === 0 && <p className="text-xs text-muted-foreground">{feedsData ? t('Add a feed first, so this rule has something to match.') : feedsFailed ? t('Couldn\'t load RSS') : t('Loading...')}</p>}
                 {feeds.length > 1 && (
-                  <div className="relative flex items-center gap-2">
-                    <Checkbox id="rule-all-feeds" checked={chosenFeeds === 0 ? false : chosenFeeds === feeds.length ? true : 'indeterminate'} onCheckedChange={toggleAllFeeds} />
-                    <Label htmlFor="rule-all-feeds">{t('All feeds')}</Label>
-                  </div>
+                  <CheckField id="rule-all-feeds" className="font-medium" label={t('All feeds')} checked={chosenFeeds === 0 ? false : chosenFeeds === feeds.length ? true : 'indeterminate'} onChange={toggleAllFeeds} />
                 )}
                 {feeds.map(feed => (
-                  <div key={feed.uid} className="flex items-center gap-2">
-                    <Checkbox
-                      id={`rule-feed-${feed.uid}`}
-                      checked={editing.rule.affectedFeeds.includes(feed.url)}
-                      onCheckedChange={(checked) => update({
-                        affectedFeeds: checked
-                          ? [...editing.rule.affectedFeeds, feed.url]
-                          : editing.rule.affectedFeeds.filter(url => url !== feed.url),
-                      })}
-                    />
-                    <Label htmlFor={`rule-feed-${feed.uid}`} className="min-w-0 truncate">{feed.title}</Label>
-                  </div>
+                  <CheckField
+                    key={feed.uid}
+                    id={`rule-feed-${feed.uid}`}
+                    className="font-medium"
+                    label={<span className="truncate">{feed.title}</span>}
+                    checked={editing.rule.affectedFeeds.includes(feed.url)}
+                    onChange={(checked) => update({
+                      affectedFeeds: checked
+                        ? [...editing.rule.affectedFeeds, feed.url]
+                        : editing.rule.affectedFeeds.filter(url => url !== feed.url),
+                    })}
+                  />
                 ))}
               </fieldset>
               <DialogFooter>

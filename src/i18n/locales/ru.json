@@ -1556,7 +1556,6 @@
   "Show passkeys": "Показать passkey",
   "Go to the menu, the filters, the torrents or the details": "Перейти к меню, фильтрам, торрентам или сведениям",
   "Card fields": "Поля карточек",
-  "What each card shows besides its name, status and progress.": "Что показывает каждая карточка, кроме имени, состояния и прогресса.",
   "Go through a page's fields, buttons and lists": "Переход по полям, кнопкам и спискам страницы",
   "Make a table's column narrower or wider, on its title": "Сузить или расширить столбец таблицы, на его заголовке",
   "Selected articles": "Выбранные статьи",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Отметить как прочитанное",
   "No unread articles": "Нет непрочитанных статей",
   "Create download rule": "Создать правило загрузки",
-  "The sort order is saved too.": "Порядок сортировки тоже сохраняется."
+  "The sort order is saved too.": "Порядок сортировки тоже сохраняется.",
+  "Extra details on each card.": "Дополнительные сведения на каждой карточке."
 }

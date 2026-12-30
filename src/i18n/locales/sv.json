@@ -1556,7 +1556,6 @@
   "Show passkeys": "Visa passkeys",
   "Go to the menu, the filters, the torrents or the details": "Gå till menyn, filtren, torrenterna eller detaljerna",
   "Card fields": "Fält på korten",
-  "What each card shows besides its name, status and progress.": "Vad varje kort visar utöver namn, status och framsteg.",
   "Go through a page's fields, buttons and lists": "Gå genom en sidas fält, knappar och listor",
   "Make a table's column narrower or wider, on its title": "Gör en tabellkolumn smalare eller bredare, på dess rubrik",
   "Selected articles": "Markerade artiklar",
@@ -1565,5 +1564,6 @@
   "Mark as read": "Markera som läst",
   "No unread articles": "Inga olästa artiklar",
   "Create download rule": "Skapa nedladdningsregel",
-  "The sort order is saved too.": "Sorteringen sparas också."
+  "The sort order is saved too.": "Sorteringen sparas också.",
+  "Extra details on each card.": "Extra uppgifter på varje kort."
 }
