@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Clock, HardDrive, Users } from 'lucide
 import { Checkbox } from '@/components/ui/checkbox'
 import { formatBytes, formatRatio, wholePercent } from '@/lib/format'
 import { getStateIcon } from '@/lib/stateIcons'
+import { QueuePosition } from './QueuePosition'
 import { DOWN_SPEED_COLOR, formatEta, getStateIconStyle, getStateLabel, getStatePill, UP_SPEED_COLOR, peerPair as pair } from '@/lib/torrentState'
 import { cn } from '@/lib/utils'
 import type { RowProps } from '@/hooks/useRowPress'
@@ -115,6 +116,7 @@ const TorrentCard = memo(function TorrentCard({ torrent, fields, isSelected, isO
             {/* Long ones end in dots on a small phone with large text. */}
             <span className="truncate">{getStateLabel(torrent.state)}</span>
           </span>
+          <QueuePosition torrent={torrent} />
         </div>
         {/* One line of facts, each with an icon. Hovering or a screen reader gives the words. */}
         {/* One line, packed from the start with one even gap: 12px where there's room, down to 2px.

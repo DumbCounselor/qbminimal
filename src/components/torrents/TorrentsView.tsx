@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useEffectEvent, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type ReactElement } from 'react'
+import { useCallback, useDeferredValue, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent, type ReactElement } from 'react'
 import { Button } from '@/components/ui/button'
 import { Pause, Play, Plus, Trash2 } from 'lucide-react'
 import { isStartable, isStoppedState } from '@/lib/torrentState'
@@ -152,6 +152,8 @@ export function TorrentsView() {
   const barActions = allBarActions[barKind]
   const [barDialogOpen, setBarDialogOpen] = useState(false)
   const [cardFields, setCardFields] = useState(loadCardFields)
+  // The cards follow once there's time, so ticking several fields quickly isn't held up by drawing them.
+  const shownCardFields = useDeferredValue(cardFields)
   const [cardFieldsOpen, setCardFieldsOpen] = useState(false)
   const changeBarActions = (ids: string[]) => {
     setAllBarActions(current => ({ ...current, [barKind]: ids }))
@@ -559,7 +561,7 @@ export function TorrentsView() {
           <div className={cn('relative mb-[var(--toolbar-room,0px)] frame:-m-1 frame:min-h-0 frame:overflow-y-auto frame:p-1 frame:pb-2 frame:[clip-path:inset(0_0_4px_0)]', wide && detailsTorrent && 'frame:pb-[calc(0.5rem+var(--radius-xl))]')}>
             <TorrentCards
               torrents={rows}
-              fields={cardFields}
+              fields={shownCardFields}
               selected={selection.selected}
               showCheckboxes={mouse || count > 0}
               onToggle={toggleBox}

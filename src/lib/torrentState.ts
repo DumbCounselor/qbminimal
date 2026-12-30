@@ -7,6 +7,9 @@ export const isStoppedState = (state: string): boolean => /^(paused|stopped)/.te
 // What starting changes: stopped torrents, and failed ones, which qBittorrent then tries again.
 export const isStartable = (state: string): boolean => isStoppedState(state) || state === 'error' || state === 'missingFiles'
 
+// Waiting for its turn, with a place in the queue.
+export const isQueued = (state: string): boolean => state === 'queuedDL' || state === 'queuedUP'
+
 // Queued and checking torrents don't contact trackers either, and qBittorrent ignores the request.
 export const isReannounceable = (state: string): boolean => !isStoppedState(state) && !/^(queued|checking)/.test(state)
 

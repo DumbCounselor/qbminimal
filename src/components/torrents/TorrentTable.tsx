@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import { columnWidth, DEFAULT_COLUMN_LAYOUT, getColumn, isDefaultLayout, MIN_WIDTH, moveColumn, ratioLimitShown, resizeColumn, torrentColumnChoices, trackerHost, visibleColumns, type ColumnId, type ColumnLayout } from '@/lib/torrentColumns'
 import { hidePasskeys } from '@/lib/passkeys'
 import { getStateIcon } from '@/lib/stateIcons'
+import { QueuePosition } from './QueuePosition'
 import { DOWN_SPEED_COLOR, formatEta, getStatePill, getStateIconStyle, getStateLabel, stateLabels, UP_SPEED_COLOR, peerPair as pair } from '@/lib/torrentState'
 import type { SortDirection } from '@/lib/listSettings'
 import type { RowProps } from '@/hooks/useRowPress'
@@ -68,9 +69,12 @@ export function Cell({ torrent, id }: { torrent: Torrent; id: ColumnId }): React
     case 'state':
       return (
         // Inline, so its text sits on the same line as the text in the other columns.
-        <span data-pill className={getStatePill(torrent.state)} title={torrent.error || undefined}>
-          <span className="truncate">{getStateLabel(torrent.state)}</span>
-        </span>
+        <>
+          <span data-pill className={getStatePill(torrent.state)} title={torrent.error || undefined}>
+            <span className="truncate">{getStateLabel(torrent.state)}</span>
+          </span>
+          <QueuePosition torrent={torrent} />
+        </>
       )
     case 'state_icon': {
       const label = getStateLabel(torrent.state)
@@ -235,7 +239,9 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
       Math.ceil((def.icon ? 16 : textWidth(def.header ?? def.label, 12 * scale)) + 16 + (def.unsorted || def.id === 'priority' ? 0 : 18 + 22) + 4),
       // The status column also fits its longest label in this language: 12px text, the badge's
       // padding and the cell's (16px each, larger with the text), its border (2px), and a margin.
-      def.id === 'state' ? Math.ceil(Math.max(...stateLabels().map(label => textWidth(label, 12 * textScale()))) + 32 * textScale() + 2 + 4)
+      def.id === 'state' ? Math.ceil(Math.max(...stateLabels().map(label => textWidth(label, 12 * textScale())),
+        // Queued with its place in the queue after it, and the gap between them.
+        textWidth(`${getStateLabel('queuedDL')}#${'0'.repeat(queueDigits)}`, 12 * textScale()) + 4 * textScale()) + 32 * textScale() + 2 + 4)
         // A long queue's positions show whole.
         : def.id === 'priority' ? Math.ceil(textWidth('0'.repeat(queueDigits), 12 * scale)) + 16 + 2 : 0,
     )])) as Partial<Record<ColumnId, number>>,

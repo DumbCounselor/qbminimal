@@ -4,7 +4,7 @@ import { useFoundSelection } from '@/components/torrents/useFoundSelection'
 import { foldCase } from '@/lib/collate'
 import { useCallback, useMemo, useState } from 'react'
 import { SectionNav } from '@/components/SectionNav'
-import { Check, CheckCheck, CircleDot, FolderPlus, Plus } from 'lucide-react'
+import { Check, CheckCheck, FolderPlus, Mail, Plus } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -164,7 +164,7 @@ export function RSSView() {
                 </NativeSelect>
                 <div className={cn(RSS_TOOLS, 'sm:ms-0')}>
                 <RefreshButton busy={refreshing(shownFeeds)} size="icon" className="shrink-0" aria-label={feed || folder ? t('Refresh') : t('Refresh all feeds')} title={feed || folder ? t('Refresh') : t('Refresh all feeds')} disabled={feeds.length === 0} onClick={() => refresh(feed?.path ?? folder, feed ? t('Refreshing feed') : folder ? t('Refreshing folder') : t('Refreshing all feeds'))} />
-                <Button variant={unreadOnly ? 'open' : 'outline'} size="icon" className="shrink-0" aria-label={t('Unread only')} title={t('Unread only')} aria-pressed={unreadOnly} disabled={feeds.length === 0} onClick={() => { setUnreadOnly(!unreadOnly); setOpened(NOTHING_OPENED) }}><CircleDot /></Button>
+                <Button variant={unreadOnly ? 'open' : 'outline'} size="icon" className="shrink-0" aria-label={t('Unread only')} title={t('Unread only')} aria-pressed={unreadOnly} disabled={feeds.length === 0} onClick={() => { setUnreadOnly(!unreadOnly); setOpened(NOTHING_OPENED) }}><Mail /></Button>
                 <Button variant="outline" size="icon" className="shrink-0" aria-label={t('Mark all as read')} title={t('Mark all as read')} disabled={unreadCount === 0} onClick={() => setReadAll(feed?.path ?? folder)}><CheckCheck /></Button>
                 </div>
               </div>
