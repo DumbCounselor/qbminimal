@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { Fragment, useMemo, useState, type ReactNode } from 'react'
 import { ArrowDownUp, Database, Gauge, Globe, HardDrive, Network, Rabbit, Turtle, Layers, Users, type LucideIcon } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
@@ -22,13 +22,17 @@ const size = (bytes: number | undefined) => (bytes === undefined ? '-' : formatB
 const count = (value: number | undefined) => (value === undefined ? '-' : formatCount(value))
 const limit = (bytes: number | undefined) => (bytes === undefined ? '-' : bytes > 0 ? `${formatBytes(bytes)}/s` : t('Unlimited'))
 
-function Fact({ icon, label, value, className }: { icon: ReactNode; label: string; value: string; className?: string }) {
+// The colour of the limits while the alternative ones are on.
+const ALTERNATIVE = 'text-amber-700 dark:text-amber-400'
+
+function Fact({ icon, label, value, className }: { icon?: ReactNode; label: string; value: string; className?: string }) {
   return (
-    <div className={cn('flex min-w-0 items-center gap-2 rounded-md bg-muted/60 px-3 py-2', className)}>
-      <span className="shrink-0 text-muted-foreground">{icon}</span>
+    <div className={cn('flex min-h-12.5 min-w-0 items-center gap-2 rounded-md bg-muted/60 px-3 py-1.5', className)}>
+      {icon && <span className="shrink-0 text-muted-foreground">{icon}</span>}
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="text-sm wrap-anywhere tabular-nums">{value}</p>
+        {/* A long IPv6 address goes on below after a colon, not in the middle of a group. */}
+        <p className="text-sm wrap-break-word tabular-nums">{value.split(/(?<=:)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</p>
       </div>
     </div>
   )
@@ -57,7 +61,7 @@ function AlternativeLimitsButton({ on }: { on: boolean }) {
     }
   }
 
-  // Beside the limits it swaps, or below them on phones, and named like them.
+  // Beside the limits it swaps, or below them with little room, and named like them.
   const label = on ? t('Alternative speed limits on') : t('Alternative speed limits off')
   return (
     <Button
@@ -68,12 +72,12 @@ function AlternativeLimitsButton({ on }: { on: boolean }) {
       title={rates ? `${label}: ${rates}` : label}
       // Not greyed out while it's sent: the keyboard would lose its place.
       onClick={() => { if (!pending) void toggle() }}
-      className={cn('h-auto min-h-11 max-w-full grow justify-start gap-3 rounded-md px-3 has-[>svg]:px-3 py-1.5 text-start whitespace-normal sm:grow-0', on && 'border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:border-amber-500/40 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-400')}
+      className={cn('col-span-2 h-auto min-h-12.5 max-w-full justify-start gap-2 rounded-md px-3 has-[>svg]:px-3 py-1.5 text-start whitespace-normal @3xl:col-span-1', on && 'border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:border-amber-500/40 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 dark:text-amber-400')}
     >
       {/* A rabbit at full speed, a turtle while the slower limits apply. */}
       {on ? <Turtle className="size-5" /> : <Rabbit className="size-5" />}
       <span className="min-w-0 font-normal">
-        <span className={cn('block text-xs wrap-anywhere', !on && 'text-muted-foreground')}>{t('Alternative speed limits')}</span>
+        <span className={cn('block text-xs wrap-break-word hyphens-auto', !on && 'text-muted-foreground')}>{t('Alternative speed limits')}</span>
         <span className="block">{on ? t('On') : t('Off')}</span>
       </span>
       <SwitchMark on={on} className="ms-auto text-[1.625rem]" />
@@ -224,32 +228,22 @@ function Statistics() {
             <section>
               <h3 className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"><Gauge className="size-3.5" />{t('Speed')}</h3>
               <SpeedChart />
-              {/* The limits in force, which are the alternative ones while those are on. */}
-              <div className="mt-2 flex flex-wrap gap-2">
-              <dl className={cn('grid min-w-0 grow basis-64 grid-cols-2 gap-2 text-sm', state.use_alt_speed_limits && 'text-amber-700 dark:text-amber-400')}>
-                <div className="rounded-md bg-muted/60 px-3 py-1.5">
-                  <dt className="text-xs text-muted-foreground">{t('Download limit')}</dt>
-                  <dd className="tabular-nums">↓ {limit(state.dl_rate_limit)}</dd>
+              {/* One grid, so the boxes of every row start and end in line: three to a row where there is
+                  room, or else two, with the switch and an address across both. */}
+              <div className="@container mt-2">
+                <div className="grid grid-cols-2 gap-2 @3xl:grid-cols-3">
+                  {/* The limits in force, which are the alternative ones while those are on. */}
+                  <Fact className={cn(state.use_alt_speed_limits && ALTERNATIVE)} label={t('Download limit')} value={`↓ ${limit(state.dl_rate_limit)}`} />
+                  <Fact className={cn(state.use_alt_speed_limits && ALTERNATIVE)} label={t('Upload limit')} value={`↑ ${limit(state.up_rate_limit)}`} />
+                  <AlternativeLimitsButton on={state.use_alt_speed_limits === true} />
+                  <Fact icon={<Network className="size-4" />} label={t('DHT nodes')} value={count(state.dht_nodes)} />
+                  <Fact icon={<Users className="size-4" />} label={t('Connected peers')} value={count(state.total_peer_connections)} />
+                  {state.last_external_address_v4 && <Fact className="col-span-2 @3xl:col-span-1" icon={<Globe className="size-4" />} label={t('External address (IPv4)')} value={state.last_external_address_v4} />}
+                  {/* A long one: a row of its own after an IPv4 one. */}
+                  {state.last_external_address_v6 && <Fact className={cn('col-span-2', state.last_external_address_v4 ? '@3xl:col-span-3' : '@3xl:col-span-1')} icon={<Globe className="size-4" />} label={t('External address (IPv6)')} value={state.last_external_address_v6} />}
                 </div>
-                <div className="rounded-md bg-muted/60 px-3 py-1.5">
-                  <dt className="text-xs text-muted-foreground">{t('Upload limit')}</dt>
-                  <dd className="tabular-nums">↑ {limit(state.up_rate_limit)}</dd>
-                </div>
-              </dl>
-              <AlternativeLimitsButton on={state.use_alt_speed_limits === true} />
               </div>
             </section>
-
-            {/* As far below the limits as those are apart. Equal boxes that fill each row. With little room an address takes a row of its own; with
-                both addresses there are two rows, as an IPv6 one is long. */}
-            <div className="@container -mt-2">
-              <div className={cn('grid grid-cols-2 gap-2 *:min-w-0', !state.last_external_address_v4 !== !state.last_external_address_v6 && '@lg:grid-cols-3')}>
-                <Fact icon={<Network className="size-4" />} label={t('DHT nodes')} value={count(state.dht_nodes)} />
-                <Fact icon={<Users className="size-4" />} label={t('Connected peers')} value={count(state.total_peer_connections)} />
-                {state.last_external_address_v4 && <Fact className="col-span-2 @lg:col-span-1" icon={<Globe className="size-4" />} label={t('External address (IPv4)')} value={state.last_external_address_v4} />}
-                {state.last_external_address_v6 && <Fact className="col-span-2 @lg:col-span-1" icon={<Globe className="size-4" />} label={t('External address (IPv6)')} value={state.last_external_address_v6} />}
-              </div>
-            </div>
 
             {/* On wide screens beside each other, so a value stays near its name. */}
             <div className="@container">
