@@ -100,6 +100,7 @@ function ArticleRow({ article, feedName, shown, onOpened, onAdd, onMarkRead, onM
     <li
       {...press.handlers}
       onClickCapture={onRowClick}
+      data-taps={(ticking && canTick) || undefined}
       // Shift ticks a range, where the browser would select the text in between.
       onMouseDown={(e) => { if (e.shiftKey && canTick) e.preventDefault() }}
       className={cn(// On phones the title has the row's whole width and the buttons sit below it, as on the Search page's cards.
@@ -115,7 +116,7 @@ function ArticleRow({ article, feedName, shown, onOpened, onAdd, onMarkRead, onM
       </span>
       <p className={cn('text-sm wrap-anywhere max-sm:col-span-2', article.isRead ? 'text-muted-foreground' : 'font-semibold')} title={link ? undefined : title}>
         {added && <AddedMark />}
-        {link ? <a data-title href={link} target="_blank" rel="noopener noreferrer" draggable={mouse} className="hover:underline" title={title} {...opens}><bdi>{shown(title)}</bdi></a> : <bdi>{shown(title)}</bdi>}
+        {link ? <a data-title data-taps={(!mouse && ticking && canTick) || undefined} href={link} target="_blank" rel="noopener noreferrer" draggable={mouse} className="hover:underline" title={title} {...opens}><bdi>{shown(title)}</bdi></a> : <bdi>{shown(title)}</bdi>}
       </p>
       <div className="col-start-2 row-start-2 min-w-0 wrap-anywhere max-sm:self-center">
         {(time || from) && <p className="text-xs text-muted-foreground">{!!time && <ShortTime seconds={time} />}{!!time && from && ' · '}{from && <bdi>{from}</bdi>}</p>}

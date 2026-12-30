@@ -155,7 +155,7 @@ const TorrentRow = memo(function TorrentRow({ torrent, columnIds, isSelected, is
       )}
     >
       {/* The whole cell toggles the tick box, without opening the details. */}
-      <td data-row-select onClick={(e) => { if (!(e.target as HTMLElement).closest('[role="checkbox"]')) onToggle(e.shiftKey) }} className={cn('cursor-pointer px-2 py-1.5', 'row-ring', PINNED_LEFT, isSelected && PINNED_SELECTED, tinted && 'bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] group-hover:bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))]', isOpen && 'shadow-[inset_3px_0_0_var(--open-line)] rtl:shadow-[inset_-3px_0_0_var(--open-line)]')}>
+      <td data-row-select data-taps onClick={(e) => { if (!(e.target as HTMLElement).closest('[role="checkbox"]')) onToggle(e.shiftKey) }} className={cn('cursor-pointer px-2 py-1.5', 'row-ring', PINNED_LEFT, isSelected && PINNED_SELECTED, tinted && 'bg-[color-mix(in_oklab,var(--primary)_10%,var(--card))] group-hover:bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))]', isOpen && 'shadow-[inset_3px_0_0_var(--open-line)] rtl:shadow-[inset_-3px_0_0_var(--open-line)]')}>
         <Checkbox
           className="block"
           // As its row: Tab would stop at the box of every other row, too. Space ticks the row with the focus.
@@ -389,7 +389,7 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
       <table role="grid" aria-label={t('Torrents')} aria-multiselectable className={cn('list-table table-fixed caption-bottom text-sm tabular-nums', compact && COMPACT_ROWS)} style={tableWidth}>
         {colgroup}
         {wrapBody(
-          <tbody>
+          <tbody data-taps={selected.size > 0 || undefined}>
             {/* Space for the rows above and below those drawn, so the scrollbar is as for all of them. */}
             {rows.before > 0 && <tr aria-hidden style={{ height: rows.before }} />}
             {drawn.map((torrent, i) => (

@@ -6,6 +6,7 @@ import { readMagnetFromAddress, sendToAdd } from './lib/incoming'
 import { applyTextSize } from './lib/textSize'
 import { applyDisplayOptions } from './lib/displayOptions'
 import { startScrollbars } from './lib/scrollbars'
+import { startQuickTaps } from './lib/quickTaps'
 // Inter's upright variable font, as qui's themes use, split by script: a page downloads only the
 // parts its text uses. Silkscreen, the pixel font for the page titles, is in index.css.
 import '@fontsource-variable/inter/wght.css'
@@ -35,6 +36,7 @@ applyTextSize()
 applyDisplayOptions()
 // Scrollbars of our own, shown only on the strip along what scrolls (see scrollbars.ts).
 startScrollbars()
+startQuickTaps()
 
 // Focus rings show only while the keyboard moves the focus: a pointer hides them (index.css,
 // the focus-visible variant), and Tab or an arrow key shows them again.

@@ -83,6 +83,7 @@ const TorrentCard = memo(function TorrentCard({ torrent, fields, isSelected, isO
       role="row"
       {...events}
       data-hash={torrent.hash}
+      data-taps={showCheckboxes || undefined}
       tabIndex={tabIndex}
       aria-selected={isSelected}
       aria-current={isOpen ? 'true' : undefined}

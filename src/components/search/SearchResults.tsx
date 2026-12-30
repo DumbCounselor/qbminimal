@@ -93,7 +93,7 @@ function ResultCard({ result, size, source, date, isSelected, ticking, added, li
   const toggle = (range: boolean) => { if (result.fileUrl) onToggle(key, range) }
   const press = useLongPress(result.fileUrl ? () => onToggle(key, false) : undefined)
   // For screen readers the tick box does the ticking; the card's text is the larger place to tap.
-  const tap = { type: 'button', tabIndex: -1, 'aria-hidden': true, ...press.handlers, onClick: (e: MouseEvent) => { if (!press.wasHeld() && ticking) toggle(e.shiftKey) } } as const
+  const tap = { type: 'button', 'data-taps': ticking || undefined, tabIndex: -1, 'aria-hidden': true, ...press.handlers, onClick: (e: MouseEvent) => { if (!press.wasHeld() && ticking) toggle(e.shiftKey) } } as const
   return (
     <li className={cn('rounded-xl border bg-card px-3 pt-2.5 pb-1.5', isSelected && 'border-primary ring-1 ring-inset ring-primary')}>
       {/* The name comes first and has the card's whole width; the buttons sit below it. */}
@@ -398,6 +398,7 @@ export const SearchResults = memo(function SearchResults({ searchId, results, on
                 // Only its add button asks to add it; a click elsewhere ticks it, as on the torrent table.
                 <tr
                   key={resultKey(result)}
+                  data-taps={!!result.fileUrl || undefined}
                   // Shift ticks a range, where the browser would select the text in between.
                   onMouseDown={(e) => { if (e.shiftKey) e.preventDefault() }}
                   onClick={(e) => { if (result.fileUrl && !window.getSelection()?.toString()) toggle(resultKey(result), e.shiftKey) }}
