@@ -9,12 +9,11 @@ vi.mock('@/lib/api', async (original) => ({ ...await original<typeof import('@/l
 } }))
 import { TrackersTab } from './TrackersTab'
 
-it('keeps a tracker\'s new address in both layouts, so turning the phone keeps it', async () => {
+it('keeps a tracker\'s new address until it\'s saved or cancelled', async () => {
   render(<QueryClientProvider client={new QueryClient()}><TrackersTab hash="h" /></QueryClientProvider>)
-  // One copy as a card and one in the table; which shows depends on the width.
-  fireEvent.click((await screen.findAllByRole('button', { name: /^Edit http/ }))[0])
-  fireEvent.change(screen.getAllByLabelText('Tracker URL')[0], { target: { value: 'http://b.test/announce' } })
-  expect(screen.getAllByLabelText('Tracker URL').map(field => (field as HTMLInputElement).value)).toEqual(['http://b.test/announce', 'http://b.test/announce'])
-  fireEvent.click(screen.getAllByRole('button', { name: 'Cancel' })[1])
+  fireEvent.click(await screen.findByRole('button', { name: /^Edit http/ }))
+  fireEvent.change(screen.getByLabelText('Tracker URL'), { target: { value: 'http://b.test/announce' } })
+  expect(screen.getByLabelText('Tracker URL')).toHaveValue('http://b.test/announce')
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   expect(screen.queryByLabelText('Tracker URL')).toBeNull()
 })

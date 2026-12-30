@@ -1,4 +1,5 @@
-import { useRef, useState, type DragEvent, type FocusEvent, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type PointerEvent, type RefObject } from 'react'
+import { swallowClick } from '@/lib/dragCursor'
 import { useHeldCursor } from '@/hooks/useHeldCursor'
 import { cn } from '@/lib/utils'
 import { t } from '@/i18n'
@@ -47,8 +48,8 @@ function naturalWidth(cells: Element[], host: HTMLElement): number {
 // the column's place among the cells of a row.
 export function fittedWidth(host: HTMLElement | null, index: number): number | null {
   if (!host || index < 0) return null
-  const cells = [...host.querySelectorAll('tbody tr')].map(row => row.children[index] as HTMLTableCellElement | undefined).filter(cell => cell !== undefined && cell.colSpan < 2) as Element[]
-  const header = host.querySelectorAll('thead th')[index]
+  const cells = [...host.querySelectorAll('tbody tr, [data-row]')].map(row => row.children[index] as HTMLTableCellElement | undefined).filter(cell => cell !== undefined && !(cell.colSpan > 1)) as Element[]
+  const header = host.querySelectorAll('thead th, [data-columns] [data-column]')[index]
   // Room for the sort arrow, so sorting by the column later doesn't cut its title.
   const headerWidth = header ? naturalWidth([header], host) + 18 : 0
   return Math.max(naturalWidth(cells, host), headerWidth) + 1
@@ -118,47 +119,103 @@ export function useColumnResize<K extends string>({ widthOf, minWidthOf, onResiz
     onResize(key, Math.max(minWidthOf(key), Math.round(width(key)) + (wider ? 16 : -16)))
   }
   // So a drag on the edge doesn't also move the column.
-  const busy = () => !!start.current
-  return { width, handle, busy, resizing, onKey }
+  return { width, handle, resizing, onKey }
 }
 
-// Moving columns by dragging their titles, or with Alt and an arrow key on a title.
-export function useColumnDrag<K extends string>({ keys, onMove, busy }: {
+// A press that moves less than this is a click or a tap.
+const DRAG_SLOP = { mouse: 4, touch: 8 }
+// How near the table's edge a drag scrolls it, and how far with each frame.
+const EDGE_ROOM = 32
+const EDGE_STEP = 6
+
+// Moving columns by dragging their titles, or with Alt and an arrow key on a title. Not the browser's own
+// drags: Firefox starts none from a button, which the titles are, and a finger none at all there.
+export function useColumnDrag<K extends string>({ keys, onMove }: {
   // The columns shown, in order.
   keys: readonly K[]
   onMove: (key: K, target: K) => void
-  busy?: () => boolean
 }) {
   const [dragging, setDragging] = useState<K | null>(null)
   const [dropTarget, setDropTarget] = useState<K | null>(null)
   const dragIndex = dragging ? keys.indexOf(dragging) : -1
-  const clear = () => { setDragging(null); setDropTarget(null) }
+  const press = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null)
+  // Held at the table's edge, it scrolls on to the columns out of view.
+  const scrolling = useRef(0)
+  const stopScrolling = () => cancelAnimationFrame(scrolling.current)
+  const clear = () => { stopScrolling(); press.current = null; setDragging(null); setDropTarget(null) }
+  useEffect(() => () => cancelAnimationFrame(scrolling.current), [])
+  // Esc puts the column back, and does nothing else then.
+  useEffect(() => {
+    if (!dragging) return
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      swallowClick()
+      clear()
+    }
+    window.addEventListener('keydown', onKey, { capture: true })
+    return () => window.removeEventListener('keydown', onKey, { capture: true })
+  }, [dragging])
+  const keyUnder = (x: number, y: number) => {
+    const key = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-column]')?.dataset.column as K | undefined
+    return key && keys.includes(key) ? key : null
+  }
+  const scrollAtEdge = (title: HTMLElement, x: number, y: number) => {
+    stopScrolling()
+    // The titles of Torrents and Search are a table of their own above the rows, which scroll.
+    const frame = title.closest('table, [data-columns]')?.parentElement
+    const scroller = frame && getComputedStyle(frame).overflowX !== 'auto' ? frame.nextElementSibling : frame
+    if (!scroller) return
+    const { left, right } = scroller.getBoundingClientRect()
+    const by = x < left + EDGE_ROOM ? -EDGE_STEP : x > right - EDGE_ROOM ? EDGE_STEP : 0
+    if (!by) return
+    const step = () => {
+      scroller.scrollLeft += by
+      setDropTarget(keyUnder(x, y))
+      scrolling.current = requestAnimationFrame(step)
+    }
+    scrolling.current = requestAnimationFrame(step)
+  }
   const titleProps = (key: K) => {
     // The drop marker shows on the side the column will land.
     const marker = dropTarget === key && dragging && dragging !== key ? (keys.indexOf(key) < dragIndex ? 'before' : 'after') : null
     return {
-      draggable: true,
-      onDragStart: (e: DragEvent<HTMLTableCellElement>) => {
-        if (busy?.()) return e.preventDefault()
-        e.dataTransfer.effectAllowed = 'move'
-        e.dataTransfer.setData('text/plain', key)
-        setDragging(key)
+      'data-column': key,
+      onPointerDown: (e: PointerEvent<HTMLElement>) => {
+        // React also sends what happens in a filter opened from the title, which isn't in it.
+        if (e.button !== 0 || !e.isPrimary || !e.currentTarget.contains(e.target as Node)) return
+        press.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false }
       },
-      onDragOver: (e: DragEvent<HTMLTableCellElement>) => {
-        if (!dragging) return
-        e.preventDefault()
-        e.dataTransfer.dropEffect = 'move'
-        if (dropTarget !== key) setDropTarget(key)
+      onPointerMove: (e: PointerEvent<HTMLElement>) => {
+        const from = press.current
+        if (!from || from.id !== e.pointerId) return
+        if (!from.moved) {
+          // Let go outside the title before it moved far enough.
+          if (!e.buttons) { press.current = null; return }
+          if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < DRAG_SLOP[e.pointerType === 'mouse' ? 'mouse' : 'touch']) return
+          // A finger's hold opened the Columns menu.
+          if (document.querySelector('[role="menu"]')) { press.current = null; return }
+          from.moved = true
+          e.currentTarget.setPointerCapture(e.pointerId)
+          setDragging(key)
+        }
+        setDropTarget(keyUnder(e.clientX, e.clientY))
+        scrollAtEdge(e.currentTarget, e.clientX, e.clientY)
       },
-      onDragLeave: () => setDropTarget(target => (target === key ? null : target)),
-      onDrop: (e: DragEvent<HTMLTableCellElement>) => {
-        e.preventDefault()
-        if (dragging) onMove(dragging, key)
+      onPointerUp: (e: PointerEvent<HTMLElement>) => {
+        if (!press.current?.moved) { press.current = null; return }
+        // No sorting at the end of it.
+        swallowClick()
+        const over = keyUnder(e.clientX, e.clientY)
+        if (over && over !== key) onMove(key, over)
         clear()
       },
-      onDragEnd: clear,
+      onPointerCancel: clear,
       className: cn(
-        dragging === key && 'opacity-50',
+        // The titles don't scroll by themselves, so a finger there only drags.
+        'touch-none select-none',
+        dragging === key && 'cursor-grabbing opacity-50',
         marker === 'before' && 'shadow-[inset_2px_0_0_var(--color-primary)] rtl:shadow-[inset_-2px_0_0_var(--color-primary)]',
         marker === 'after' && 'shadow-[inset_-2px_0_0_var(--color-primary)] rtl:shadow-[inset_2px_0_0_var(--color-primary)]',
       ),

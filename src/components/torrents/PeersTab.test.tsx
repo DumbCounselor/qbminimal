@@ -13,12 +13,13 @@ import { PeersTab } from './PeersTab'
 
 afterEach(() => setIncognito(false))
 
-it.each([[false, 1], [true, 0]])('names a peer\'s files unless incognito mode is on (%s)', async (on, shown) => {
+it.each([[false, 1], [true, 0]])('names a peer\'s files in their column unless incognito mode is on (%s)', async (on, shown) => {
+  localStorage.setItem('qbminimal.detailsTables', JSON.stringify({ peers: { hidden: [] } }))
   setIncognito(on)
   render(<QueryClientProvider client={new QueryClient()}><PeersTab hash="h" /></QueryClientProvider>)
-  // One of the two peers has files.
-  for (const more of await screen.findAllByRole('button', { name: 'Show more' })) fireEvent.click(more)
+  await screen.findByText('203.0.113.5')
   expect(screen.queryAllByText('Secret name.mkv')).toHaveLength(shown)
+  localStorage.clear()
 })
 
 it('shows 100% only for a peer that has everything', async () => {

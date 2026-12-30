@@ -573,11 +573,11 @@ class DemoClient implements ApiClient {
     const t = this.find(hash)
     if (!t || lacksMetadata(t)) return []
     const many = manyFiles(t.name)
-    if (many.length) return many.map(({ path, length }, index) => ({ index, name: path, size: length, progress: t.progress, priority: index % 40 === 7 ? 0 : 1 }))
+    if (many.length) return many.map(({ path, length }, index) => ({ index, name: path, size: length, progress: t.progress, priority: index % 40 === 7 ? 0 : 1, availability: 1 }))
     return [
-      { index: 0, name: `${t.name}/${t.name}`, size: t.size * 0.98, progress: t.progress, priority: 1 },
-      { index: 1, name: `${t.name}/SHA256SUMS`, size: 1024, progress: 1, priority: 1 },
-      { index: 2, name: `${t.name}/extras/notes.txt`, size: t.size * 0.02, progress: t.progress, priority: 0 },
+      { index: 0, name: `${t.name}/${t.name}`, size: t.size * 0.98, progress: t.progress, priority: 1, availability: 1 },
+      { index: 1, name: `${t.name}/SHA256SUMS`, size: 1024, progress: 1, priority: 1, availability: 1 },
+      { index: 2, name: `${t.name}/extras/notes.txt`, size: t.size * 0.02, progress: t.progress, priority: 0, availability: 0.94 },
     ]
   }
 
@@ -612,9 +612,9 @@ class DemoClient implements ApiClient {
     const msg = messages[torrent.trackerIssue ?? ''] ?? ''
     return [
       { url: '** [DHT] **', status: 2, tier: '', num_peers: dht, num_seeds: Math.round(dht * 0.7), num_leeches: dht - Math.round(dht * 0.7), num_downloaded: 0, msg: '' },
-      { url, status: torrent.trackerIssue && torrent.trackerIssue !== 'warning' ? 4 : 2, tier: 0, num_peers: allSeeds + allLeeches, num_seeds: allSeeds, num_leeches: allLeeches, num_downloaded: ownNumber(torrent, 'downloads', 100, 5000), msg },
+      { url, status: torrent.trackerIssue && torrent.trackerIssue !== 'warning' ? 4 : 2, tier: 0, num_peers: allSeeds + allLeeches, num_seeds: allSeeds, num_leeches: allLeeches, num_downloaded: ownNumber(torrent, 'downloads', 100, 5000), msg, next_announce: NOW + ownNumber(torrent, 'announce', 60, 1700), min_announce: NOW + 45 },
       // A made-up private one, to show how its key is hidden.
-      ...(torrent.category === 'Movies' ? [{ url: 'https://private.example.org/0a1b2c3d4e5f60718293a4b5c6d7e8f9/announce', status: 2, tier: 1, num_peers: 9, num_seeds: 7, num_leeches: 2, num_downloaded: 64, msg: '' }] : []),
+      ...(torrent.category === 'Movies' ? [{ url: 'https://private.example.org/0a1b2c3d4e5f60718293a4b5c6d7e8f9/announce', status: 2, tier: 1, num_peers: 9, num_seeds: 7, num_leeches: 2, num_downloaded: 64, msg: '', next_announce: NOW + 1320, min_announce: NOW + 240 }] : []),
     ]
   }
 

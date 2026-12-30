@@ -124,6 +124,9 @@ export interface TorrentTracker {
   num_leeches?: number
   num_downloaded: number
   msg: string
+  // When it's asked next, and the soonest it may be, in seconds since 1970 (from qBittorrent 5.2).
+  next_announce?: number
+  min_announce?: number
 }
 
 export interface WebSeed {

@@ -260,7 +260,7 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
     },
   })
   const widthOf = resize.width
-  const drag = useColumnDrag<ColumnId>({ keys: columns.map(def => def.id), onMove: (id, target) => onLayoutChange(moveColumn(layout, id, target)), busy: resize.busy })
+  const drag = useColumnDrag<ColumnId>({ keys: columns.map(def => def.id), onMove: (id, target) => onLayoutChange(moveColumn(layout, id, target)) })
   const total = SELECT_WIDTH * scale + columns.reduce((sum, def) => sum + widthOf(def.id), 0)
 
   // The titles are a table of their own, kept in view below the header while the rows scroll
@@ -377,7 +377,7 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
           </tr>
         </thead>
         </ContextMenuTrigger>
-        <ColumnsContextMenu columns={torrentColumnChoices(layout, onLayoutChange)} isDefault={isDefaultLayout(layout) && defaultSort} onReset={() => { onLayoutChange(DEFAULT_COLUMN_LAYOUT); onResetSort() }} />
+        <ColumnsContextMenu columns={torrentColumnChoices(layout, onLayoutChange)} isDefault={isDefaultLayout(layout)} onReset={() => onLayoutChange(DEFAULT_COLUMN_LAYOUT)} sortIsDefault={defaultSort} onResetSort={onResetSort} />
         </ContextMenu>
       </table>
       </div>

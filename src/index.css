@@ -1066,3 +1066,8 @@ body[data-scroll-locked] {
   overflow: hidden !important;
   overscroll-behavior: contain;
 }
+
+/* The letter that picks an item of a menu opened with the keyboard (lib/mnemonics.ts). */
+::highlight(mnemonic) {
+  text-decoration: underline;
+}

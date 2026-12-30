@@ -62,3 +62,18 @@ it('takes a page\'s section buttons and the rest of it as two parts', () => {
   render(<Sections />)
   expect([down(), down(), down(), up()]).toEqual(['Two', 'Text', 'Two', 'Text'])
 })
+
+it('goes to the part on that side with Alt and the left or right arrow, but not from a column title', () => {
+  const place = (element: HTMLElement, left: number, right: number) => { element.getBoundingClientRect = () => ({ left, right, top: 0, bottom: 100, width: right - left, height: 100, x: left, y: 0 }) as DOMRect }
+  const Parts = () => {
+    usePaneKeys()
+    return <main data-pane><div data-pane data-testid="list"><table><thead><tr><th><button>Title</button></th></tr></thead></table><div data-hash="a" tabIndex={0}>A</div></div><aside data-pane data-testid="filters"><button>Filter</button></aside></main>
+  }
+  render(<Parts />)
+  place(screen.getByTestId('list'), 0, 100)
+  place(screen.getByTestId('filters'), 110, 150)
+  screen.getByText('A').focus()
+  expect([press('ArrowRight'), press('ArrowRight'), press('ArrowLeft')]).toEqual(['Filter', 'Filter', 'A'])
+  screen.getByText('Title').focus()
+  expect(press('ArrowRight')).toBe('Title')
+})

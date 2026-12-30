@@ -115,11 +115,10 @@ export function TorrentToolbar({ list, filtersOpen, onToggleFilters, searchOpen,
       <AddTorrentButton onAdd={onAdd} />
 
       {list.showTable ? (
-        <ColumnsMenu columns={torrentColumnChoices(columns, onColumnsChange)} isDefault={isDefaultLayout(columns) && defaultSort} onReset={() => { onColumnsChange(DEFAULT_COLUMN_LAYOUT); list.resetSort() }} />
+        <ColumnsMenu columns={torrentColumnChoices(columns, onColumnsChange)} isDefault={isDefaultLayout(columns)} onReset={() => onColumnsChange(DEFAULT_COLUMN_LAYOUT)} sortIsDefault={defaultSort} onResetSort={list.resetSort} />
       ) : (
         // Back to the default, newest first, from the menu's last item.
         <SortMenu
-          large
           fields={CARD_SORTS.map(field => [field, getColumn(field).label] as const)}
           sort={{ field: list.sort.field, descending: list.sort.direction === 'desc' }}
           onSort={list.sortBy}

@@ -19,7 +19,7 @@ const SUBMENUS: [name: string, icon: LucideIcon][] = [['Options', Settings2], ['
 
 const countLabel = (torrents: Torrent[]) => (torrents.length === 1 ? torrents[0].name : t('{count} torrents', { count: torrents.length }))
 
-type Item = ComponentType<{ className?: string; title?: string; disabled?: boolean; destructive?: boolean; variant?: 'default' | 'destructive'; tone?: Tone; onSelect?: (event: Event) => void; role?: string; 'aria-checked'?: boolean; 'aria-expanded'?: boolean; children?: ReactNode }>
+type Item = ComponentType<{ className?: string; title?: string; disabled?: boolean; destructive?: boolean; variant?: 'default' | 'destructive'; tone?: Tone; onSelect?: (event: Event) => void; role?: string; 'aria-checked'?: boolean; 'aria-keyshortcuts'?: string; 'aria-expanded'?: boolean; children?: ReactNode }>
 
 // The parts of the dropdown or the right-click menu, so both build the same menu.
 interface MenuKit {
@@ -39,6 +39,9 @@ const CONTEXT: MenuKit = { Item: ContextMenuItem as Item, Separator: ContextMenu
 // A menu item's shortcut shows only on hover, so the menu stays as short as its names.
 const keyTitle = (label: string, keys?: string) => (keys ? withKeys(label, keys) : undefined)
 
+// The same for screen readers, and for the letter that picks it in the open menu (lib/mnemonics).
+const keyNames = (keys?: string) => { const letter = /(?:^|[+⌥])([A-Z])$/.exec(keys ?? '')?.[1]; return letter && `Alt+${letter}` }
+
 // Every entry starts with its icon. On/off options end with a switch, like the option buttons in a
 // torrent's details.
 const EntryItems = ({ entries, kit, className }: { entries: MenuEntry[]; kit: MenuKit; className?: string }) => entries.map(entry => {
@@ -46,7 +49,7 @@ const EntryItems = ({ entries, kit, className }: { entries: MenuEntry[]; kit: Me
   const Icon = entry.icon
   const toggle = entry.checked !== undefined
   return (
-    <Item key={entry.id} className={className} title={keyTitle(entry.label, entry.keys)} disabled={entry.disabled} tone={entry.tone} onSelect={entry.onSelect} {...(toggle ? { role: 'menuitemcheckbox', 'aria-checked': entry.checked } : {})}>
+    <Item key={entry.id} className={className} title={keyTitle(entry.label, entry.keys)} disabled={entry.disabled} tone={entry.tone} onSelect={entry.onSelect} aria-keyshortcuts={keyNames(entry.keys)} {...(toggle ? { role: 'menuitemcheckbox', 'aria-checked': entry.checked } : {})}>
       {Icon && <Icon />}
       {entry.label}
       {entry.checked !== undefined && <SwitchMark on={entry.checked} className="ms-auto text-base" />}
@@ -135,7 +138,7 @@ function MenuBody({ kit, torrents, groups, onDetails, detailsHash, onStart, onSt
         const scheduled = torrents.filter(torrent => scheduleOf(torrent)).length
         return scheduled > 0 && <Item onSelect={onCancelSchedule}><Clock />{scheduled === torrents.length ? t('Cancel scheduled delete') : t('Cancel scheduled delete ({count})', { count: scheduled })}</Item>
       })()}
-      <Item {...kit.danger} title={keyTitle(t('Delete'), `${altKey('D')}, Del`)} onSelect={onDelete}><Trash2 />{torrents.length === 1 ? t('Delete') : t('Delete {length}', { length: torrents.length })}</Item>
+      <Item {...kit.danger} title={keyTitle(t('Delete'), `${altKey('D')}, Del`)} aria-keyshortcuts="Alt+D" onSelect={onDelete}><Trash2 />{torrents.length === 1 ? t('Delete') : t('Delete {length}', { length: torrents.length })}</Item>
       {onCustomize && (
         <Fragment>
           <Separator />

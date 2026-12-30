@@ -12,6 +12,9 @@ export interface FileTreeFolder {
   done: number
   wantedSize: number
   wantedDone: number
+  // Each file's availability times its size, and the size of the files it's known for.
+  available: number
+  knownSize: number
   // Every file index below this folder, to change them all at once.
   indexes: number[]
   // Whether all, none, or some of the files below are wanted.
@@ -32,7 +35,7 @@ const byName = (a: FileTreeNode, b: FileTreeNode) =>
 
 // Turns qBittorrent's flat file list into folders and files, folders first, both in name order.
 export function buildFileTree(files: TorrentFile[]): FileTreeNode[] {
-  const root: FileTreeFolder = { kind: 'folder', name: '', path: '', children: [], size: 0, done: 0, wantedSize: 0, wantedDone: 0, indexes: [], wanted: 'none' }
+  const root: FileTreeFolder = { kind: 'folder', name: '', path: '', children: [], size: 0, done: 0, wantedSize: 0, wantedDone: 0, available: 0, knownSize: 0, indexes: [], wanted: 'none' }
 
   // Every folder by its path: looking among a folder's contents for each file took long with thousands.
   const folders = new Map<string, FileTreeFolder>()
@@ -43,7 +46,7 @@ export function buildFileTree(files: TorrentFile[]): FileTreeNode[] {
       const path = parts.slice(0, depth + 1).join('/')
       let next = folders.get(path)
       if (!next) {
-        next = { kind: 'folder', name: part, path, children: [], size: 0, done: 0, wantedSize: 0, wantedDone: 0, indexes: [], wanted: 'none' }
+        next = { kind: 'folder', name: part, path, children: [], size: 0, done: 0, wantedSize: 0, wantedDone: 0, available: 0, knownSize: 0, indexes: [], wanted: 'none' }
         folder.children.push(next)
         folders.set(path, next)
       }
@@ -62,12 +65,18 @@ export function buildFileTree(files: TorrentFile[]): FileTreeNode[] {
         folder.done += node.done
         folder.wantedSize += node.wantedSize
         folder.wantedDone += node.wantedDone
+        folder.available += node.available
+        folder.knownSize += node.knownSize
         for (const index of node.indexes) folder.indexes.push(index)
         wanted += node.wanted === 'all' ? node.indexes.length : node.wanted === 'some' ? 0.5 : 0
       } else {
         folder.size += node.file.size
         folder.done += node.file.size * node.file.progress
         folder.indexes.push(node.file.index)
+        if ((node.file.availability ?? -1) >= 0) {
+          folder.available += node.file.availability! * node.file.size
+          folder.knownSize += node.file.size
+        }
         if (node.file.priority > 0) {
           wanted++
           folder.wantedSize += node.file.size
@@ -82,7 +91,7 @@ export function buildFileTree(files: TorrentFile[]): FileTreeNode[] {
   return root.children
 }
 
-export type FileSortField = 'name' | 'progress' | 'size' | 'priority'
+export type FileSortField = 'name' | 'progress' | 'size' | 'remaining' | 'priority' | 'availability'
 
 // A folder is done once its wanted files are, as the torrent itself. With none wanted, it's how much
 // of it is there. One with only empty files has nothing to wait for.
@@ -91,12 +100,22 @@ export function progressOf(node: FileTreeNode): number {
   if (node.wantedSize > 0) return node.wantedDone / node.wantedSize
   return node.size > 0 ? node.done / node.size : 1
 }
-const sizeOf = (node: FileTreeNode) => (node.kind === 'file' ? node.file.size : node.size)
+// What's still to download, of the files that are wanted.
+export function remainingOf(node: FileTreeNode): number {
+  if (node.kind === 'folder') return Math.max(0, node.wantedSize - node.wantedDone)
+  return node.file.priority > 0 ? node.file.size * (1 - node.file.progress) : 0
+}
+// How much of it the connected peers have, or -1 when unknown.
+export function availabilityOf(node: FileTreeNode): number {
+  if (node.kind === 'file') return node.file.availability ?? -1
+  return node.knownSize > 0 ? node.available / node.knownSize : -1
+}
+export const sizeOf = (node: FileTreeNode) => (node.kind === 'file' ? node.file.size : node.size)
 
 // The tree with each folder's contents in the given order. `priorityOf`
 // gives a folder's priority (its files', or -1 when they differ).
 export function sortFileTree(nodes: FileTreeNode[], field: FileSortField, descending: boolean, priorityOf: (node: FileTreeNode) => number): FileTreeNode[] {
-  const value = (node: FileTreeNode): number => (field === 'progress' ? progressOf(node) : field === 'size' ? sizeOf(node) : priorityOf(node))
+  const value = (node: FileTreeNode): number => (field === 'progress' ? progressOf(node) : field === 'size' ? sizeOf(node) : field === 'remaining' ? remainingOf(node) : field === 'availability' ? availabilityOf(node) : priorityOf(node))
   // By name, folders come first as in a file manager; by size, progress or priority, folders and
   // files are sorted together, so the order follows the values alone.
   const compare = (a: FileTreeNode, b: FileTreeNode) => {
@@ -144,9 +163,4 @@ export function visibleRows(nodes: FileTreeNode[], isOpen: (path: string) => boo
 // Every folder's path, to open or close them all at once.
 export function folderPaths(nodes: FileTreeNode[]): string[] {
   return nodes.flatMap(node => (node.kind === 'folder' ? [node.path, ...folderPaths(node.children)] : []))
-}
-
-// Every file's and folder's path, to open all their details at once.
-export function allNodePaths(nodes: FileTreeNode[]): string[] {
-  return nodes.flatMap(node => (node.kind === 'folder' ? [node.path, ...allNodePaths(node.children)] : [node.path]))
 }

@@ -1,6 +1,6 @@
 import { WorkIcon } from '@/components/WorkIcon'
 import { useCallback, useMemo, useState, type FormEvent, type ReactNode } from 'react'
-import { Check, ChevronDown, ChevronRight, Download, File, Folder, Pencil, Replace, SquareMinus, SquarePlus } from 'lucide-react'
+import { Check, ChevronRight, Download, File, Folder, Pencil, Replace, SquareMinus, SquarePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { NativeSelect } from '@/components/NativeSelect'
@@ -10,30 +10,30 @@ import { reportFailure, toast } from '@/hooks/use-toast'
 import { qbitClient } from '@/lib/api'
 import { getFileDownloadUrl } from '@/lib/fileDownloads'
 import { getNameProblem, getRenamedPath, pathInFolder } from '@/lib/filePaths'
-import { allNodePaths, buildFileTree, filterFileTree, folderPaths, progressOf, sortFileTree, visibleRows, type FileRow, type FileSortField, type FileTreeNode } from '@/lib/fileTree'
+import { availabilityOf, buildFileTree, filterFileTree, folderPaths, progressOf, remainingOf, sizeOf, sortFileTree, visibleRows, type FileRow, type FileSortField, type FileTreeNode } from '@/lib/fileTree'
 import { disguiseFiles, useIncognito } from '@/lib/incognito'
 import { CopyButton } from '@/components/CopyButton'
 import { WindowedRows } from '@/components/WindowedRows'
 import { SearchInput } from '@/components/SearchInput'
 import { MultiRenameDialog } from './MultiRenameDialog'
-import { useDetailsTable } from '@/hooks/useDetailsTable'
-import { nextSort, SortMenu, SortTitle, type ListSort } from './DetailsSort'
+import { ColumnsContextMenu, ColumnsMenu } from '@/components/ColumnMenuItems'
+import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
+import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
+import { ariaSort, nextSort, SortTitle, titleWidth, type ListSort } from './DetailsSort'
 import { formatBytes, wholePercent } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { useRoomFor } from '@/hooks/useRoomFor'
 import type { TorrentFile } from '@/types'
 import { perLanguage, t } from '@/i18n'
 
 const INDENT = 16
 // Names from A, folders first, until another order is picked.
 const DEFAULT_SORT: ListSort<FileSortField> = { field: 'name', descending: false }
-// The columns after the name, shared by the title row and every file row so they line up.
-// Numbers start at the start edge of their column, like the other tabs' tables. Phones show
-// progress, size and priority under the name instead, which leaves the name room to show whole.
-// A gap after the percentage, before the size.
-const PROGRESS_COL = 'w-52 shrink-0 pe-4 tabular-nums @max-[42rem]:hidden'
-const SIZE_COL = 'w-28 shrink-0 truncate tabular-nums @max-[42rem]:hidden'
-const PRIORITY_COL = 'w-40 shrink-0'
+const FIELDS: FileSortField[] = ['name', 'progress', 'size', 'remaining', 'priority', 'availability']
+// In rem; the name takes the room the others leave.
+const WIDTHS = { progress: 13, size: 7, remaining: 7, priority: 11, availability: 7 }
+// Shown only once chosen.
+const EXTRA_COLUMNS: FileSortField[] = ['remaining', 'availability']
+const CELL = 'min-w-0 px-2'
 
 // qBittorrent's file priorities, as its own file list offers them.
 const PRIORITIES = perLanguage((): [number, string][] => [[0, t("Don't download")], [1, t('Normal')], [6, t('High')], [7, t('Maximum')]])
@@ -111,16 +111,13 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
     setSearchText(text)
     setClosedFound(new Set())
   }
-  // Rows opened on phones for their details.
-  const [details, setDetails] = useState<Set<string>>(new Set())
-  const toggleDetails = (path: string) => setDetails(current => {
-    const next = new Set(current)
-    if (next.has(path)) next.delete(path)
-    else next.add(path)
-    return next
-  })
   // Names from A until a column is picked; the titles mark only an order picked.
-  const { sort: picked, setSort: setPicked } = useDetailsTable<FileSortField>('content', ['name', 'progress', 'size', 'priority'])
+  const table = useDetailsTable<FileSortField>('content', FIELDS, EXTRA_COLUMNS)
+  const { sort: picked, setSort: setPicked } = table
+  const labels: Record<FileSortField, string> = { name: t('Name'), progress: t('Progress'), size: t('Size'), remaining: t('Remaining'), priority: t('Priority'), availability: t('Availability') }
+  const fields = table.shown
+  const columnsMenu = table.columnsMenu(labels, 'name')
+  const { frame, handle, titleProps, style, grid } = useDetailsColumns(table, fields.map(field => (field === 'name' ? { field } : { field, width: titleWidth(labels[field], WIDTHS[field], 42, 3) })), '0rem', '14rem')
   const sort = picked ?? DEFAULT_SORT
   const noSort = { field: '' as FileSortField, descending: false }
   const sortBy = (field: FileSortField) => setPicked(nextSort(picked ?? noSort, field, field !== 'name'))
@@ -145,41 +142,13 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
   const [shut, setShut] = searching ? [closedFound, setClosedFound] : [closed, setClosed]
   const rows = useMemo(() => visibleRows(tree, path => !shut.has(path)), [tree, shut])
   const allFolders = useMemo(() => folderPaths(tree), [tree])
-  // Opening or closing everything. On phones it goes a step at a time: expanding opens every folder,
-  // then every row's details; collapsing closes the details, then the folders.
-  // By the room in the panel, which shares the window with the menu and the filters.
-  const [room, roomy] = useRoomFor(42)
-  const phone = !roomy
-  const [collapsing, setCollapsing] = useState(false)
-  const allPaths = useMemo(() => allNodePaths(tree), [tree])
-  // Counted among the rows there are: a renamed or deleted folder's old path is still in the sets.
-  const shutCount = allFolders.filter(path => shut.has(path)).length
-  const foldersOpen = shutCount === 0
-  const detailsOpen = allPaths.some(path => details.has(path))
-  const everythingOpen = foldersOpen && allPaths.every(path => details.has(path))
-  // The minus shows once everything is open, and stays while collapsing still has a step to go.
-  const allOpen = phone ? everythingOpen || (collapsing && (detailsOpen || shutCount < allFolders.length)) : foldersOpen
-  const toggleAll = () => {
-    if (!phone) return setShut(allOpen ? new Set(allFolders) : new Set())
-    if (!allOpen) {
-      if (!foldersOpen) {
-        setShut(new Set())
-      } else {
-        setDetails(new Set(allPaths))
-        setCollapsing(true)
-      }
-    } else if (detailsOpen) {
-      setDetails(new Set())
-      if (!allFolders.length) setCollapsing(false)
-    } else {
-      setShut(new Set(allFolders))
-      setCollapsing(false)
-    }
-  }
-  const prioritySelect = (name: string, value: number, indexes: number[], className?: string) => (
+  // Counted among the rows there are: a renamed or deleted folder's old path is still in the set.
+  const allOpen = !allFolders.some(path => shut.has(path))
+  const toggleAll = () => setShut(allOpen ? new Set(allFolders) : new Set())
+  const prioritySelect = (name: string, value: number, indexes: number[]) => (
     <NativeSelect
       aria-label={t('Priority of {name}', { name })}
-      className={cn(PRIORITY_COL, 'h-7 px-1.5 text-xs', value === 0 && 'text-muted-foreground', className)}
+      className={cn('h-7 w-full px-1.5 text-xs', value === 0 && 'text-muted-foreground')}
       value={value}
       onClick={(e) => e.stopPropagation()}
       onChange={(e) => void prioritize(indexes, Number(e.target.value))}
@@ -225,92 +194,53 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
     </span>
   )
 
-  // Right after the name: rename, copy its path, and for a file download. On phones they're in the
-  // row's opened part instead.
+  // Right after the name: rename, copy its path, and for a file download.
   const nameButtons = (node: FileTreeNode, download?: ReactNode) => (
-    <span className="ms-1 inline-flex align-middle font-normal @max-[42rem]:hidden">
+    <span className="ms-1 inline-flex align-middle font-normal">
       {renameButton(node)}
       {copyPath(node)}
       {download}
     </span>
   )
 
-  // Phones show each row like the Peers tab's cards: the name only, and an arrow at the end that
-  // opens its details below it: progress, size, priority, and renaming, copying and downloading.
-  const moreButton = (node: FileTreeNode) => {
-    const open = details.has(node.path)
-    const label = open ? t('Show less') : t('Show more')
-    const progress = progressOf(node)
-    return (
-      <>
-      {/* The percentage beside the arrow, so it shows while the row is closed. */}
-      <span className="shrink-0 font-normal text-muted-foreground tabular-nums @min-[42rem]:hidden">{wholePercent(progress)}%</span>
-      <Button type="button" variant="ghost" size="icon" className="-my-1 size-6 shrink-0 font-normal @min-[42rem]:hidden" aria-expanded={open} aria-label={label} title={label} onClick={(e) => { e.stopPropagation(); toggleDetails(node.path) }}>
-        <ChevronDown className={cn('size-3.5 transition-transform', open && 'rotate-180')} />
-      </Button>
-      </>
-    )
-  }
-  const phoneDetails = (node: FileTreeNode, progress: number, size: number, priority: ReactNode, download?: ReactNode) => details.has(node.path) && (
-    <div className="mt-1.5 space-y-2 rounded-md bg-muted/30 p-2 font-normal @min-[42rem]:hidden">
-      <div className="flex items-center gap-3 text-muted-foreground tabular-nums">
-        <ProgressCell value={progress} className="min-w-0 flex-1" />
-        <span className="shrink-0">{formatBytes(size)}</span>
-      </div>
-      <div className="flex items-center gap-1">
-        {priority}
-        <span className="ms-auto flex items-center">
-          {renameButton(node)}
-          {copyPath(node)}
-          {download}
-        </span>
-      </div>
-    </div>
-  )
-
   const render = ({ node, depth, open }: FileRow) => {
     if (renaming === node.path) return <RenameRow key={node.path} path={node.path} depth={depth} onSave={name => rename(node, name)} onCancel={() => setRenaming(null)} />
-    const row = 'flex items-center gap-2 px-2 py-1 text-xs hover:bg-muted/50 @max-[42rem]:items-start'
     const pad = { paddingInlineStart: 8 + depth * INDENT }
-    // Names wrap rather than being cut off, so long ones can still be read.
-    const nameClass = 'block wrap-anywhere'
-
-    if (node.kind === 'file') {
-      const { file } = node
-      return (
-        <div key={node.path} className={row} style={pad}>
-          {wantBox(node.name, file.priority > 0, [file.index])}
-          <File className="size-4 shrink-0 text-muted-foreground" />
-          <div className="min-w-0 flex-1">
-            <span className={nameClass}>{node.name}{nameButtons(node, <DownloadLink hash={hash} file={file} canServe={canServe} />)}</span>
-            {phoneDetails(node, file.progress, file.size, prioritySelect(node.name, file.priority, [file.index], 'w-auto'), <DownloadLink hash={hash} file={file} canServe={canServe} />)}
-          </div>
-          {moreButton(node)}
-          <ProgressCell value={file.progress} className={PROGRESS_COL} />
-          <span className={cn(SIZE_COL, 'text-muted-foreground')}>{formatBytes(file.size)}</span>
-          {prioritySelect(node.name, file.priority, [file.index], '@max-[42rem]:hidden')}
-        </div>
-      )
-    }
-
-    // Only the arrow opens or closes the folder, so a click elsewhere on the row does nothing by accident.
-    return (
-      <div key={node.path} className={cn(row, 'font-medium')} style={pad}>
-        {wantBox(node.name, node.wanted === 'all' ? true : node.wanted === 'some' ? 'indeterminate' : false, node.indexes)}
-        <button type="button" className="tap-area rounded p-0.5 hover:bg-muted" aria-label={open ? t('Collapse {name}', { name: node.name }) : t('Expand {name}', { name: node.name })} aria-expanded={open} onClick={(e) => { e.stopPropagation(); toggleOpen(node.path) }}>
-          <ChevronRight className={cn('size-3.5 transition-transform', open ? 'rotate-90' : 'rtl:rotate-180')} />
-        </button>
-        <Folder className="size-4 shrink-0 text-muted-foreground" />
+    const file = node.kind === 'file' ? node.file : null
+    const indexes = file ? [file.index] : node.kind === 'folder' ? node.indexes : []
+    const wanted = node.kind === 'file' ? node.file.priority > 0 : node.wanted === 'all' ? true : node.wanted === 'some' ? 'indeterminate' : false
+    const priority = file ? file.priority : folderPriority(indexes)
+    const progress = progressOf(node)
+    const size = sizeOf(node)
+    const availability = availabilityOf(node)
+    const download = file ? <DownloadLink hash={hash} file={file} canServe={canServe} /> : undefined
+    const name = (
+      <>
+        {wantBox(node.name, wanted, indexes)}
+        {file ? <File className="size-4 shrink-0 text-muted-foreground" /> : (
+          <>
+            {/* Only the arrow opens or closes the folder, so a click elsewhere on the row does nothing by accident. */}
+            <button type="button" className="tap-area rounded p-0.5 hover:bg-muted" aria-label={open ? t('Collapse {name}', { name: node.name }) : t('Expand {name}', { name: node.name })} aria-expanded={open} onClick={(e) => { e.stopPropagation(); toggleOpen(node.path) }}>
+              <ChevronRight className={cn('size-3.5 transition-transform', open ? 'rotate-90' : 'rtl:rotate-180')} />
+            </button>
+            <Folder className="size-4 shrink-0 text-muted-foreground" />
+          </>
+        )}
         <div className="min-w-0 flex-1">
-          <span className={nameClass}>{node.name}{nameButtons(node)}</span>
-          {phoneDetails(node, progressOf(node), node.size, prioritySelect(node.name, folderPriority(node.indexes), node.indexes, 'w-auto'))}
+          {/* Names wrap rather than being cut off, so long ones can still be read. */}
+          <span className="block wrap-anywhere">{node.name}{nameButtons(node, download)}</span>
         </div>
-        {moreButton(node)}
-        <ProgressCell value={progressOf(node)} className={cn(PROGRESS_COL, 'font-normal')} />
-        <span className={cn(SIZE_COL, 'font-normal text-muted-foreground')}>{formatBytes(node.size)}</span>
-        {prioritySelect(node.name, folderPriority(node.indexes), node.indexes, '@max-[42rem]:hidden')}
-      </div>
+      </>
     )
+    const cells: Record<FileSortField, ReactNode> = {
+      name: <div key="name" className={cn(CELL, 'flex items-center gap-2', !file && 'font-medium')} style={pad}>{name}</div>,
+      progress: <div key="progress" className={cn(CELL, 'tabular-nums')}><ProgressCell value={progress} /></div>,
+      size: <div key="size" className={cn(CELL, 'truncate text-muted-foreground tabular-nums')}>{formatBytes(size)}</div>,
+      remaining: <div key="remaining" className={cn(CELL, 'truncate text-muted-foreground tabular-nums')}>{formatBytes(remainingOf(node))}</div>,
+      availability: <div key="availability" className={cn(CELL, 'truncate text-muted-foreground tabular-nums')}>{availability < 0 ? '-' : `${wholePercent(availability * 10) / 10}%`}</div>,
+      priority: <div key="priority" className={CELL}>{prioritySelect(node.name, priority, indexes)}</div>,
+    }
+    return <div key={node.path} data-row className="grid items-center py-1 text-xs hover:bg-muted/50" style={{ gridTemplateColumns: grid }}>{fields.map(field => cells[field])}</div>
   }
 
   const all = files ?? []
@@ -318,8 +248,20 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
 
   const titleCell = 'text-xs font-medium tracking-wide text-muted-foreground uppercase'
 
+  const toggle = allFolders.length > 0 && (
+    <Button type="button" variant="ghost" size="icon" className="-my-1 size-6 shrink-0 text-muted-foreground" aria-label={allOpen ? t('Collapse all') : t('Expand all')} title={allOpen ? t('Collapse all') : t('Expand all')} onClick={toggleAll}>
+      {allOpen ? <SquareMinus className="size-3.5" /> : <SquarePlus className="size-3.5" />}
+    </Button>
+  )
+  const status = (text: string) => <p className="py-8 text-center text-xs text-muted-foreground">{text}</p>
+  const list = isLoading ? status(t('Loading files...'))
+    : isError && !files ? status(t('Couldn\'t load files'))
+    : fullTree.length === 0 ? status(t('No files yet'))
+    : tree.length === 0 ? status(t('Nothing matches'))
+    : <WindowedRows rows={rows} render={render} />
+
   return (
-    <div ref={room} className="@container flex min-h-0 flex-col pt-1">
+    <div className="@container flex min-h-0 flex-1 flex-col pt-1">
       {/* The search, how many files there are and their size, and the sorting, on one row. */}
       <div className="flex flex-wrap items-center gap-2 px-2 pb-1.5">
         <SearchInput aria-label={t('Search')} placeholder={t('Search')} value={search} onValueChange={setSearch} className="max-w-40 min-w-0 flex-1 basis-24 sm:max-w-64" inputClassName="h-7 text-xs" />
@@ -329,27 +271,29 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
         <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">
           {files && (all.length === 1 ? t('1 file ({size})', { size: bytes(all) }) : t('{count} files ({size})', { count: all.length, size: bytes(all) }))}
         </span>
-        <SortMenu fields={[['name', t('Name')], ['progress', t('Progress')], ['size', t('Size')], ['priority', t('Priority')]]} sort={sort} onSort={sortBy} onReset={() => setPicked(null)} isDefault={!picked} />
+        <ColumnsMenu {...columnsMenu} small />
       </div>
-      <div className="flex items-center gap-2 border-b px-2 pb-1" style={{ paddingInlineStart: 8 }}>
-        {/* Opens or closes every folder, before the Name title. */}
-        {(allFolders.length > 0 || phone) && (
-          <Button type="button" variant="ghost" size="icon" className="-my-1 size-6 shrink-0 text-muted-foreground" aria-label={allOpen ? t('Collapse all') : t('Expand all')} title={allOpen ? t('Collapse all') : t('Expand all')} onClick={toggleAll}>
-            {allOpen ? <SquareMinus className="size-3.5" /> : <SquarePlus className="size-3.5" />}
-          </Button>
-        )}
-        <span className={cn('min-w-0 flex-1', titleCell)}><SortTitle field="name" sort={picked ?? noSort} onSort={sortBy}>{t('Name')}</SortTitle></span>
-        <span className={cn(PROGRESS_COL, titleCell)}><SortTitle field="progress" sort={picked ?? noSort} onSort={sortBy}>{t('Progress')}</SortTitle></span>
-        <span className={cn(SIZE_COL, titleCell)}><SortTitle field="size" sort={picked ?? noSort} onSort={sortBy}>{t('Size')}</SortTitle></span>
-        <span className={cn(PRIORITY_COL, titleCell, '@max-[42rem]:hidden')}><SortTitle field="priority" sort={picked ?? noSort} onSort={sortBy}>{t('Priority')}</SortTitle></span>
-      </div>
-      <div className="flex-1 overflow-y-auto pb-[calc(0.25rem+var(--details-end,0px))]">
-        {isLoading ? <p className="py-8 text-center text-xs text-muted-foreground">{t('Loading files...')}</p>
-          : isError && !files ? <p className="py-8 text-center text-xs text-muted-foreground">{t('Couldn\'t load files')}</p>
-          : fullTree.length === 0 ? <p className="py-8 text-center text-xs text-muted-foreground">{t('No files yet')}</p>
-          : tree.length === 0 ? <p className="py-8 text-center text-xs text-muted-foreground">{t('Nothing matches')}</p>
-          : <WindowedRows rows={rows} render={render} />}
-      </div>
+      {/* Scrolls both ways, once the columns are wider than the panel; the titles stay at its top. */}
+        <div ref={frame} className="relative min-h-0 flex-1 overflow-auto pb-[calc(0.25rem+var(--details-end,0px))]">
+          <div data-columns style={style}>
+            <ContextMenu>
+            <ContextMenuTrigger asChild>
+            <div className="sticky top-0 z-10 grid border-b bg-card" style={{ gridTemplateColumns: grid }}>
+              {fields.map(field => (
+                <div key={field} {...titleProps(field)} role="columnheader" aria-sort={ariaSort(picked, field)} className={cn(CELL, 'relative flex items-center gap-2 py-1', titleCell, titleProps(field).className)}>
+                  {/* Opens or closes every folder, before the Name title. */}
+                  {field === 'name' && toggle}
+                  <SortTitle field={field} sort={picked ?? noSort} onSort={sortBy}>{labels[field]}</SortTitle>
+                  {handle(field, labels[field])}
+                </div>
+              ))}
+            </div>
+            </ContextMenuTrigger>
+            <ColumnsContextMenu {...columnsMenu} />
+            </ContextMenu>
+            {list}
+          </div>
+        </div>
       {/* Only while open: it works out every file's name again with each refresh. */}
       {multiRename && <MultiRenameDialog hash={hash} files={all} open onOpenChange={setMultiRename} />}
     </div>

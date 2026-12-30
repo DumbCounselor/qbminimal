@@ -221,7 +221,7 @@ export const SearchResults = memo(function SearchResults({ searchId, results, on
   const nameTakesRest = widths.fileName === undefined && resize.resizing?.key !== 'fileName'
   const widthOf = (key: SortKey): number => (nameTakesRest && key === 'fileName' ? MIN_NAME_WIDTH * scale : resize.width(key))
   const total = (SELECT_WIDTH + ACTIONS_WIDTH) * scale + visible.reduce((sum, c) => sum + widthOf(c.key), 0)
-  const drag = useColumnDrag<SortKey>({ keys: visible.map(c => c.key), onMove: (key, target) => setOrder(moveInOrder(order, key, target)), busy: resize.busy })
+  const drag = useColumnDrag<SortKey>({ keys: visible.map(c => c.key), onMove: (key, target) => setOrder(moveInOrder(order, key, target)) })
   // The titles sit in a table of their own, so they stay in view below the header while the rows
   // scroll sideways along with them.
   const titleScroll = useTitleScroll(head, scroller)
@@ -293,22 +293,20 @@ export const SearchResults = memo(function SearchResults({ searchId, results, on
     onToggle: (key: SortKey) => { if (key !== 'fileName') toggleColumn(key as ResizableKey) },
     onMove: (key: SortKey, target: SortKey) => setOrder(moveInOrder(order, key, target)),
   }
-  // Puts the sort back too, as on the torrent list.
-  const resetColumns = () => { setHidden(DEFAULT_SEARCH_HIDDEN); setWidths({}); saveSearchWidths({}); setOrder([...SEARCH_SORT_KEYS]); resetSort() }
+  const resetColumns = () => { setHidden(DEFAULT_SEARCH_HIDDEN); setWidths({}); saveSearchWidths({}); setOrder([...SEARCH_SORT_KEYS]) }
   // Nothing to reset: Reset columns is greyed out.
-  const columnsDefault = !sortShown && Object.keys(widths).length === 0 && order.join() === SEARCH_SORT_KEYS.join()
+  const columnsDefault = Object.keys(widths).length === 0 && order.join() === SEARCH_SORT_KEYS.join()
     && hidden.length === DEFAULT_SEARCH_HIDDEN.length && hidden.every(key => DEFAULT_SEARCH_HIDDEN.includes(key))
 
   // In the page's header, like the torrent list's buttons.
   const toolbar = (
     <>
         {/* As on the torrent list: columns or sort, then the view. The sidebar button follows. */}
-        {showTable && <ColumnsMenu columns={columnItems} onReset={resetColumns} isDefault={columnsDefault} />}
+        {showTable && <ColumnsMenu columns={columnItems} onReset={resetColumns} isDefault={columnsDefault} sortIsDefault={!sortShown} onResetSort={resetSort} />}
         {/* The table sorts from its titles; the cards from here. */}
         <div className={cn('contents', showTable && 'hidden')}>
         {/* Like the torrent cards' sort: pick a column, and pick it again to reverse the order. */}
         <SortMenu
-          large
           fields={COLUMNS.map(c => [c.key, c.label] as const)}
           sort={{ field: sort.key, descending: sort.desc }}
           onSort={sortBy}
@@ -384,7 +382,7 @@ export const SearchResults = memo(function SearchResults({ searchId, results, on
               </tr>
             </thead>
             </ContextMenuTrigger>
-            <ColumnsContextMenu columns={columnItems} onReset={resetColumns} isDefault={columnsDefault} />
+            <ColumnsContextMenu columns={columnItems} onReset={resetColumns} isDefault={columnsDefault} sortIsDefault={!sortShown} onResetSort={resetSort} />
             </ContextMenu>
           </table>
         </div>

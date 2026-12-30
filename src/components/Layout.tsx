@@ -22,6 +22,7 @@ import { sendPendingCounts } from '@/lib/updates'
 import { readStored, writeStored } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { useArrowKeys } from '@/hooks/useArrowKeys'
+import { useTabKeys } from '@/hooks/useTabKeys'
 import { usePaneKeys } from '@/hooks/usePaneKeys'
 import { PAGE_SCROLL_ID, pageScroller, WIDE } from '@/lib/pageScroll'
 import { t } from '@/i18n'
@@ -298,6 +299,7 @@ export function Layout({ page, shownPage = page, onNavigate, children }: LayoutP
   useArrowKeys()
   usePageScrollKeys()
   usePaneKeys()
+  useTabKeys()
   // Where each page's title row goes; on phones without the selection bar.
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
   // The same object until something changes, or every page's title row is measured on each refresh.

@@ -19,6 +19,7 @@ import { TorrentActions } from './TorrentActions'
 import { TorrentContentTab } from './TorrentContentTab'
 import { TorrentInfoTab } from './TorrentInfoTab'
 import { TrackersTab } from './TrackersTab'
+import { altKey, withKeys } from '@/lib/shortcutKeys'
 import { t } from '@/i18n'
 
 const TABS = [
@@ -77,8 +78,8 @@ export function DetailsTabs({ torrent, listClassName, barClassName, barProps, en
               still read out. There the open tab has one width for every tab, and the others share
               the rest of the bar, which always reaches the close button: nothing changes size on a
               switch. */}
-          {TABS.map(({ id, label, icon: Icon }) => (
-            <TabsTrigger key={id} value={id} title={named ? undefined : label} className={cn('gap-1 text-xs', named ? 'px-3' : 'px-2 data-[state=active]:w-(--open-tab) data-[state=active]:flex-none data-[state=inactive]:px-0')}>
+          {TABS.map(({ id, label, icon: Icon }, i) => (
+            <TabsTrigger key={id} value={id} title={withKeys(label, altKey(String(i + 1)))} className={cn('gap-1 text-xs', named ? 'px-3' : 'px-2 data-[state=active]:w-(--open-tab) data-[state=active]:flex-none data-[state=inactive]:px-0')}>
               <Icon className="size-3.5" />
               <span className={named ? undefined : 'in-data-[state=inactive]:sr-only'}>{label}</span>
             </TabsTrigger>

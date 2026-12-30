@@ -354,6 +354,15 @@ export function TorrentsView() {
     // With Alt the arrows go through the parts of the page (usePaneKeys) and Home and End move torrents
     // in the queue (ACTION_KEYS).
     if (event.target !== event.currentTarget || event.altKey) return
+    // Up from the first torrent goes to the first column's title, to sort by a column, move it or change its width.
+    if (event.key === 'ArrowUp' && !event.shiftKey && torrent.hash === list.matching[0]?.hash) {
+      const title = event.currentTarget.closest('[data-list-edge]')?.querySelector<HTMLElement>('th[data-column] button')
+      if (title) {
+        event.preventDefault()
+        title.focus()
+        return
+      }
+    }
     if (moveFrom(event, torrent, event.currentTarget)) return
     if (event.key === 'Enter') {
       event.preventDefault()
@@ -398,6 +407,11 @@ export function TorrentsView() {
     // On from the torrent last gone to or selected, if it still shows. Ctrl or Cmd with an arrow is the browser's.
     move: (event) => {
       if (event.metaKey || event.ctrlKey) return
+      // From the titles down to the first torrent; up from there leaves the table (useArrowKeys).
+      if (!event.shiftKey && event.key.startsWith('Arrow') && (event.target as HTMLElement).closest?.('thead')) {
+        if (event.key === 'ArrowDown') moveFrom(event, undefined, null)
+        return
+      }
       const from = list.matching.find(t => t.hash === focusHash && (keepsMarks() || selection.selected.has(t.hash))) ?? selectedTorrents.at(-1)
       moveFrom(event, from, from ? document.querySelector<HTMLElement>(`[data-hash="${from.hash}"]`) : null)
     },

@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { AddLinesForm } from './AddLinesForm'
-import { Ban, ChevronDown } from 'lucide-react'
+import { Ban } from 'lucide-react'
 import { ConfirmDialog } from '@/components/ConfirmAction'
 import { Button } from '@/components/ui/button'
 import { useTorrentAction, useTorrentPeers } from '@/hooks/useApi'
@@ -10,28 +10,41 @@ import { compareText, foldCase } from '@/lib/collate'
 import { parsePeerAddresses } from '@/lib/peers'
 import { formatBytes, wholePercent } from '@/lib/format'
 import { useIncognito } from '@/lib/incognito'
-import { useRoomFor } from '@/hooks/useRoomFor'
 import { cn } from '@/lib/utils'
 import { DOWN_SPEED_COLOR, UP_SPEED_COLOR } from '@/lib/torrentState'
 import type { TorrentPeer } from '@/types'
+import { ColumnsContextMenu, ColumnsMenu } from '@/components/ColumnMenuItems'
+import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { SearchInput } from '@/components/SearchInput'
 import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
-import { ariaSort, nextSort, SortMenu, SortTitle, titleWidth, type ListSort } from './DetailsSort'
+import { ariaSort, nextSort, SortTitle, titleWidth, type ListSort } from './DetailsSort'
 import { PeerFlag } from './PeerFlag'
 import { t } from '@/i18n'
 
-type SortField = 'ip' | 'client' | 'progress' | 'dl_speed' | 'up_speed' | 'downloaded' | 'uploaded' | 'relevance'
+type SortField = 'ip' | 'country' | 'host_name' | 'port' | 'connection' | 'flags' | 'client' | 'peer_id_client' | 'progress' | 'dl_speed' | 'up_speed' | 'downloaded' | 'uploaded' | 'relevance' | 'files'
 
 const sortFields: [SortField, () => string][] = [
   ['ip', () => t('IP address')],
+  ['country', () => t('Country')],
+  ['host_name', () => t('Host name')],
+  ['port', () => t('Port')],
+  ['connection', () => t('Connection')],
+  ['flags', () => t('Flags')],
   ['client', () => t('Client')],
+  ['peer_id_client', () => t('Peer ID client')],
   ['progress', () => t('Progress')],
   ['dl_speed', () => t('Down speed')],
   ['up_speed', () => t('Up speed')],
   ['downloaded', () => t('Downloaded')],
   ['uploaded', () => t('Uploaded')],
   ['relevance', () => t('Relevance')],
+  ['files', () => t('Files')],
 ]
+
+// Each column's width in rem, in the order of sortFields. The address takes the room left.
+const WIDTHS: Record<Exclude<SortField, 'ip'>, number> = { country: 8, host_name: 12, port: 4.5, connection: 7.5, flags: 5.5, client: 9, peer_id_client: 9, progress: 6, dl_speed: 7, up_speed: 7, downloaded: 7, uploaded: 7, relevance: 6, files: 14 }
+// Shown only once chosen.
+const EXTRA_COLUMNS: SortField[] = ['country', 'host_name', 'port', 'peer_id_client', 'relevance', 'files']
 
 // The fastest downloads first, until another order is picked.
 const DEFAULT_SORT: ListSort<SortField> = { field: 'dl_speed', descending: true }
@@ -46,10 +59,11 @@ function compareIp(a: string, b: string) {
   return compareText(a, b)
 }
 
+const TEXTS = new Set<SortField>(['country', 'host_name', 'connection', 'flags', 'client', 'peer_id_client', 'files'])
 function comparePeers(field: SortField, [idA, a]: [string, TorrentPeer], [idB, b]: [string, TorrentPeer]) {
   if (field === 'ip') return compareIp(a.ip ?? idA, b.ip ?? idB)
-  if (field === 'client') return compareText(a.client ?? '', b.client ?? '')
-  return (a[field] ?? 0) - (b[field] ?? 0)
+  if (TEXTS.has(field)) return compareText(String(a[field] ?? ''), String(b[field] ?? ''))
+  return Number(a[field] ?? 0) - Number(b[field] ?? 0)
 }
 
 // Rounded down, so only a peer with everything reads 100%.
@@ -57,134 +71,41 @@ const percent = (fraction: number | undefined) => `${wholePercent((fraction ?? 0
 const speed = (bytes: number | undefined, color: string) =>
   bytes && bytes > 0 ? <span className={color}>{formatBytes(bytes)}/s</span> : <span className="text-muted-foreground/60">-</span>
 
-// The rest of what qBittorrent's peer list shows, as labelled values. Tapping the flags explains them,
-// one per line, as hovering doesn't work on phones.
-function PeerFacts({ peer }: { peer: TorrentPeer }) {
-  const [flagsShown, setFlagsShown] = useState(false)
-  const flags = peer.flags?.trim()
-  const meanings = (peer.flags_desc ?? '').split('\n').map(line => line.trim()).filter(Boolean)
-  const flagsValue = flags && meanings.length > 0 ? (
-    <button
-      type="button"
-      aria-expanded={flagsShown}
-      onClick={() => setFlagsShown(shown => !shown)}
-      className="rounded-sm underline decoration-dotted underline-offset-2 outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      {flags}
-    </button>
-  ) : flags || '-'
-  // Label, value, an optional tooltip, and whether it takes a whole line (long names do).
-  const facts: [string, ReactNode, string?, boolean?][] = [
-    [t('Port'), peer.port ?? '-'],
-    [t('Connection'), peer.connection || '-'],
-    [t('Flags'), flagsValue, peer.flags_desc],
-    [t('Downloaded'), formatBytes(peer.downloaded ?? 0)],
-    [t('Uploaded'), formatBytes(peer.uploaded ?? 0)],
-    [t('Relevance'), percent(peer.relevance)],
-    [t('Peer ID client'), peer.peer_id_client || '-', undefined, true],
-  ]
-  // These are the files' real names, so incognito mode leaves them out.
+function PeerCell({ id, peer, field }: { id: string; peer: TorrentPeer; field: SortField }) {
   const incognito = useIncognito()
-  const files = incognito ? [] : (peer.files ?? '').split('\n').filter(Boolean)
-  return (
-    <dl className="grid grid-cols-1 gap-x-6 gap-y-0.5 text-xs min-[400px]:grid-cols-2">
-      {facts.map(([label, value, title, wide]) => (
-        <div key={label} className={cn('flex min-w-0 gap-3', wide && 'col-span-full')}>
-          <dt className="w-24 shrink-0 text-muted-foreground">{label}</dt>
-          <dd className="min-w-0 truncate font-medium tabular-nums" title={title || (typeof value === 'string' || typeof value === 'number' ? String(value) : undefined)}>{value}</dd>
-        </div>
-      ))}
-      {flagsShown && (
-        <div className="col-span-full rounded-md bg-muted/60 px-2 py-1 text-muted-foreground">
-          {meanings.map(line => <p key={line}>{line}</p>)}
-        </div>
-      )}
-      {files.length > 0 && (
-        <div className="col-span-full flex min-w-0 gap-2">
-          <dt className="w-24 shrink-0 text-muted-foreground">{t('Files')}</dt>
-          <dd className="min-w-0 flex-1 font-mono">
-            {files.map(file => <p key={file} className="truncate" dir="auto" title={file}>{file}</p>)}
-          </dd>
-        </div>
-      )}
-    </dl>
-  )
-}
-
-// One peer as a table row for wide screens: its address, client, progress and speeds. The arrow at its end opens
-// a second row with everything else qBittorrent knows about it.
-function PeerRow({ id, peer, children }: { id: string; peer: TorrentPeer; children: ReactNode }) {
-  const [expanded, setExpanded] = useState(false)
-  const label = expanded ? t('Show less') : t('Show more')
-  const cell = 'px-2 py-1.5'
-  return (
-    <>
-      <tr className="align-middle hover:bg-muted/50">
-        <td className={cell}>
-          <div className="flex min-w-0 items-center gap-2">
-            <PeerFlag code={peer.country_code} country={peer.country} />
-            <span className="min-w-0 truncate font-mono tabular-nums" dir="ltr" title={peer.ip ?? id}>{peer.ip ?? id}</span>
-          </div>
-        </td>
-        <td className={cell}><span className="block truncate text-muted-foreground" title={peer.client || undefined}>{peer.client || t('Unknown client')}</span></td>
-        <td className={cn(cell, 'truncate tabular-nums')}>{percent(peer.progress)}</td>
-        <td className={cn(cell, 'truncate tabular-nums')}>{speed(peer.dl_speed, DOWN_SPEED_COLOR)}</td>
-        <td className={cn(cell, 'truncate tabular-nums')}>{speed(peer.up_speed, UP_SPEED_COLOR)}</td>
-        <td className="px-1 py-0.5">
-          <div className="flex justify-end gap-0.5">
-            <Button variant="ghost" size="icon" className="size-6" aria-expanded={expanded} aria-label={label} title={label} onClick={() => setExpanded(!expanded)}>
-              <ChevronDown className={cn('size-3.5 transition-transform', expanded && 'rotate-180')} />
-            </Button>
-            {children}
-          </div>
-        </td>
-      </tr>
-      {expanded && (
-        <tr className="bg-muted/30">
-          <td colSpan={7} className="space-y-1 px-2 py-2">
-            {(peer.host_name || peer.country) && (
-              <p className="break-all text-muted-foreground">{[peer.host_name, peer.country].filter(Boolean).join(' · ')}</p>
-            )}
-            <PeerFacts peer={peer} />
-          </td>
-        </tr>
-      )}
-    </>
-  )
-}
-
-// Phones get each peer as two lines instead of a table row, as four columns don't fit in 390px.
-function PeerCard({ id, peer, children }: { id: string; peer: TorrentPeer; children: ReactNode }) {
-  const [expanded, setExpanded] = useState(false)
-  const label = expanded ? t('Show less') : t('Show more')
-  return (
-    <li className="px-2 py-1.5 text-xs">
-      {/* The buttons sit on the first line, beside the address, pulled up so they center on it. */}
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <PeerFlag code={peer.country_code} country={peer.country} />
-            <span className="min-w-0 flex-1 truncate font-mono tabular-nums" dir="ltr" title={peer.ip ?? id}>{peer.ip ?? id}</span>
-            <span className="flex shrink-0 gap-2 tabular-nums">{speed(peer.dl_speed, DOWN_SPEED_COLOR)}{speed(peer.up_speed, UP_SPEED_COLOR)}</span>
-          </div>
-          <p className="truncate text-muted-foreground">{peer.client || t('Unknown client')} · {percent(peer.progress)}</p>
-        </div>
-        <div className="-my-1 flex shrink-0 gap-0.5">
-          <Button variant="ghost" size="icon" className="size-6" aria-expanded={expanded} aria-label={label} title={label} onClick={() => setExpanded(!expanded)}>
-            <ChevronDown className={cn('size-3.5 transition-transform', expanded && 'rotate-180')} />
-          </Button>
-          {children}
-        </div>
+  switch (field) {
+    case 'ip': return (
+      <div className="flex min-w-0 items-center gap-2">
+        <PeerFlag code={peer.country_code} country={peer.country} />
+        <span className="min-w-0 truncate font-mono tabular-nums" dir="ltr" title={peer.ip ?? id}>{peer.ip ?? id}</span>
       </div>
-      {expanded && (
-        <div className="mt-1.5 space-y-1 rounded-md bg-muted/30 p-2">
-          {(peer.host_name || peer.country) && (
-            <p className="break-all text-muted-foreground">{[peer.host_name, peer.country].filter(Boolean).join(' · ')}</p>
-          )}
-          <PeerFacts peer={peer} />
-        </div>
-      )}
-    </li>
+    )
+    case 'country': case 'host_name': case 'peer_id_client': return <span className="text-muted-foreground" title={peer[field] || undefined}>{peer[field] || '-'}</span>
+    // The files' real names, which incognito mode leaves out.
+    case 'files': return incognito ? '-' : <span className="text-muted-foreground" dir="auto" title={peer.files || undefined}>{peer.files?.split('\n').filter(Boolean).join(', ') || '-'}</span>
+    case 'port': return peer.port ?? '-'
+    case 'connection': return peer.connection || '-'
+    // What the letters mean, on hover.
+    case 'flags': return <span className="font-mono" dir="ltr" title={peer.flags_desc || undefined}>{peer.flags?.trim() || '-'}</span>
+    case 'client': return <span className="text-muted-foreground" title={peer.client || undefined}>{peer.client || t('Unknown client')}</span>
+    case 'progress': case 'relevance': return percent(peer[field])
+    case 'dl_speed': return speed(peer.dl_speed, DOWN_SPEED_COLOR)
+    case 'up_speed': return speed(peer.up_speed, UP_SPEED_COLOR)
+    case 'downloaded': case 'uploaded': return formatBytes(peer[field] ?? 0)
+  }
+}
+
+// The ban button stays in view at the row's end while the columns scroll sideways.
+const PINNED_END = 'sticky end-0 bg-card'
+
+function PeerRow({ id, peer, fields, children }: { id: string; peer: TorrentPeer; fields: SortField[]; children: ReactNode }) {
+  return (
+    <tr className="group align-middle hover:bg-muted/50">
+      {fields.map(field => <td key={field} className="truncate px-2 py-1.5 tabular-nums"><PeerCell id={id} peer={peer} field={field} /></td>)}
+      <td className={cn('px-1 py-0.5 group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]', PINNED_END)}>
+        <div className="flex h-6 justify-end">{children}</div>
+      </td>
+    </tr>
   )
 }
 
@@ -225,15 +146,14 @@ export function PeersTab({ hash }: { hash: string }) {
   }
 
   // Fastest downloads first until a column is picked; the titles mark only an order picked.
-  const table = useDetailsTable('peers', sortFields.map(([field]) => field))
+  const table = useDetailsTable('peers', sortFields.map(([field]) => field), EXTRA_COLUMNS)
   const { sort: picked, setSort: setPicked } = table
-  const { frame, handle, style, colgroup } = useDetailsColumns(table, [
-    { field: 'ip' },
-    { field: 'client', width: titleWidth(t('Client'), 8.5) },
-    { field: 'progress', width: titleWidth(t('Progress'), 6) },
-    { field: 'dl_speed', width: titleWidth(t('Down speed'), 7) },
-    { field: 'up_speed', width: titleWidth(t('Up speed'), 7) },
-  ], '3.5rem')
+  const labels = Object.fromEntries(sortFields.map(([field, label]) => [field, label()])) as Record<SortField, string>
+  const fields = table.shown
+  // Titles too long for their columns share what the panel has to spare.
+  const needed = fields.reduce((sum, field) => sum + (field === 'ip' ? 11 : WIDTHS[field]), 2.5)
+  const { frame, handle, titleProps, style, colgroup } = useDetailsColumns(table, fields.map(field => (field === 'ip' ? { field } : { field, width: titleWidth(labels[field], WIDTHS[field], needed, fields.length) })), '2.5rem', '11rem')
+  const columnsMenu = table.columnsMenu(labels, 'ip')
   const sort = picked ?? DEFAULT_SORT
   // The search matches the address, client, country and host name.
   const [search, setSearch] = useState('')
@@ -246,14 +166,8 @@ export function PeersTab({ hash }: { hash: string }) {
   const noSort = { field: '' as SortField, descending: false }
   const sortBy = (field: SortField) => setPicked(nextSort(picked ?? noSort, field))
 
-  // Hundreds of peers can be connected, so only the list that shows is drawn (Tailwind's sm).
-  const [room, roomy] = useRoomFor(40)
-
   const status = (text: string) => <p className="py-6 text-center text-xs text-muted-foreground">{text}</p>
   const headCell = 'relative truncate px-2 py-1 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase'
-
-  // Sorted from the arrows' menu, or by clicking a column title.
-  const sortControls = <SortMenu fields={sortFields.map(([field, label]) => [field, label()])} sort={sort} onSort={sortBy} onReset={() => setPicked(null)} isDefault={!picked} onResetWidths={roomy ? table.resetWidths : undefined} />
 
   // An I2P peer has no IP address, and qBittorrent bans nothing else.
   // The question is asked here, not in the row, as the row goes when the peer disconnects.
@@ -266,56 +180,44 @@ export function PeersTab({ hash }: { hash: string }) {
 
 
   return (
-    <div ref={room} className="@container space-y-4 pt-1 pb-3">
+    <div className="@container space-y-4 pt-1 pb-3">
       <section>
         {/* The search, how many peers there are, and the sorting, on one row, as in Content. */}
         <div className="flex items-center gap-2 px-2 pb-1.5">
           <SearchInput aria-label={t('Search')} placeholder={t('Search')} value={search} onValueChange={setSearch} className="w-40 min-w-0 shrink sm:w-64" inputClassName="h-7 text-xs" />
           <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">{peers && (total === 1 ? t('1 peer') : t('{count} peers', { count: total }))}</span>
-          {sortControls}
+          <ColumnsMenu {...columnsMenu} small />
         </div>
         {isLoading ? status(t('Loading peers...'))
           : isError && !peers ? status(t('Couldn\'t load peers'))
           : total === 0 ? status(t('No peers connected'))
           : entries.length === 0 ? status(t('Nothing matches'))
           : (
-            <>
-              {/* Narrow: titles over the cards, as Content has over its rows. */}
-              {!roomy && (
-              <div className="flex items-center gap-2 border-b px-2 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                <span className="min-w-0 flex-1 truncate">{t('IP address')}</span>
-                <span className="shrink-0">{t('Speed')}</span>
-                <span aria-hidden className="w-[3.25rem] shrink-0" />
-              </div>
-              )}
-              {!roomy && (
-              <ul>
-                {entries.map(([id, peer]) => <PeerCard key={id} id={id} peer={peer}>{banButton(id, peer)}</PeerCard>)}
-              </ul>
-              )}
-              {roomy && (
               <div ref={frame} className="relative overflow-x-auto">
                 <table className="table-fixed text-xs" style={style}>
                   {colgroup}
+                  <ContextMenu>
+                  <ContextMenuTrigger asChild>
                   <thead>
                     <tr className="border-b">
-                      <th aria-sort={ariaSort(picked, 'ip')} className={headCell}><SortTitle field="ip" sort={picked ?? noSort} onSort={sortBy}>{t('IP address')}</SortTitle>{handle('ip', t('IP address'))}</th>
-                      <th aria-sort={ariaSort(picked, 'client')} className={headCell}><SortTitle field="client" sort={picked ?? noSort} onSort={sortBy}>{t('Client')}</SortTitle>{handle('client', t('Client'))}</th>
-                      <th aria-sort={ariaSort(picked, 'progress')} className={headCell}><SortTitle field="progress" sort={picked ?? noSort} onSort={sortBy}>{t('Progress')}</SortTitle>{handle('progress', t('Progress'))}</th>
-                      <th aria-sort={ariaSort(picked, 'dl_speed')} className={headCell}><SortTitle field="dl_speed" sort={picked ?? noSort} onSort={sortBy}>{t('Down speed')}</SortTitle>{handle('dl_speed', t('Down speed'))}</th>
-                      <th aria-sort={ariaSort(picked, 'up_speed')} className={headCell}><SortTitle field="up_speed" sort={picked ?? noSort} onSort={sortBy}>{t('Up speed')}</SortTitle>{handle('up_speed', t('Up speed'))}</th>
-                      <th className={headCell}><span className="sr-only">{t('Show more')}</span></th>
+                      {fields.map(field => (
+                        <th key={field} {...titleProps(field)} aria-sort={ariaSort(picked, field)} className={cn(headCell, titleProps(field).className)}>
+                          <SortTitle field={field} sort={picked ?? noSort} onSort={sortBy}>{labels[field]}</SortTitle>{handle(field, labels[field])}
+                        </th>
+                      ))}
+                      <th className={cn(headCell, PINNED_END)}><span className="sr-only">{t('Ban')}</span></th>
                     </tr>
                   </thead>
+                  </ContextMenuTrigger>
+                  <ColumnsContextMenu {...columnsMenu} />
+                  </ContextMenu>
                   <tbody>
                     {entries.map(([id, peer]) => (
-                      <PeerRow key={id} id={id} peer={peer}>{banButton(id, peer)}</PeerRow>
+                      <PeerRow key={id} id={id} peer={peer} fields={fields}>{banButton(id, peer)}</PeerRow>
                     ))}
                   </tbody>
                 </table>
               </div>
-              )}
-            </>
           )}
       </section>
 

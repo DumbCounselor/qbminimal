@@ -36,7 +36,7 @@ export function SectionNav<I extends string>({ label, sections, current, onChang
   }, [current])
 
   return (
-    <nav data-pane aria-label={label} className={cn('flex flex-wrap gap-0.5', className)}>
+    <nav data-pane data-sections aria-label={label} className={cn('flex flex-wrap gap-0.5', className)}>
       {sections.map(({ id, title }) => {
         const open = current === id
         return (

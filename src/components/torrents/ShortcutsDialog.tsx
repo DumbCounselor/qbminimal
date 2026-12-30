@@ -27,7 +27,7 @@ const GROUPS = perLanguage((): { title: string; keys: [string[], string][] }[] =
   {
     title: t('Keyboard'),
     keys: [
-      [['↑', '↓'], t('Move to the torrent above or below')],
+      [['↑', '↓'], t('Move to the torrent above or below, and from the first one to the column titles')],
       [[t('Shift'), '↑ ↓'], t('Extend the selection')],
       [[t('Home'), t('End')], t('Move to the first or last torrent')],
       [['PgUp', 'PgDn'], t('Move a page up or down')],
@@ -42,8 +42,11 @@ const GROUPS = perLanguage((): { title: string; keys: [string[], string][] }[] =
       [['N'], t('Add torrents, a feed or a rule')],
       [['V'], t('Switch between table, compact and cards')],
       [['↑ ↓ ← →'], t('Go through a page\'s fields, buttons and lists')],
+      [[ALT, '← →'], t('Go to the part of the page on that side, or move a table\'s column on its title')],
       [[ALT, t('Shift'), '← →'], t('Make a table\'s column narrower or wider, on its title')],
       [[ALT, '↑ ↓'], t('Go to the menu, the filters, the torrents or the details')],
+      [[ALT, '1–9'], t('Open a tab of the details, or a section of the page')],
+      [[t('Underlined letter')], t('Pick that action in an open menu')],
       [[t('Esc')], t('Close the details, then clear the selection')],
       [['?'], t('Show this list')],
     ],
