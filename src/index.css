@@ -536,6 +536,30 @@
     background: CanvasText;
   }
 }
+/* The same for what only a background shows: progress bars, the line below the open section, small dots, and
+   the open tab or pressed button. */
+@media (forced-colors: active) {
+  /* Outlines kept see-through until the focus comes would all show, as second lines around everything. */
+  :not(:focus-visible, [data-found]) {
+    outline-style: none;
+  }
+  .bg-primary:empty,
+  .rounded-full:empty:is(.size-1\.5, .size-2, .size-2\.5) {
+    forced-color-adjust: none;
+  }
+  .bg-primary:empty {
+    background: Highlight;
+  }
+  .bg-secondary:has(> .bg-primary:empty) {
+    outline: 1px solid CanvasText;
+  }
+  [role='tab'][data-state='active'],
+  [aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
 :root:not([data-pointer]) .switch:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;

@@ -7,7 +7,7 @@ import { parseColumnFilters, sameColumnFilters } from './columnFilters'
 export interface FilterView {
   name: string
   filters: TorrentFilters
-  // Views saved before 1.6.49 have none, and leave the list sorted as it is. The field may be one a newer
+  // Views saved before 1.7.0 have none, and leave the list sorted as it is. The field may be one a newer
   // version knows: checked where it's used, as this file loads with the app and the columns don't.
   sort?: TorrentSort
 }
