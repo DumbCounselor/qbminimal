@@ -1,7 +1,7 @@
 import { ratioValue, percentOf } from './format'
 import { CircleDot, ListOrdered, type LucideIcon } from 'lucide-react'
 import { readStored, writeStored } from '@/lib/storage'
-import { rankTexts } from '@/lib/collate'
+import { foldCase } from '@/lib/collate'
 import type { Torrent } from '@/types'
 import { getTrackerHost, parseTags } from './torrentFilters'
 import { getStateLabel, stateOrder } from './torrentState'
@@ -224,57 +224,84 @@ export function ratioLimitShown(torrent: Torrent): { text: string; inherited: bo
   return { text: value < 0 ? '∞' : value.toFixed(2), inherited }
 }
 
-// What each column sorts by. Text sorts alphabetically, everything else by number; statuses in
-// qBittorrent's order.
-function sortValue(torrent: Torrent, id: ColumnId): number | string {
+// The order is qui's (its internal/qbittorrent/torrent_sort.go), so both apps show a list alike. Two things differ:
+// an endless ratio, popularity or limit counts as the largest, not as -1, and no text minds capitals.
+
+// No place in the queue, no end in sight or no tracker: last, whichever way the column is sorted.
+const LAST = Symbol()
+// Dates before 1970's second day mean never.
+const date = (seconds: number) => (seconds > 86400 ? seconds : 0)
+
+// A column's value as qBittorrent gives it, for sorting and filtering.
+function plainValue(torrent: Torrent, id: ColumnId): number | string {
+  if (id === 'tracker') return trackerHost(torrent.tracker)
+  if (id === 'downloaded') return torrent.downloaded ?? torrent.total_downloaded ?? 0
+  const value = torrent[id as keyof Torrent]
+  return typeof value === 'number' || typeof value === 'string' ? value : ['text', 'set'].includes(FILTER_KINDS[id]) ? '' : 0
+}
+
+function sortValue(torrent: Torrent, id: ColumnId): number | string | typeof LAST {
   switch (id) {
-    case 'name': return torrent.name
     case 'state': case 'state_icon': return stateOrder(torrent.state)
-    case 'category': return torrent.category ?? ''
-    case 'tags': return torrent.tags ?? ''
-    case 'tracker': return trackerHost(torrent.tracker)
-    case 'save_path': return torrent.save_path ?? ''
-    case 'download_path': return torrent.download_path ?? ''
-    case 'infohash_v1': return torrent.infohash_v1 ?? ''
-    case 'infohash_v2': return torrent.infohash_v2 ?? ''
+    case 'tracker': return trackerHost(torrent.tracker) || LAST
+    // All in the swarm, not only the connected ones.
+    case 'num_seeds': return torrent.num_complete ?? 0
+    case 'num_leechs': return torrent.num_incomplete ?? 0
     case 'private': return torrent.private == null ? -1 : torrent.private ? 1 : 0
-    case 'downloaded': return torrent.downloaded ?? torrent.total_downloaded ?? 0
-    // Unknown queue positions and limits (-1 or 0) sort after real ones.
-    case 'priority': return torrent.priority > 0 ? torrent.priority : Number.MAX_SAFE_INTEGER
-    case 'dl_limit': case 'up_limit': return torrent[id] > 0 ? torrent[id] : Number.MAX_SAFE_INTEGER
-    case 'ratio': return Math.min(ratioValue(torrent.ratio), Number.MAX_SAFE_INTEGER)
-    // Infinite popularity (-1) sorts above every number, and none known below.
-    case 'popularity': return torrent.popularity === undefined ? -2 : torrent.popularity < 0 ? Number.MAX_SAFE_INTEGER : torrent.popularity
+    case 'priority': return torrent.priority > 0 ? torrent.priority : LAST
+    case 'eta': return torrent.eta >= 0 && torrent.eta < 8640000 ? torrent.eta : LAST
+    case 'dl_limit': case 'up_limit': return torrent[id] > 0 ? torrent[id] : Infinity
+    case 'ratio': return ratioValue(torrent.ratio)
+    case 'popularity': return torrent.popularity === undefined ? -2 : torrent.popularity < 0 ? Infinity : torrent.popularity
     case 'ratio_limit': {
       const value = effectiveRatioLimit(torrent)
-      return value === undefined ? -2 : value < 0 ? Number.MAX_SAFE_INTEGER : value
+      return value === undefined ? -2 : value < 0 ? Infinity : value
     }
-    case 'eta': return torrent.eta >= 0 && torrent.eta < 8640000 ? torrent.eta : Number.MAX_SAFE_INTEGER
+    case 'completion_on': case 'seen_complete': return date(torrent[id] ?? 0)
+    // By the minute, or torrents at work would trade places with every refresh.
+    case 'last_activity': return Math.floor((torrent.last_activity ?? 0) / 60)
     default: {
-      const value = torrent[id as keyof Torrent]
-      return typeof value === 'number' ? value : 0
+      const value = plainValue(torrent, id)
+      return typeof value === 'string' ? foldCase(value) : value
     }
   }
 }
 
-// The order of the texts last sorted, kept for the next refresh (rankTexts).
-let nameRanks: ReadonlyMap<string, number> = new Map()
-let valueRanks: ReadonlyMap<string, number> = new Map()
+const compare = <V extends number | string>(a: V, b: V) => (a < b ? -1 : a > b ? 1 : 0)
 
-// The list in a column's order, equal values by name so rows don't trade places on each refresh.
-// Each torrent's value is worked out once, not at every comparison: the list is sorted again with
-// every refresh, and a tracker's host or a ratio limit isn't free.
+// The first click on a column's title: text from A, the queue from its start, and numbers and dates from the
+// largest or newest.
+export const firstDirection = (id: ColumnId): 'asc' | 'desc' =>
+  (id === 'priority' || (id !== 'private' && ['text', 'set'].includes(FILTER_KINDS[id])) ? 'asc' : 'desc')
+
+// The list in a column's order. Each torrent's value is worked out once, not at every comparison: the list is
+// sorted again with every refresh, and a tracker's host isn't free. In the end the hash decides, so rows with
+// equal values stay where they are.
 export function sortTorrents(torrents: readonly Torrent[], id: ColumnId, direction: 'asc' | 'desc'): Torrent[] {
   const sign = direction === 'asc' ? 1 : -1
-  const values = torrents.map(torrent => sortValue(torrent, id))
-  nameRanks = rankTexts(torrents.map(torrent => torrent.name), nameRanks)
-  const texts = values.filter(value => typeof value === 'string')
-  valueRanks = rankTexts(texts, valueRanks)
-  const keyed = torrents.map((torrent, i) => {
-    const value = values[i]
-    return { torrent, value: typeof value === 'string' ? valueRanks.get(value)! : value, name: nameRanks.get(torrent.name)! }
+  const isDate = FILTER_KINDS[id] === 'date' && id !== 'creation_date'
+  const isState = id === 'state' || id === 'state_icon'
+  // Of these the hash keeps its order in both directions.
+  const hashSign = isDate || isState || id === 'priority' || id === 'eta' ? 1 : sign
+  const keyed = torrents.map(torrent => ({
+    torrent,
+    value: sortValue(torrent, id),
+    name: isDate || isState ? foldCase(torrent.name) : '',
+  }))
+  type Keyed = (typeof keyed)[number]
+  const equal = (a: Keyed, b: Keyed) => {
+    if (isDate) return stateOrder(a.torrent.state) - stateOrder(b.torrent.state) || compare(a.name, b.name)
+    if (isState) return sign * (b.torrent.added_on - a.torrent.added_on || compare(a.name, b.name))
+    return id === 'name' ? sign * compare(a.torrent.name, b.torrent.name) : 0
+  }
+  keyed.sort((a, b) => {
+    if (a.value !== b.value) {
+      if (a.value === LAST) return 1
+      if (b.value === LAST) return -1
+      return sign * compare(a.value as number, b.value as number)
+    }
+    return equal(a, b) || hashSign * compare(a.torrent.hash, b.torrent.hash)
   })
-  keyed.sort((a, b) => sign * (a.value - b.value || a.name - b.name))
   return keyed.map(entry => entry.torrent)
 }
 
@@ -319,7 +346,7 @@ function filterValue(torrent: Torrent, id: ColumnId): number | string | string[]
     case 'reannounce': return torrent.reannounce ?? NaN
     // Words of no language: a saved filter must still match after the language changes.
     case 'private': return torrent.private == null ? '' : torrent.private ? 'yes' : 'no'
-    default: return sortValue(torrent, id)
+    default: return plainValue(torrent, id)
   }
 }
 

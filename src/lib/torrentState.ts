@@ -127,12 +127,12 @@ const LABELS: Record<string, string> = {
   queuedUP: 'Queued',
 }
 
-// The order qBittorrent sorts statuses in: downloading, seeding, waiting, stopped, then what went wrong.
-const ORDER = ['forcedDL', 'downloading', 'forcedMetaDL', 'metaDL', 'allocating', 'stalledDL', 'forcedUP', 'uploading', 'stalledUP', 'checkingResumeData',
-  'queuedDL', 'queuedUP', 'checkingUP', 'checkingDL', 'stoppedDL', 'pausedDL', 'stoppedUP', 'pausedUP', 'moving', 'missingFiles', 'error']
+// The order statuses sort in, qui's: what's downloading, what's seeding or stopped, what's being checked or moved, then what went wrong.
+const ORDER = ['downloading', 'metaDL', 'forcedMetaDL', 'forcedDL', 'allocating', 'checkingDL', 'queuedDL', 'stalledDL', 'uploading', 'forcedUP', 'stoppedDL',
+  'stoppedUP', 'queuedUP', 'stalledUP', 'pausedDL', 'pausedUP', 'checkingUP', 'checkingResumeData', 'moving', 'error', 'missingFiles']
 const orders = new Map(ORDER.map((state, i) => [state, i]))
-// Unknown ones come first, as there.
-export const stateOrder = (state: string): number => orders.get(state) ?? -1
+// Unknown ones come last.
+export const stateOrder = (state: string): number => orders.get(state) ?? ORDER.length
 
 // Every label a torrent's status can show, in the current language, so its column can fit them.
 export const stateLabels = (): string[] => [...new Set([...Object.values(LABELS), 'Completed'])].map(label => t(label))

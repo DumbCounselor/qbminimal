@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRemembered } from '@/hooks/useRemembered'
 import { useDefaultView } from '@/hooks/useDefaultView'
 import { DEFAULT_LIST_SETTINGS, loadListSettings, NEXT_VIEW, saveListSettings, type ListView, type SortField, type TorrentSort } from '@/lib/listSettings'
-import { sortTorrents, TORRENT_FILTER_COLUMNS } from '@/lib/torrentColumns'
+import { firstDirection, sortTorrents, TORRENT_FILTER_COLUMNS } from '@/lib/torrentColumns'
 import { activeCount, applyColumnFilters, loadColumnFilters, saveColumnFilters, withFilter, type ColumnFilter } from '@/lib/columnFilters'
 import { countFilterOptions, cycleChoice, excludeChoice, filterTorrents, searchTorrents, withChoice, withoutSidebarColumns, groupTrackersByHost, hasSidebarFilters, NO_FILTERS, type FilterList, type TorrentFilters } from '@/lib/torrentFilters'
 import type { Torrent } from '@/types'
@@ -131,7 +131,7 @@ export function useTorrentList(torrents: Torrent[], trackerMap: Record<string, s
     // Picking the sorted column again flips the direction. A first pick of the default column,
     // while its order isn't shown yet, shows it as it is.
     sortBy: (field: SortField) => {
-      setSort(current => (!sortShown && current.field === field ? current : { field, direction: current.field === field && current.direction === 'asc' ? 'desc' : 'asc' }))
+      setSort(current => (current.field !== field ? { field, direction: firstDirection(field) } : sortShown ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : current))
       setSortShown(true)
       restart()
     },

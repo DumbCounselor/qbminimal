@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COLUMN_IDS, DEFAULT_COLUMN_LAYOUT, TORRENT_FILTER_COLUMNS, sortTorrents, effectiveRatioLimit, moveColumn, ratioLimitShown, parseColumnLayout, resizeColumn, toggleColumn, trackerHost, visibleColumns, type ColumnId } from './torrentColumns'
+import { COLUMN_IDS, DEFAULT_COLUMN_LAYOUT, TORRENT_FILTER_COLUMNS, firstDirection, sortTorrents, effectiveRatioLimit, moveColumn, ratioLimitShown, parseColumnLayout, resizeColumn, toggleColumn, trackerHost, visibleColumns, type ColumnId } from './torrentColumns'
 import type { Torrent } from '@/types'
 
 describe('column layout', () => {
@@ -59,8 +59,7 @@ describe('sorting', () => {
   const compareTorrents = (a: Torrent, b: Torrent, id: ColumnId) => (sortTorrents([b, a], id, 'asc')[0] === a ? -1 : 1)
   const t = (fields: Partial<Torrent>) => ({ name: 'a', eta: 0, priority: 0, ...fields }) as Torrent
 
-  it('sorts names naturally and numbers by value', () => {
-    expect(compareTorrents(t({ name: 'file 2' }), t({ name: 'file 10' }), 'name')).toBeLessThan(0)
+  it('sorts numbers by value', () => {
     expect(compareTorrents(t({ ratio: 2 }), t({ ratio: 0.5 }), 'ratio')).toBeGreaterThan(0)
   })
 
@@ -121,33 +120,41 @@ describe('sorting', () => {
   })
 })
 
+// The order is qui's: internal/qbittorrent/torrent_sort.go there.
 describe('sorting the list', () => {
-  const t = (name: string, size: number, tracker = '') => ({ name, size, tracker }) as Torrent
-  const names = (list: Torrent[]) => list.map(torrent => torrent.name)
-  it('orders by the column, then equal values by name, both ways', () => {
-    const list = [t('b', 2), t('file 10', 1), t('file 2', 1), t('A', 3)]
-    expect(names(sortTorrents(list, 'size', 'asc'))).toEqual(['file 2', 'file 10', 'b', 'A'])
-    expect(names(sortTorrents(list, 'size', 'desc'))).toEqual(['A', 'b', 'file 10', 'file 2'])
-    expect(names(sortTorrents(list, 'name', 'asc'))).toEqual(['A', 'b', 'file 2', 'file 10'])
-  })
-  it('takes up names that are new, gone or changed since the last time', () => {
-    expect(names(sortTorrents([t('b', 0), t('d', 0)], 'name', 'asc'))).toEqual(['b', 'd'])
-    expect(names(sortTorrents([t('d', 0), t('c', 0), t('b', 0), t('a', 0)], 'name', 'asc'))).toEqual(['a', 'b', 'c', 'd'])
-    expect(names(sortTorrents([t('d', 0), t('b', 0)], 'name', 'desc'))).toEqual(['d', 'b'])
-  })
-  it('keeps the order given for names that differ only in capitals or accents', () => {
-    expect(names(sortTorrents([t('Été', 0), t('ete', 0), t('ETE', 0), t('a', 0)], 'name', 'asc'))).toEqual(['a', 'Été', 'ete', 'ETE'])
-  })
-  it('sorts trackers by host', () => {
-    const list = [t('x', 0, 'https://zeta.org/announce'), t('y', 0, 'udp://alpha.net:80')]
-    expect(names(sortTorrents(list, 'tracker', 'asc'))).toEqual(['y', 'x'])
-  })
-})
+  const t = (hash: string, fields: Partial<Torrent> = {}) => ({ hash, name: hash, state: 'uploading', added_on: 100000, ...fields }) as Torrent
+  const sorted = (list: Torrent[], id: ColumnId, direction: 'asc' | 'desc') => sortTorrents(list, id, direction).map(torrent => torrent.hash).join(' ')
+  const both = (list: Torrent[], id: ColumnId) => [sorted(list, id, 'asc'), sorted(list, id, 'desc')]
 
-it("sorts statuses in qBittorrent's order, equal ones by name", () => {
-  const states = ['error', 'stoppedUP', 'stalledUP', 'uploading', 'queuedDL', 'downloading', 'forcedDL', 'unknown', 'metaDL']
-  const list = states.map(state => ({ hash: state, name: state, state }) as Torrent)
-  expect(sortTorrents(list, 'state', 'asc').map(torrent => torrent.state)).toEqual(['unknown', 'forcedDL', 'downloading', 'metaDL', 'uploading', 'stalledUP', 'queuedDL', 'stoppedUP', 'error'])
-  const same = ['b', 'a'].map(name => ({ hash: name, name, state: 'uploading' }) as Torrent)
-  expect(sortTorrents(same, 'state', 'asc').map(torrent => torrent.name)).toEqual(['a', 'b'])
+  it('orders equal values by hash, turned around with the rest', () => {
+    expect(both([t('c', { size: 1 }), t('a', { size: 2 }), t('b', { size: 1 })], 'size')).toEqual(['b c a', 'a c b'])
+  })
+  it('orders names without minding capitals, letter by letter', () => {
+    expect(both([t('1', { name: 'b' }), t('2', { name: 'File 2' }), t('3', { name: 'file 10' }), t('4', { name: 'A' })], 'name')).toEqual(['4 1 3 2', '2 3 1 4'])
+  })
+  it('keeps torrents without a queue position, an end or a tracker last both ways', () => {
+    expect(both([t('a', { priority: 0 }), t('b', { priority: 2 }), t('c', { priority: 1 })], 'priority')).toEqual(['c b a', 'b c a'])
+    expect(both([t('a', { eta: 8640000 }), t('b', { eta: 9 }), t('c', { eta: 5 })], 'eta')).toEqual(['c b a', 'b c a'])
+    expect(both([t('a', { tracker: '' }), t('b', { tracker: 'https://zeta.org/x' }), t('c', { tracker: 'udp://alpha.net:80' })], 'tracker')).toEqual(['c b a', 'b c a'])
+  })
+  it('orders equal dates by status, then name, the same both ways', () => {
+    const list = [t('a', { state: 'stalledUP' }), t('b', { name: 'Z', state: 'downloading' }), t('c', { name: 'y', state: 'downloading' }), t('d', { added_on: 200000 })]
+    expect(both(list, 'added_on')).toEqual(['c b a d', 'd c b a'])
+  })
+  it('counts the last activity by the minute, so torrents at work keep their places', () => {
+    expect(sorted([t('b', { last_activity: 119 }), t('a', { last_activity: 61 }), t('c', { last_activity: 120 })], 'last_activity', 'desc')).toBe('c a b')
+  })
+  it('orders statuses as qui does, newest first within one', () => {
+    const states = ['error', 'stoppedUP', 'stalledUP', 'uploading', 'queuedDL', 'downloading', 'forcedDL', 'unknown', 'metaDL', 'missingFiles', 'moving']
+    expect(sorted(states.map(state => t(state, { state })), 'state', 'asc')).toBe('downloading metaDL forcedDL queuedDL uploading stoppedUP stalledUP moving error missingFiles unknown')
+    expect(both([t('a'), t('b', { added_on: 200000 }), t('c')], 'state')).toEqual(['b a c', 'c a b'])
+  })
+  it('orders seeds and peers by all in the swarm, and filters by the connected ones', () => {
+    const list = [t('a', { num_seeds: 5, num_complete: 5 }), t('b', { num_seeds: 0, num_complete: 90 })]
+    expect(sorted(list, 'num_seeds', 'desc')).toBe('b a')
+    expect(TORRENT_FILTER_COLUMNS.find(({ id }) => id === 'num_seeds')!.value(list[1])).toBe(0)
+  })
+  it('starts with the largest or newest on a first click, and with A for texts', () => {
+    expect((['name', 'state', 'category', 'priority', 'size', 'added_on', 'eta', 'private'] as const).map(firstDirection)).toEqual(['asc', 'asc', 'asc', 'asc', 'desc', 'desc', 'desc', 'desc'])
+  })
 })
