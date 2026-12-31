@@ -1,4 +1,5 @@
 import { t } from '@/i18n'
+import { onePerLine } from './onePerLine'
 import { PREFERENCE_SECTIONS } from './preferenceSections'
 
 export { PREFERENCE_SECTIONS }
@@ -81,6 +82,8 @@ export function toStoredValue(def: PrefDef, value: unknown): unknown {
     if (value === 'true' || value === 'false') return value === 'true'
     return option.value
   }
+  // Not every text: a web address in an HTTP header stays on its line.
+  if (def.key === 'add_trackers' && typeof value === 'string') return onePerLine(value)
   return value
 }
 

@@ -1,4 +1,5 @@
 import { readStored, writeStored } from './storage'
+import { onePerLine } from './onePerLine'
 import { t } from '@/i18n'
 
 export interface CreatorForm {
@@ -53,7 +54,7 @@ export const PIECE_SIZES = [0, ...Array.from({ length: 14 }, (_, i) => 1024 << (
 
 // qBittorrent splits these on | and percent-decodes each one. Blank lines between trackers start a new tier.
 export function encodeUrlList(text: string): string {
-  return text.split('\n').map(line => encodeURIComponent(line.trim())).join('|')
+  return onePerLine(text).split('\n').map(line => encodeURIComponent(line.trim())).join('|')
 }
 
 export function buildCreatorParams(form: CreatorForm, libtorrentV2: boolean, supportsIgnoreDotfiles = false): Record<string, string> | string {

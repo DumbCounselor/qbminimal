@@ -1,5 +1,6 @@
 import type { TorrentCategory } from '@/types'
 import { fromKiB } from './format'
+import { onePerLine } from './onePerLine'
 import { NO_LIMIT, parseShareLimits, type ShareLimitForm } from './shareLimits'
 import { parseTags } from './torrentFilters'
 import { t } from '@/i18n'
@@ -53,7 +54,7 @@ export const DEFAULT_ADD_OPTIONS: AddTorrentOptions = {
 
 // The same link twice is one torrent: sent twice, qBittorrent reports the second as failed.
 export function parseLinks(text: string): string[] {
-  return [...new Set(text.split('\n').map(link => link.trim()).filter(Boolean))]
+  return [...new Set(onePerLine(text).split('\n').map(link => link.trim()).filter(Boolean))]
 }
 
 const isAbsolutePath = (path: string) => /^([/\\]|[A-Za-z]:)/.test(path)

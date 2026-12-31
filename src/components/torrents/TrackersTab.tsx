@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils'
 import { WebSeedsSection } from './WebSeedsSection'
 import { toast } from '@/hooks/use-toast'
 import { qbitClient } from '@/lib/api'
+import { onePerLine } from '@/lib/onePerLine'
 import { compareText, foldCase } from '@/lib/collate'
 import type { TorrentTracker } from '@/types'
 import { perLanguage, t } from '@/i18n'
@@ -196,7 +197,7 @@ export function TrackersTab({ hash }: { hash: string }) {
 
   const add = (e: FormEvent) => {
     e.preventDefault()
-    const urls = newUrls.trim()
+    const urls = onePerLine(newUrls).trim()
     action.mutateAsync({
       work: () => qbitClient.addTrackers(hash, urls),
       failed: t('Failed to add trackers'),

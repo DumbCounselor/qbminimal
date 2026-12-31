@@ -9,6 +9,7 @@ import { disguiseUrl, useIncognito } from '@/lib/incognito'
 import { useApiFeature, useTorrentAction, useWebSeeds } from '@/hooks/useApi'
 import { toast } from '@/hooks/use-toast'
 import { qbitClient } from '@/lib/api'
+import { onePerLine } from '@/lib/onePerLine'
 import { DetailsHeading } from './DetailsHeading'
 import { t } from '@/i18n'
 
@@ -77,7 +78,7 @@ export function WebSeedsSection({ hash }: { hash: string }) {
 
   const add = (e: FormEvent) => {
     e.preventDefault()
-    const urls = newUrls.split('\n').map(url => url.trim()).filter(Boolean)
+    const urls = onePerLine(newUrls).split('\n').map(url => url.trim()).filter(Boolean)
     action.mutateAsync({ work: () => qbitClient.addWebSeeds(hash, urls), failed: t('Failed to add web seeds') })
       .then(() => { setNewUrls(now => (now === newUrls ? '' : now)); toast.success(urls.length === 1 ? t('Web seed added') : t('Web seeds added')) }, () => undefined)
   }

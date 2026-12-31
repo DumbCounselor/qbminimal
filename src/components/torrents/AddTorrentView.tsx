@@ -93,7 +93,7 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
 
   // Clears what was just added. A link or file put in while qBittorrent was still answering stays.
   const clearAdded = () => {
-    const links = addDraft.current.links.split('\n').filter(line => !linkList.includes(line.trim())).join('\n')
+    const links = addDraft.current.links.split('\n').flatMap(line => (line.trim() ? parseLinks(line).filter(link => !linkList.includes(link)) : [line])).join('\n')
     const left = addDraft.current.files.filter(file => !files.includes(file))
     if (!links.trim() && !left.length) return clearEntry()
     setLinks(links)
