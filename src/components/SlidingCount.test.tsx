@@ -3,6 +3,7 @@ import { act, render, screen } from '@testing-library/react'
 import { Folder } from 'lucide-react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { FilterItem } from './FilterSidebarParts'
+import { setCatalogForTests } from '@/i18n'
 import { SlidingCount, SlidingCountText } from './SlidingCount'
 
 beforeEach(() => { vi.useFakeTimers() })
@@ -65,4 +66,23 @@ it('is read once, and a filter\'s count slides only where asked', () => {
   expect(container.querySelector('.count-up')).toHaveTextContent('5')
   rerender(item(6, false))
   expect(container.querySelector('.count-up')).toBeNull()
+})
+
+it('writes large counts with the separators of the app\'s language, sliding or not', () => {
+  const item = (count: number, slides: boolean) => <ul><FilterItem icon={Folder} label="Films" count={count} slides={slides} checked={false} onToggle={() => {}} /></ul>
+  try {
+    for (const [language, name] of [['en', '1,234'], ['de', '1.234']] as const) {
+      setCatalogForTests({}, language)
+      const { container, rerender, unmount } = render(item(1234, false))
+      expect(container).toHaveTextContent(name)
+      rerender(item(1233, true))
+      rerender(item(1234, true))
+      expect(container.querySelector('.count-up')).toHaveTextContent(name)
+      unmount()
+      const text = render(<SlidingCountText text={`${name} new`} count={1234} />)
+      expect(number(text.container)).toHaveTextContent(name)
+      expect(text.container).toHaveTextContent(`${name} new`)
+      text.unmount()
+    }
+  } finally { setCatalogForTests({}, 'en') }
 })

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 // Well past the slide's end in index.css (.count-up, .count-down), as it starts late on a busy page.
@@ -19,12 +20,13 @@ export function SlidingCount({ count }: { count: number }) {
     return () => clearTimeout(timer)
   }, [shown.change])
   // A new element for each change starts the slide over. The pointer goes to what's around it, which stays.
-  return <span key={shown.change} className={cn('pointer-events-none inline-block', shown.slide)}>{count}</span>
+  return <span key={shown.change} className={cn('pointer-events-none inline-block', shown.slide)}>{formatCount(count)}</span>
 }
 
-// The same for a number inside a translated text, such as "3 new".
+// The same for a number inside a translated text, such as "3 new", put there with formatCount.
 export function SlidingCountText({ text, count }: { text: string; count: number }) {
-  const at = text.indexOf(String(count))
+  const number = formatCount(count)
+  const at = text.indexOf(number)
   if (at < 0) return text
-  return <>{text.slice(0, at)}<SlidingCount count={count} />{text.slice(at + String(count).length)}</>
+  return <>{text.slice(0, at)}<SlidingCount count={count} />{text.slice(at + number.length)}</>
 }

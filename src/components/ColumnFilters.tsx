@@ -13,6 +13,7 @@ import {
   type ColumnFilter, type ColumnFilters, type FilterKind, type TextOperator,
 } from '@/lib/columnFilters'
 import { toast } from '@/hooks/use-toast'
+import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { t } from '@/i18n'
 
@@ -134,7 +135,7 @@ function ColumnFilterEditor({ target, filter, onApply }: { target: FilterTarget;
                     <label htmlFor={optionId} className="relative flex cursor-pointer items-center gap-2 rounded-sm px-1 py-1 text-sm hover:bg-accent">
                       <Checkbox id={optionId} checked={on} onCheckedChange={() => setChosen(current => (on ? current.filter(v => v !== option.value) : [...current, option.value]))} />
                       <span className="min-w-0 flex-1 truncate">{valueLabel(option.value)}</span>
-                      <span className="text-xs text-muted-foreground tabular-nums">{option.count}</span>
+                      <span className="text-xs text-muted-foreground tabular-nums">{formatCount(option.count)}</span>
                     </label>
                   </li>
                 )

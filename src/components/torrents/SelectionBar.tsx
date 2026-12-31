@@ -6,6 +6,7 @@ import { SlidingCount } from '@/components/SlidingCount'
 import type { MenuEntry } from './bulkActions'
 import { withKeys } from '@/lib/shortcutKeys'
 import type { Tone } from '@/lib/tones'
+import { formatCount } from '@/lib/format'
 import { t } from '@/i18n'
 
 // The bar of actions for what's selected: torrents, or search results. Phones: where a thumb reaches, just above the tab
@@ -145,9 +146,9 @@ export function SelectionBar({ label, count, total, pinned = [], inHeader, cente
       {/* Just the number, the same in every language and styled like the progress percentage; the
           words are its hover text and for screen readers. Its end padding matches the room inside
           an icon button, so it sits as far from Start as the buttons from each other. */}
-      <span className={cn('ps-2 pe-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums', !inHeader && 'me-auto')} title={t('{selected}/{total} selected', { selected: count, total })}>
+      <span className={cn('ps-2 pe-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums', !inHeader && 'me-auto')} title={t('{selected}/{total} selected', { selected: formatCount(count), total: formatCount(total) })}>
         <span aria-hidden><SlidingCount count={count} /></span>
-        <span className="sr-only">{t('{selected}/{total} selected', { selected: count, total })}</span>
+        <span className="sr-only">{t('{selected}/{total} selected', { selected: formatCount(count), total: formatCount(total) })}</span>
       </span>
       {/* Icons only, like the other buttons, so the bar is as wide in every language. */}
       {leading}

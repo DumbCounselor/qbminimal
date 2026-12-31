@@ -89,7 +89,7 @@ export function FilterItem({ label, icon: Icon, count, slides, checked, mixed, e
         {/* The whole name on hover only where it's cut short; how choices work is on the section's title. */}
         <span className={cn('min-w-0 flex-1 truncate', muted && 'text-muted-foreground', excluded && 'text-muted-foreground line-through')} onPointerEnter={(e) => { const el = e.currentTarget; el.title = el.scrollWidth > el.clientWidth ? label : '' }}>{label}</span>
         {excluded && <span className="sr-only">{t('Hidden')}</span>}
-        {count !== undefined && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{slides ? <SlidingCount count={count} /> : count}</span>}
+        {count !== undefined && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{slides ? <SlidingCount count={count} /> : formatCount(count)}</span>}
       </button>
       {trailing}
       {menu && (
