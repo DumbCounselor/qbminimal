@@ -1,7 +1,7 @@
-import { WorkIcon } from '@/components/WorkIcon'
 import { useId, useState, type FormEvent, type ReactNode } from 'react'
+import { AddressForm } from './AddressForm'
 import { AddLinesForm } from './AddLinesForm'
-import { Check, Eye, EyeOff, Globe, Pencil, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Globe, Pencil, Trash2 } from 'lucide-react'
 import { ConfirmAction } from '@/components/ConfirmAction'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,13 +9,13 @@ import { Label } from '@/components/ui/label'
 import { disguiseText, useIncognito } from '@/lib/incognito'
 import { useTorrentAction, useTorrentTrackers } from '@/hooks/useApi'
 import { SearchInput } from '@/components/SearchInput'
-import { ColumnsContextMenu, ColumnsMenu } from '@/components/ColumnMenuItems'
-import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
+import { ColumnsMenu } from '@/components/ColumnMenuItems'
 import { formatDateTime, formatDuration, formatCount } from '@/lib/format'
 import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
 import { useRemembered } from '@/hooks/useRemembered'
 import { hidePasskeys } from '@/lib/passkeys'
-import { ariaSort, nextSort, SortTitle, titleWidths } from './DetailsSort'
+import { DetailsTable } from './DetailsTable'
+import { nextSort, titleWidths } from './DetailsSort'
 import { cn } from '@/lib/utils'
 import { WebSeedsSection } from './WebSeedsSection'
 import { toast } from '@/hooks/use-toast'
@@ -118,14 +118,10 @@ function TrackerRow({ hash, tracker, fields, bare, typed, onType }: { hash: stri
   const [statusLabel, statusClass] = statusOf(tracker)
 
   const editForm = (
-    <form onSubmit={save} className="space-y-2">
-          <Label htmlFor={fieldId} className="text-xs text-muted-foreground">{t('Tracker URL')}</Label>
-          <Input id={fieldId} value={url} autoFocus required onChange={(e) => onType(e.target.value)} className="h-8 font-mono text-xs" dir="ltr" />
-          <div className="flex gap-2">
-            <Button type="submit" size="sm" variant="outline" className="h-8 text-xs" disabled={action.isPending}><WorkIcon busy={action.isPending} icon={Check} />{t('Save')}</Button>
-            <Button type="button" size="sm" variant="ghost" className="h-8 rounded-full text-xs" onClick={() => onType(null)}>{t('Cancel')}</Button>
-          </div>
-        </form>
+    <AddressForm onSubmit={save} onCancel={() => onType(null)} pending={action.isPending}>
+      <Label htmlFor={fieldId} className="text-xs text-muted-foreground">{t('Tracker URL')}</Label>
+      <Input id={fieldId} value={url} autoFocus required onChange={(e) => onType(e.target.value)} className="h-8 font-mono text-xs" dir="ltr" />
+    </AddressForm>
   )
   if (editing) {
     return (
@@ -220,7 +216,7 @@ export function TrackersTab({ hash }: { hash: string }) {
   const columnsMenu = table.columnsMenu(labels, 'url', offered)
   const fields = table.shown.filter(offered)
   const columns = titleWidths(fields, labels, WIDTHS, 12)
-  const { frame, handle, titleProps, style, colgroup } = useDetailsColumns(table, columns, '4rem', '12rem')
+  const layout = useDetailsColumns(table, columns, '4rem', '12rem')
   const sortBy = (field: SortField) => setSort(nextSort(sort ?? { field: 'tier', descending: false }, field, field !== 'url' && field !== 'tier' && field !== 'status'))
   const [search, setSearch] = useState('')
   const all = (trackers ?? []).filter(tracker => !tracker.url.startsWith('**'))
@@ -241,7 +237,6 @@ export function TrackersTab({ hash }: { hash: string }) {
   })
 
   const status = (text: string) => <p className="py-6 text-center text-xs text-muted-foreground">{text}</p>
-  const headCell = 'relative truncate px-2 py-1 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase'
 
   return (
     // By the room in the panel, which shares the window with the menu and the filters.
@@ -262,29 +257,18 @@ export function TrackersTab({ hash }: { hash: string }) {
           : all.length === 0 ? status(t('No trackers'))
           : real.length === 0 ? status(t('Nothing matches'))
           : (
-            <div ref={frame} className="relative overflow-x-auto">
-            <table className="table-fixed text-xs" style={style}>
-              {colgroup}
-              <ContextMenu>
-              <ContextMenuTrigger asChild>
-              <thead>
-                <tr className="border-b">
-                  {columns.map(({ field }) => (
-                    <th key={field} {...titleProps(field)} aria-sort={ariaSort(sort, field)} className={cn(headCell, titleProps(field).className)} title={field === 'downloaded' ? t('How many have downloaded it in full, as the tracker says') : undefined}>
-                      <SortTitle field={field} sort={sort ?? { field: '' as SortField, descending: false }} onSort={sortBy}>{labels[field]}</SortTitle>{handle(field, labels[field])}
-                    </th>
-                  ))}
-                  <th className={headCell}><span className="sr-only">{t('Edit tracker')}</span></th>
-                </tr>
-              </thead>
-              </ContextMenuTrigger>
-              <ColumnsContextMenu {...columnsMenu} />
-              </ContextMenu>
-              <tbody translate="no">
-                {real.map(tracker => <TrackerRow key={tracker.url} hash={hash} tracker={tracker} fields={fields} bare={bare} {...edit(tracker.url)} />)}
-              </tbody>
-            </table>
-            </div>
+            <DetailsTable
+              layout={layout}
+              menu={columnsMenu}
+              fields={fields}
+              labels={labels}
+              hints={{ downloaded: t('How many have downloaded it in full, as the tracker says') }}
+              sort={sort}
+              onSort={sortBy}
+              end={t('Edit tracker')}
+            >
+              {real.map(tracker => <TrackerRow key={tracker.url} hash={hash} tracker={tracker} fields={fields} bare={bare} {...edit(tracker.url)} />)}
+            </DetailsTable>
           )}
       </section>
 

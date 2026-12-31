@@ -10,14 +10,13 @@ import { compareText, foldCase } from '@/lib/collate'
 import { parsePeerAddresses } from '@/lib/peers'
 import { formatBytes, wholePercent } from '@/lib/format'
 import { useIncognito } from '@/lib/incognito'
-import { cn } from '@/lib/utils'
 import { DOWN_SPEED_COLOR, UP_SPEED_COLOR } from '@/lib/torrentState'
 import type { TorrentPeer } from '@/types'
-import { ColumnsContextMenu, ColumnsMenu } from '@/components/ColumnMenuItems'
-import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
+import { ColumnsMenu } from '@/components/ColumnMenuItems'
 import { SearchInput } from '@/components/SearchInput'
 import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
-import { ariaSort, nextSort, SortTitle, titleWidths, type ListSort } from './DetailsSort'
+import { DetailsTable } from './DetailsTable'
+import { nextSort, titleWidths, type ListSort } from './DetailsSort'
 import { PeerFlag } from './PeerFlag'
 import { t } from '@/i18n'
 
@@ -147,7 +146,7 @@ export function PeersTab({ hash }: { hash: string }) {
   const { sort: picked, setSort: setPicked } = table
   const labels = Object.fromEntries(sortFields.map(([field, label]) => [field, label()])) as Record<SortField, string>
   const fields = table.shown
-  const { frame, handle, titleProps, style, colgroup } = useDetailsColumns(table, titleWidths(fields, labels, WIDTHS, 13.5), '2.5rem', '11rem')
+  const layout = useDetailsColumns(table, titleWidths(fields, labels, WIDTHS, 13.5), '2.5rem', '11rem')
   const columnsMenu = table.columnsMenu(labels, 'ip')
   const sort = picked ?? DEFAULT_SORT
   // The search matches the address, client, country and host name.
@@ -158,11 +157,9 @@ export function PeersTab({ hash }: { hash: string }) {
     const list = Object.entries(peers ?? {}).filter(([id, peer]) => !wanted || [peer.ip ?? id, peer.client, peer.country, peer.host_name].some(value => value && foldCase(value).includes(wanted)))
     return list.sort((a, b) => (sort.descending ? -1 : 1) * comparePeers(sort.field, a, b))
   }, [peers, sort, search])
-  const noSort = { field: '' as SortField, descending: false }
-  const sortBy = (field: SortField) => setPicked(nextSort(picked ?? noSort, field, field !== 'ip' && field !== 'port' && !TEXTS.has(field)))
+  const sortBy = (field: SortField) => setPicked(nextSort(picked ?? { field: '' as SortField, descending: false }, field, field !== 'ip' && field !== 'port' && !TEXTS.has(field)))
 
   const status = (text: string) => <p className="py-6 text-center text-xs text-muted-foreground">{text}</p>
-  const headCell = 'relative truncate px-2 py-1 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase'
 
   // An I2P peer has no IP address, and qBittorrent bans nothing else.
   // The question is asked here, not in the row, as the row goes when the peer disconnects.
@@ -172,7 +169,6 @@ export function PeersTab({ hash }: { hash: string }) {
       <Ban className="size-3" />
     </Button>
   )
-
 
   return (
     <div className="@container space-y-4 pt-1 pb-3">
@@ -188,31 +184,11 @@ export function PeersTab({ hash }: { hash: string }) {
           : total === 0 ? status(t('No peers connected'))
           : entries.length === 0 ? status(t('Nothing matches'))
           : (
-              <div ref={frame} className="relative overflow-x-auto">
-                <table className="table-fixed text-xs" style={style}>
-                  {colgroup}
-                  <ContextMenu>
-                  <ContextMenuTrigger asChild>
-                  <thead>
-                    <tr className="border-b">
-                      {fields.map(field => (
-                        <th key={field} {...titleProps(field)} aria-sort={ariaSort(picked, field)} className={cn(headCell, titleProps(field).className)}>
-                          <SortTitle field={field} sort={picked ?? noSort} onSort={sortBy}>{labels[field]}</SortTitle>{handle(field, labels[field])}
-                        </th>
-                      ))}
-                      <th className={cn(headCell, 'relative')}><span className="sr-only">{t('Ban')}</span></th>
-                    </tr>
-                  </thead>
-                  </ContextMenuTrigger>
-                  <ColumnsContextMenu {...columnsMenu} />
-                  </ContextMenu>
-                  <tbody translate="no">
-                    {entries.map(([id, peer]) => (
-                      <PeerRow key={id} id={id} peer={peer} fields={fields}>{banButton(id, peer)}</PeerRow>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <DetailsTable layout={layout} menu={columnsMenu} fields={fields} labels={labels} sort={picked} onSort={sortBy} end={t('Ban')}>
+              {entries.map(([id, peer]) => (
+                <PeerRow key={id} id={id} peer={peer} fields={fields}>{banButton(id, peer)}</PeerRow>
+              ))}
+            </DetailsTable>
           )}
       </section>
 

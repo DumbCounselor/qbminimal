@@ -1,7 +1,8 @@
-import { useEffect, useId, useState } from 'react'
+import { useId } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { BrowseButton } from '@/components/BrowseButton'
 import { Input } from '@/components/ui/input'
+import { useSettled } from '@/hooks/useSettled'
 import { qbitClient } from '@/lib/api'
 import { compareNumbered } from '@/lib/collate'
 import { keepOrder } from '@/i18n'
@@ -24,11 +25,7 @@ export function PathInput({ id, label, value, onChange, placeholder, known, disa
   const listId = useId()
   const folder = folderOf(value.trim())
   // Waits for typing to pause before asking.
-  const [settled, setSettled] = useState(folder)
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(folder), 250)
-    return () => clearTimeout(timer)
-  }, [folder])
+  const settled = useSettled(folder, 250)
   const { data: folders } = useQuery({
     queryKey: ['app', 'folders', settled],
     queryFn: () => qbitClient.getDirectoryContent(settled, 'dirs'),

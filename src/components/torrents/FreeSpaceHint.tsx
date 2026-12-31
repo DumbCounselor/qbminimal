@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useApiFeature, usePreferences } from '@/hooks/useApi'
+import { useSettled } from '@/hooks/useSettled'
 import { qbitClient } from '@/lib/api'
 import { formatBytes } from '@/lib/format'
 import { t } from '@/i18n'
@@ -11,11 +11,7 @@ export function FreeSpaceHint({ path }: { path: string }) {
   const { data: prefs } = usePreferences()
   const target = path.trim() || (typeof prefs?.save_path === 'string' ? prefs.save_path : '')
   // Waits for typing to pause before asking.
-  const [settled, setSettled] = useState(target)
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(target), 500)
-    return () => clearTimeout(timer)
-  }, [target])
+  const settled = useSettled(target, 500)
 
   const { data: free } = useQuery({
     queryKey: ['app', 'freeSpace', settled],

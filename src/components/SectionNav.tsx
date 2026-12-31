@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
 import { Button } from '@/components/ui/button'
+import { useSlidingMark } from '@/hooks/useSlidingMark'
 import { cn } from '@/lib/utils'
 
 const SLIDE_MS = 150
@@ -13,27 +13,13 @@ export function SectionNav<I extends string>({ label, sections, current, onChang
   onChange: (id: I) => void
   className?: string
 }) {
-  const lines = useRef(new Map<I, HTMLSpanElement>())
-  const shown = useRef(current)
-  // Each button has its own line, so it stays in place when the row wraps or the text changes. On a
-  // switch the new one starts where the old one is and slides over, within a row only: across rows
-  // it would run through the names.
-  useLayoutEffect(() => {
-    const from = lines.current.get(shown.current)
-    const to = lines.current.get(current)
-    shown.current = current
-    if (!from || !to || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // Where the old line is right now, also halfway through its own slide.
-    const start = from.getBoundingClientRect()
-    for (const line of [from, to]) line.getAnimations?.().forEach(animation => animation.cancel())
-    const end = to.getBoundingClientRect()
-    if (Math.abs(start.top - end.top) > 1) return
+  const lineRef = useSlidingMark(current, SLIDE_MS, (start, end) => {
     const middle = (box: DOMRect) => box.left + box.width / 2
-    to.animate?.([
+    return [
       { width: `${start.width}px`, translate: `${middle(start) - middle(end)}px` },
       { width: `${end.width}px`, translate: '0px' },
-    ], { duration: SLIDE_MS, easing: 'ease-out' })
-  }, [current])
+    ]
+  })
 
   return (
     <nav data-pane data-sections aria-label={label} className={cn('flex flex-wrap gap-0.5', className)}>
@@ -48,7 +34,7 @@ export function SectionNav<I extends string>({ label, sections, current, onChang
               <span aria-hidden={!open} className={cn('col-start-1 row-start-1 font-semibold', !open && 'invisible')}>{title}</span>
               <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
                 <span
-                  ref={(line) => { if (line) lines.current.set(id, line); else lines.current.delete(id) }}
+                  ref={lineRef(id)}
                   className={cn('h-0.5 w-full shrink-0 rounded-full bg-primary', !open && 'invisible')}
                 />
               </span>

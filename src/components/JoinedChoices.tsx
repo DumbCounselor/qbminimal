@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
 import type { LucideIcon } from 'lucide-react'
+import { useSlidingMark } from '@/hooks/useSlidingMark'
 import { cn } from '@/lib/utils'
 
 const SLIDE_MS = 180
@@ -14,26 +14,13 @@ export function JoinedChoices<V extends string | boolean>({ label, options, curr
   icons?: boolean
   onChange: (value: V) => void
 }) {
-  const marks = useRef(new Map<V, HTMLSpanElement>())
-  const shown = useRef(current)
-  // Each choice has its own highlight, so it stays in place when the text or its size changes. On a
-  // switch the new one starts where the old one is and slides over, within a row only.
-  useLayoutEffect(() => {
-    const from = marks.current.get(shown.current)
-    const to = marks.current.get(current)
-    shown.current = current
-    if (!from || !to || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    // Where the old one is right now, also halfway through its own slide.
-    const start = from.getBoundingClientRect()
-    for (const mark of [from, to]) mark.getAnimations?.().forEach(animation => animation.cancel())
-    const end = to.getBoundingClientRect()
-    if (Math.abs(start.top - end.top) > 1) return
-    const { left, right } = getComputedStyle(to)
-    to.animate?.([
+  const markRef = useSlidingMark(current, SLIDE_MS, (start, end, mark) => {
+    const { left, right } = getComputedStyle(mark)
+    return [
       { left: `${start.left - end.left + parseFloat(left)}px`, right: `${end.right - start.right + parseFloat(right)}px` },
       { left, right },
-    ], { duration: SLIDE_MS, easing: 'ease-out' })
-  }, [current])
+    ]
+  })
 
   return (
     // Its own layer, so the highlight slides below the names.
@@ -50,7 +37,7 @@ export function JoinedChoices<V extends string | boolean>({ label, options, curr
           >
             <span
               aria-hidden
-              ref={(mark) => { if (mark) marks.current.set(value, mark); else marks.current.delete(value) }}
+              ref={markRef(value)}
               className={cn('absolute inset-0.5 -z-1 rounded-md border bg-card dark:border-input dark:bg-muted-hover', !chosen && 'invisible')}
             />
             {icons && <Icon aria-hidden className="size-3.5 shrink-0" />}
