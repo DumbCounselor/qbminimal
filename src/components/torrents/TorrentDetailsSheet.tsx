@@ -394,6 +394,7 @@ export function TorrentDetailsDialog({ torrent, onClose, onDelete }: DetailsProp
           onInteractOutside={keepOpenForList}
           onCloseAutoFocus={giveBack}
           data-keeps-swipes
+          data-pane
           data-details-sheet={large ? 'large' : 'medium'}
           className={cn(
             'z-50 flex flex-col border bg-card outline-hidden data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom',

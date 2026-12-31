@@ -95,14 +95,11 @@ function PeerCell({ id, peer, field }: { id: string; peer: TorrentPeer; field: S
   }
 }
 
-// The ban button stays in view at the row's end while the columns scroll sideways.
-const PINNED_END = 'sticky end-0 bg-card'
-
 function PeerRow({ id, peer, fields, children }: { id: string; peer: TorrentPeer; fields: SortField[]; children: ReactNode }) {
   return (
     <tr className="group align-middle hover:bg-muted/50">
       {fields.map(field => <td key={field} className="truncate px-2 py-1.5 tabular-nums"><PeerCell id={id} peer={peer} field={field} /></td>)}
-      <td className={cn('px-1 py-0.5 group-hover:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))]', PINNED_END)}>
+      <td className="px-1 py-0.5">
         <div className="flex h-6 justify-end">{children}</div>
       </td>
     </tr>
@@ -205,7 +202,7 @@ export function PeersTab({ hash }: { hash: string }) {
                           <SortTitle field={field} sort={picked ?? noSort} onSort={sortBy}>{labels[field]}</SortTitle>{handle(field, labels[field])}
                         </th>
                       ))}
-                      <th className={cn(headCell, PINNED_END)}><span className="sr-only">{t('Ban')}</span></th>
+                      <th className={cn(headCell, 'relative')}><span className="sr-only">{t('Ban')}</span></th>
                     </tr>
                   </thead>
                   </ContextMenuTrigger>
