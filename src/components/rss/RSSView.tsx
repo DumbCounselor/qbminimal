@@ -2,6 +2,7 @@ import { AskToAddDialog } from '@/components/torrents/AskToAddDialog'
 import { useAddFound } from '@/components/torrents/useAddFound'
 import { useFoundSelection } from '@/components/torrents/useFoundSelection'
 import { foldCase } from '@/lib/collate'
+import { formatCount } from '@/lib/format'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { SectionNav } from '@/components/SectionNav'
 import { Check, CheckCheck, FolderPlus, Mail, Plus } from 'lucide-react'
@@ -132,7 +133,7 @@ export function RSSView() {
     const { data } = feedsQuery
     return new Map(data ? ['', ...data.folders].map(path => [path, allArticles(data, path).filter(a => !a.isRead).length]) : [])
   }, [feedsQuery])
-  const withUnread = (name: string, unread = 0) => (unread > 0 ? `${name} (${unread})` : name)
+  const withUnread = (name: string, unread = 0) => (unread > 0 ? `${name} (${formatCount(unread)})` : name)
   const feedOptions = feeds.map(f => <option key={f.uid} value={f.uid}>{withUnread(f.title, f.unreadCount)}</option>)
   const shownFeeds = feed ? [feed] : feeds.filter(f => isInFolder(f.path, folder))
   const unreadCount = shownFeeds.reduce((sum, f) => sum + f.unreadCount, 0)

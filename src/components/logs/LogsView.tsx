@@ -111,7 +111,7 @@ function useFitToScreen(box: RefObject<HTMLElement | null>): CSSProperties | und
   return room === null ? undefined : { height: `max(12rem, calc(100dvh - ${room}px))` }
 }
 
-// New entries come in at the top of the log window. With Auto Scroll, the window goes back up to
+// New entries come in at the top of the log window. With Auto scroll, the window goes back up to
 // show them; without it, the entries being read stay where they are as the new ones push the list
 // down. With the window at its top, the new entries just show there either way. `latest` holds
 // each log's newest id; a higher one in either means new entries.
@@ -386,7 +386,7 @@ export function LogsView() {
                 {/* Stays open when switched, so the change can be seen. The switch only shows the
                     state: the whole row is the control. */}
                 <DropdownMenuItem role="menuitemcheckbox" aria-checked={autoScroll} className="justify-between" onSelect={(e) => { e.preventDefault(); changeAutoScroll(!autoScroll) }}>
-                  {t('Auto Scroll')}
+                  {t('Auto scroll')}
                   <Switch aria-hidden tabIndex={-1} readOnly checked={autoScroll} className="pointer-events-none" />
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />

@@ -1,6 +1,6 @@
 import type { FilterTarget } from '@/components/ColumnFilters'
 import { choiceOptions, type FilterColumn } from './columnFilters'
-import { formatBytes } from './format'
+import { formatBytes, formatCount } from './format'
 import type { SearchResult } from '@/types'
 import { t } from '@/i18n'
 
@@ -11,7 +11,7 @@ export const published = (r: SearchResult) => (r.pubDate && r.pubDate > 0 ? r.pu
 const known = (count: number) => (count >= 0 ? count : NaN)
 // Plugins send -1 for a size the site doesn't tell, too.
 export const sizeText = (size: number) => (size >= 0 ? formatBytes(size) : '-')
-export const countText = (count: number) => (count >= 0 ? String(count) : '-')
+export const countText = (count: number) => (count >= 0 ? formatCount(count) : '-')
 
 // Each column can be filtered like the torrent table's: a text match, a range, or a choice of sites.
 export const SEARCH_FILTER_COLUMNS: FilterColumn<SearchResult>[] = [

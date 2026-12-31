@@ -1,3 +1,4 @@
+import { formatCount } from '@/lib/format'
 import { t } from '@/i18n'
 // How a torrent's state reads and looks in the list.
 
@@ -159,4 +160,4 @@ export const UP_SPEED_COLOR = 'tint text-green-600 dark:text-green-500'
 
 
 // Seeds or peers as "connected (in the swarm)", the way qBittorrent shows them.
-export const peerPair = (connected: number, total: number) => `${Math.max(connected, 0)} (${Math.max(total, 0)})`
+export const peerPair = (connected: number, total: number) => `${formatCount(Math.max(connected, 0))} (${formatCount(Math.max(total, 0))})`

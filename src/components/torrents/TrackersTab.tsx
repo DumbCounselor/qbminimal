@@ -11,7 +11,7 @@ import { useTorrentAction, useTorrentTrackers } from '@/hooks/useApi'
 import { SearchInput } from '@/components/SearchInput'
 import { ColumnsContextMenu, ColumnsMenu } from '@/components/ColumnMenuItems'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
-import { formatDateTime, formatDuration } from '@/lib/format'
+import { formatDateTime, formatDuration, formatCount } from '@/lib/format'
 import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
 import { useRemembered } from '@/hooks/useRemembered'
 import { hidePasskeys } from '@/lib/passkeys'
@@ -39,7 +39,7 @@ const statusCode = (tracker: TorrentTracker) => (tracker.updating ? 3 : tracker.
 const statusOf = (tracker: TorrentTracker) => STATUS()[statusCode(tracker)] ?? [String(tracker.status), 'text-muted-foreground']
 const count = (value: number | undefined) => Math.max(value ?? 0, 0)
 // -1 is a number the tracker hasn't told, not none.
-const countText = (value: number | undefined) => (value === undefined || value < 0 ? '-' : String(value))
+const countText = (value: number | undefined) => (value === undefined || value < 0 ? '-' : formatCount(value))
 
 // How long until then; nothing planned is 0.
 const timeUntil = (seconds: number | undefined) => (seconds ? formatDuration(Math.max(0, seconds - Date.now() / 1000)) : '-')

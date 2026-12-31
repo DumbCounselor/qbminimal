@@ -55,7 +55,7 @@ export function ActionBarDialog({ kind, open, onOpenChange, groups, pinned, onCh
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{t('Selection Bar')}</DialogTitle>
+          <DialogTitle>{t('Selection bar')}</DialogTitle>
           <DialogDescription>{t('Pinned actions show as buttons in the bar.')}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-1 gap-4">

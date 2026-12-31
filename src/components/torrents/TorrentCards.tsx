@@ -3,7 +3,7 @@ import { CardName } from './CardName'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown, Clock, HardDrive, Users } from 'lucide-react'
 import { Checkbox } from '@/components/ui/checkbox'
-import { formatBytes, formatRatio, wholePercent } from '@/lib/format'
+import { formatBytes, formatRatio, wholePercent, formatCount } from '@/lib/format'
 import { getStateIcon } from '@/lib/stateIcons'
 import { QueuePosition } from './QueuePosition'
 import { DOWN_SPEED_COLOR, formatEta, getStateIconStyle, getStateLabel, getStatePill, UP_SPEED_COLOR, peerPair as pair } from '@/lib/torrentState'
@@ -142,7 +142,7 @@ const TorrentCard = memo(function TorrentCard({ torrent, fields, isSelected, isO
           {/* Connected seeds and peers; the title adds how many are in the swarm. Its slot fits two-
               and one-digit counts, so the row, and the bar below it, has the same length on most cards. */}
           {shown.has('num_seeds') && <Fact icon={Users} label={t('Seeds {seeds} · Peers {peers}', { seeds: pair(torrent.num_seeds, torrent.num_complete), peers: pair(torrent.num_leechs, torrent.num_incomplete) })} placeholder="99/9" end={facts === CARD_FACTS.length}>
-            {Math.max(torrent.num_seeds, 0)}/{Math.max(torrent.num_leechs, 0)}
+            {formatCount(Math.max(torrent.num_seeds, 0))}/{formatCount(Math.max(torrent.num_leechs, 0))}
           </Fact>}
         </div>}
         {/* The other fields chosen, by name, on as many lines as they need. */}

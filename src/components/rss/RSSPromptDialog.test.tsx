@@ -13,3 +13,12 @@ it('just closes when a feed keeps its name, as qBittorrent refuses a name alread
   expect(onClose).toHaveBeenCalled()
   expect(move).not.toHaveBeenCalled()
 })
+
+it('leaves a refresh time that was not touched as it is, seconds and all', () => {
+  const save = vi.spyOn(qbitClient, 'setRSSFeedRefreshInterval').mockResolvedValue(undefined as never)
+  const onClose = vi.fn()
+  render(<QueryClientProvider client={new QueryClient()}><RSSPromptDialog prompt={{ kind: 'interval', feed: { path: 'News', refreshInterval: 90 } } as never} folders={[]} onClose={onClose} /></QueryClientProvider>)
+  fireEvent.submit(screen.getByRole('spinbutton').closest('form')!)
+  expect(onClose).toHaveBeenCalled()
+  expect(save).not.toHaveBeenCalled()
+})

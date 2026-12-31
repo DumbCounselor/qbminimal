@@ -53,6 +53,8 @@ export function RSSPromptDialog({ prompt, folders, onClose }: { prompt: Prompt; 
       case 'url':
         return run(() => qbitClient.setRSSFeedURL(prompt.feed.path, text), t('Feed address changed'), t('Failed to change the feed address'))
       case 'interval': {
+        // It shows whole minutes, which would round a time set in seconds elsewhere.
+        if (value === initial) return onClose()
         const minutes = text === '' ? 0 : Number(text)
         if (!Number.isInteger(minutes) || minutes < 0) return toast.error(t('Enter whole minutes, or leave it blank'))
         return run(() => qbitClient.setRSSFeedRefreshInterval(prompt.feed.path, minutes * 60), t('Refresh time saved'), t('Failed to save the refresh time'))

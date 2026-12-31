@@ -3,7 +3,7 @@ import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/CopyButton'
 import { getTorrentExportUrl } from '@/lib/api'
-import { formatBytes, formatDateTime, formatDuration, formatRatio, wholePercent } from '@/lib/format'
+import { formatBytes, formatDateTime, formatDuration, formatRatio, wholePercent, formatCount } from '@/lib/format'
 import { DOWN_SPEED_COLOR, UP_SPEED_COLOR } from '@/lib/torrentState'
 import { cn } from '@/lib/utils'
 import type { Torrent } from '@/types'
@@ -83,7 +83,7 @@ const ratioLimitText = (torrent: Torrent) => {
 
 export function TorrentInfoTab({ torrent: x }: { torrent: Torrent }) {
   const has = (n: number | undefined) => n !== undefined && n >= 0
-  const pair = (a: number, b: number) => `${Math.max(a, 0)} / ${Math.max(b, 0)}`
+  const pair = (a: number, b: number) => `${formatCount(Math.max(a, 0))} / ${formatCount(Math.max(b, 0))}`
   const exportButton = x.has_metadata === false ? (
     <span data-details-reach className="inline-flex cursor-not-allowed" title={t('Available once qBittorrent has this torrent\'s metadata')}>
       <Button size="sm" variant="ghost" className="h-6 shrink-0 px-2 text-xs" disabled><Download className="size-3" />{t('Export .torrent')}</Button>
@@ -132,7 +132,7 @@ export function TorrentInfoTab({ torrent: x }: { torrent: Torrent }) {
           <Stat label={t('Up speed')} value={`${formatBytes(x.upspeed)}/s`} className={x.upspeed > 0 ? UP_SPEED_COLOR : undefined} />
           <Stat label={t('Seeds')} value={pair(x.num_seeds, x.num_complete)} />
           <Stat label={t('Peers')} value={pair(x.num_leechs, x.num_incomplete)} />
-          <Stat label={t('Connections')} value={has(x.connections_count) && (x.connections_limit && x.connections_limit > 0 ? pair(x.connections_count!, x.connections_limit) : String(x.connections_count))} />
+          <Stat label={t('Connections')} value={has(x.connections_count) && (x.connections_limit && x.connections_limit > 0 ? pair(x.connections_count!, x.connections_limit) : formatCount(x.connections_count!))} />
           <Stat label={t('Availability')} value={has(x.availability) && x.availability!.toFixed(3)} />
           {/* Both are -1 until qBittorrent has the torrent's details. */}
           <Stat label={t('Pieces')} value={!!x.pieces_num && x.pieces_num > 0 && (x.piece_size && x.piece_size > 0 ? `${pair(x.pieces_have ?? 0, x.pieces_num)} × ${formatBytes(x.piece_size)}` : pair(x.pieces_have ?? 0, x.pieces_num))} />
