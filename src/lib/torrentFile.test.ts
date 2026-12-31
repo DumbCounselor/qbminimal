@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bencode, buildTorrent } from './torrentFile'
+import { bencode, buildTorrent, holdsTorrent } from './torrentFile'
 
 const decode = (bytes: Uint8Array) => new TextDecoder('latin1').decode(bytes)
 const encoded = (value: Parameters<typeof bencode>[0]) => decode(bencode(value))
@@ -42,5 +42,19 @@ describe('update torrent', () => {
 
   it('needs the web seed address to end with a slash', () => {
     expect(() => buildTorrent({ name: 'x', files: [], webSeeds: ['https://example.org'], sha1 })).toThrow()
+  })
+})
+
+describe('holdsTorrent', () => {
+  const torrent = bencode({ announce: 'http://t.test', info: { name: 'a', length: 1, pieces: new Uint8Array(20) }, 'url-list': ['x', ['y']], creation: 5 })
+
+  it('knows a torrent, also with something after it', () => {
+    expect(holdsTorrent(torrent)).toBe(true)
+    expect(holdsTorrent(new Uint8Array([...torrent, 10]))).toBe(true)
+  })
+
+  it('refuses a web page, one cut short, and one without its info', () => {
+    const text = (value: string) => new TextEncoder().encode(value)
+    for (const broken of [text(''), text('<html>'), text('d'), text('d4:infoe'), text('d4:info3:abce'), text('d9999:x'), bencode({ announce: 'x' }), torrent.slice(0, 60)]) expect(holdsTorrent(broken)).toBe(false)
   })
 })

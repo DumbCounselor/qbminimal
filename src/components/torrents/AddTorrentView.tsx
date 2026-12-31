@@ -27,6 +27,7 @@ import {
 } from '@/lib/addTorrent'
 import { rememberPath } from '@/lib/recentPaths'
 import { hasIncoming, onIncoming, takeIncoming } from '@/lib/incoming'
+import { holdsTorrent } from '@/lib/torrentFile'
 import { isIOS } from '@/lib/platform'
 import { submitOnModEnter } from '@/lib/shortcutKeys'
 import { TorrentCreator } from './TorrentCreator'
@@ -92,9 +93,9 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
   }
 
   // Clears what was just added. A link or file put in while qBittorrent was still answering stays.
-  const clearAdded = () => {
+  const clearAdded = (sent: File[]) => {
     const links = addDraft.current.links.split('\n').flatMap(line => (line.trim() ? parseLinks(line).filter(link => !linkList.includes(link)) : [line])).join('\n')
-    const left = addDraft.current.files.filter(file => !files.includes(file))
+    const left = addDraft.current.files.filter(file => !sent.includes(file))
     if (!links.trim() && !left.length) return clearEntry()
     setLinks(links)
     setFiles(left)
@@ -179,15 +180,23 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
 
     setAdding(true)
     try {
-      const result = await fileList.send(chosen => qbitClient.addTorrents(params, addByHash ? [] : files, chosen))
-      const { ok, message, added } = describeAddResult(result, sourceCount)
+      // qBittorrent adds file after file and gives up at the first it can't read, saying nothing of those
+      // before it. So broken ones stay here, and only the others go.
+      const readable = files.length && sourceCount > 1 ? await Promise.all(files.map(async file => holdsTorrent(new Uint8Array(await file.arrayBuffer())))) : files.map(() => true)
+      const sent = files.filter((_, i) => readable[i])
+      const broken = files.filter((_, i) => !readable[i])
+      const sentCount = sourceCount - broken.length
+      if (broken.length) toast.error(t('Couldn\'t read the .torrent file'), { description: broken.map(file => file.name).join(', ') })
+      if (!sentCount) return
+      const result = await fileList.send(chosen => qbitClient.addTorrents(params, addByHash ? [] : sent, chosen))
+      const { ok, message, added } = describeAddResult(result, sentCount)
       if (ok) {
         if (added) confirmAdded(message, added)
         else toast.success(message)
         rememberPlace({ ...options, category })
         rememberPath(options.savePath)
-        clearAdded()
-        if (onAdded) whileShown(onAdded)
+        clearAdded(sent)
+        if (onAdded && !broken.length) whileShown(onAdded)
       } else {
         toast.error(message)
       }

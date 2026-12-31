@@ -64,6 +64,25 @@ describe('with qBittorrent 5.2', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear links and files' }))
   })
 
+  it('adds the readable files and keeps the broken ones, which would stop qBittorrent halfway', async () => {
+    let sent: string[] = []
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
+      if (!String(url).includes('torrents/add')) return answer([])
+      sent = ((init.body as FormData).getAll('torrents') as File[]).map(file => file.name)
+      return answer({ success_count: sent.length })
+    }))
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(<QueryClientProvider client={client}><AddTorrentDialog open onOpenChange={() => {}} /><Toaster /></QueryClientProvider>)
+    const files = [new File(['d4:infod4:name1:aee'], 'a.torrent'), new File(['<html>'], 'page.torrent'), new File(['d4:infod4:name1:bee'], 'b.torrent')]
+    fireEvent.change(screen.getByLabelText('Torrent files'), { target: { files } })
+    fireEvent.click(screen.getByRole('button', { name: /^Add/ }))
+    expect(await screen.findByText('2 added')).toBeInTheDocument()
+    expect(sent).toEqual(['a.torrent', 'b.torrent'])
+    expect(screen.getAllByText('page.torrent').length).toBe(2)
+    expect(screen.queryByText('a.torrent')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear links and files' }))
+  })
+
   it.each([[true, 1], [false, 0]])('sends a link of a torrent in the list only to merge its trackers (%s)', async (merge_trackers, times) => {
     const hash = 'a'.repeat(40)
     const add = vi.fn(() => answer('Conflict', 409))

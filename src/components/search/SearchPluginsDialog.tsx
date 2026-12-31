@@ -12,6 +12,7 @@ import { useSearchPluginAction, useSearchPlugins } from '@/hooks/useApi'
 import { toast } from '@/hooks/use-toast'
 import { useSwitches } from '@/hooks/useSwitches'
 import { qbitClient } from '@/lib/api'
+import { onePerLine } from '@/lib/onePerLine'
 import { t } from '@/i18n'
 
 // qBittorrent installs and updates plugins after its response, and doesn't report the
@@ -46,7 +47,7 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
     const target = source.trim()
     setWorking('install')
     action.mutateAsync({
-      work: () => qbitClient.installSearchPlugin([target]),
+      work: () => qbitClient.installSearchPlugin(onePerLine(target).split('\n')),
       failed: t('Failed to install plugin'),
     }).then(() => {
       // What was typed meanwhile stays.

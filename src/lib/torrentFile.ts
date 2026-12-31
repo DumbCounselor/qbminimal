@@ -1,5 +1,5 @@
 // Writes a .torrent file for a folder. Used by scripts/make-update-torrent.mjs, which hands in
-// the SHA-1 function from node:crypto.
+// the SHA-1 function from node:crypto. The app itself only checks files with it (holdsTorrent).
 
 export type Bencodable = number | string | Uint8Array | Bencodable[] | { [key: string]: Bencodable }
 
@@ -68,4 +68,40 @@ export function buildTorrent({ name, files, webSeeds, pieceLength = 64 * 1024, s
     },
     'url-list': webSeeds,
   })
+}
+
+// Where the value that starts at `at` ends, or -1 where the bytes aren't bencode.
+function endOf(bytes: Uint8Array, at: number, depth = 0): number {
+  const kind = bytes[at]
+  if (kind === 0x69) return bytes.indexOf(0x65, at) + 1 || -1 // i…e
+  if (kind === 0x6c || kind === 0x64) { // l…e and d…e
+    if (depth > 100) return -1
+    let next = at + 1
+    while (next > 0 && next < bytes.length && bytes[next] !== 0x65) next = endOf(bytes, next, depth + 1)
+    return next > 0 && next < bytes.length ? next + 1 : -1
+  }
+  const text = textAt(bytes, at)
+  return text ? text.end : -1
+}
+
+// A text's bytes: their number, a colon, and then the bytes.
+function textAt(bytes: Uint8Array, at: number): { start: number; end: number } | null {
+  let length = 0
+  let next = at
+  for (; bytes[next] >= 0x30 && bytes[next] <= 0x39; next++) length = length * 10 + bytes[next] - 0x30
+  const end = next + 1 + length
+  return next > at && bytes[next] === 0x3a && end <= bytes.length ? { start: next + 1, end } : null
+}
+
+// Whether the bytes are a torrent, by their structure only: a dictionary with another one called "info".
+export function holdsTorrent(bytes: Uint8Array): boolean {
+  if (bytes[0] !== 0x64) return false
+  for (let at = 1; bytes[at] !== 0x65;) {
+    const key = textAt(bytes, at)
+    if (!key) return false
+    if (new TextDecoder().decode(bytes.subarray(key.start, key.end)) === 'info') return bytes[key.end] === 0x64 && endOf(bytes, key.end) > 0
+    at = endOf(bytes, key.end)
+    if (at < 0) return false
+  }
+  return false
 }
