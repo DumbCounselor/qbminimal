@@ -2,7 +2,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest'
+import { setTextSize } from '@/lib/textSize'
 import { toast } from '@/hooks/use-toast'
 
 const api = vi.hoisted(() => {
@@ -455,7 +456,8 @@ describe('search', () => {
   })
 
   it('leaves room for the buttons of a result at a larger text size', async () => {
-    localStorage.setItem('qbminimal.textSize', 'larger')
+    setTextSize('larger')
+    onTestFinished(() => setTextSize('default'))
     renderView()
     await search()
     await screen.findAllByText('ubuntu-desktop.iso')
