@@ -14,6 +14,8 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     // Component tests ask for jsdom at their top; the rest run in plain Node.
+    // The fonts' stylesheets as text, for fonts.test.ts.
+    css: { include: /\.css/ },
     setupFiles: ['src/test/setup.ts'],
   },
 })

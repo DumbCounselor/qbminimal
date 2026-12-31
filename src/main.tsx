@@ -10,7 +10,7 @@ import { startQuickTaps } from './lib/quickTaps'
 import { startMnemonics } from './lib/mnemonics'
 // Inter's upright variable font, as qui's themes use, split by script: a page downloads only the
 // parts its text uses. Silkscreen, the pixel font for the page titles, is in index.css.
-import '@fontsource-variable/inter/wght.css'
+import './inter.css'
 import './index.css'
 
 // Opened by the browser for a magnet link: it goes to the Add page, and off the address.

@@ -18,9 +18,8 @@ export function useTabKeys() {
         const tab = list.querySelectorAll<HTMLElement>('[role="tab"], button')[Number(digit) - 1]
         if (!tab) return
         event.preventDefault()
-        // Radix opens a tab with the focus.
         tab.focus()
-        if (tab.role !== 'tab') tab.click()
+        tab.click()
         return
       }
     }
