@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Vybrat tuto akci v otevřené nabídce",
   "Country": "Země",
   "Host name": "Název hostitele",
-  "Min announce": "Min. oznámení"
+  "Min announce": "Min. oznámení",
+  "Torrents are deleted; files stay on disk.": "Torrenty se smažou; soubory zůstanou na disku.",
+  "Torrents are deleted; files are deleted.": "Torrenty se smažou; soubory se smažou.",
+  "Torrents are deleted later; files stay on disk.": "Torrenty se smažou později; soubory zůstanou na disku.",
+  "Torrents are deleted later; files are deleted.": "Torrenty se smažou později; soubory se smažou."
 }

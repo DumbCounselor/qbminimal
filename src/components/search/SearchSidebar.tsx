@@ -70,7 +70,7 @@ export function SearchSidebar(props: SearchSidebarProps) {
   const nothing = <NothingMatches />
 
   const saved = searchTexts(searches)
-  const name = (id: number) => saved[id]?.pattern ?? t('Search {id}', { id })
+  const name = (id: number) => saved[id]?.pattern ?? t('Search {id}', { id: String(id) })
   const remove = async (id: number) => {
     try {
       await qbitClient.deleteSearch(id)

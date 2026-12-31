@@ -10,7 +10,6 @@ import { folderSource, getRSSParent } from '@/lib/rss'
 import { cn } from '@/lib/utils'
 import type { RSSFeed } from '@/types'
 import { rssName, type Prompt } from './rssActions'
-import { formatCount } from '@/lib/format'
 import { t } from '@/i18n'
 
 const STEP = 12
@@ -61,7 +60,7 @@ export function FeedTree({ feeds, folders, selected, search = '', onSelect, onRe
           {/* The new count beside the name, so each feed takes two lines. */}
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate text-sm font-medium">{feed.title}</span>
-            {feed.unreadCount > 0 && <span className="shrink-0 rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground tabular-nums"><SlidingCountText text={t('{count} new', { count: formatCount(feed.unreadCount) })} count={feed.unreadCount} /></span>}
+            {feed.unreadCount > 0 && <span className="shrink-0 rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground tabular-nums"><SlidingCountText text={t('{count} new', { count: feed.unreadCount })} count={feed.unreadCount} /></span>}
           </span>
           <span className="block truncate text-xs text-muted-foreground">{feed.url}</span>
           {(feed.isLoading || feed.hasError) && (

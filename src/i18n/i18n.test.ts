@@ -62,3 +62,16 @@ it('keeps the order of sizes and paths put into a right-to-left sentence', () =>
   setCatalogForTests({}, 'de')
   expect(t('{count} files ({size})', { count: 3, size: '2.3 GB' })).toBe('3 files (2.3 GB)')
 })
+
+it('writes numbers in a text with the language\'s separators, and a number given as text as it is', () => {
+  try {
+    for (const [language, written] of [['en', '1,234'], ['de', '1.234'], ['pl', '12\u00a0345']] as const) {
+      setCatalogForTests({}, language)
+      expect(t('Delete {count} torrents?', { count: language === 'pl' ? 12345 : 1234 })).toBe(`Delete ${written} torrents?`)
+      expect(t('Search {id}', { id: '1234567' })).toBe('Search 1234567')
+    }
+    // The page's digits stay the same ones in every language.
+    setCatalogForTests({}, 'ar')
+    expect(t('{count} new', { count: 1234 })).toMatch(/^[\d.,]+ new$/)
+  } finally { setCatalogForTests({}, 'en') }
+})

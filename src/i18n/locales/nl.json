@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Die actie kiezen in een open menu",
   "Country": "Land",
   "Host name": "Hostnaam",
-  "Min announce": "Min. aankondiging"
+  "Min announce": "Min. aankondiging",
+  "Torrents are deleted; files stay on disk.": "Torrents worden verwijderd; bestanden blijven op de schijf.",
+  "Torrents are deleted; files are deleted.": "Torrents worden verwijderd; bestanden worden verwijderd.",
+  "Torrents are deleted later; files stay on disk.": "Torrents worden later verwijderd; bestanden blijven op de schijf.",
+  "Torrents are deleted later; files are deleted.": "Torrents worden later verwijderd; bestanden worden verwijderd."
 }

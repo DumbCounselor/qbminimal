@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Επιλογή αυτής της ενέργειας σε ανοιχτό μενού",
   "Country": "Χώρα",
   "Host name": "Όνομα κεντρικού υπολογιστή",
-  "Min announce": "Ελάχιστη ανακοίνωση"
+  "Min announce": "Ελάχιστη ανακοίνωση",
+  "Torrents are deleted; files stay on disk.": "Τα torrents διαγράφονται· τα αρχεία μένουν στον δίσκο.",
+  "Torrents are deleted; files are deleted.": "Τα torrents διαγράφονται· τα αρχεία διαγράφονται.",
+  "Torrents are deleted later; files stay on disk.": "Τα torrents διαγράφονται αργότερα· τα αρχεία μένουν στον δίσκο.",
+  "Torrents are deleted later; files are deleted.": "Τα torrents διαγράφονται αργότερα· τα αρχεία διαγράφονται."
 }

@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "開いているメニューでその操作を選ぶ",
   "Country": "国",
   "Host name": "ホスト名",
-  "Min announce": "最短アナウンス"
+  "Min announce": "最短アナウンス",
+  "Torrents are deleted; files stay on disk.": "トレントを削除し、ファイルはディスクに残します。",
+  "Torrents are deleted; files are deleted.": "トレントを削除し、ファイルも削除します。",
+  "Torrents are deleted later; files stay on disk.": "トレントを後で削除し、ファイルはディスクに残します。",
+  "Torrents are deleted later; files are deleted.": "トレントを後で削除し、ファイルも削除します。"
 }

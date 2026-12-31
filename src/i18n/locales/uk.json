@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Вибрати цю дію у відкритому меню",
   "Country": "Країна",
   "Host name": "Назва хоста",
-  "Min announce": "Мін. анонс"
+  "Min announce": "Мін. анонс",
+  "Torrents are deleted; files stay on disk.": "Торенти видаляються; файли залишаються на диску.",
+  "Torrents are deleted; files are deleted.": "Торенти видаляються; файли видаляються.",
+  "Torrents are deleted later; files stay on disk.": "Торенти видаляються пізніше; файли залишаються на диску.",
+  "Torrents are deleted later; files are deleted.": "Торенти видаляються пізніше; файли видаляються."
 }

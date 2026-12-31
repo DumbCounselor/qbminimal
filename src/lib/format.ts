@@ -1,4 +1,4 @@
-import { currentLanguage } from '@/i18n'
+import { currentLanguage, numberText } from '@/i18n'
 
 const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
 
@@ -94,9 +94,8 @@ export const formatRatio = (ratio: number) => (ratioValue(ratio) === Infinity ? 
 export const percentOf = (share: number) => Number((share * 100).toFixed(9))
 export const wholePercent = (share: number) => Math.floor(percentOf(share))
 
-// A count with the app language's separators, not the browser's: 1,234 reads as a fraction in German.
-// The digits stay those of the rest of the page.
-export const formatCount = (count: number) => count.toLocaleString(`${currentLanguage()}-u-nu-latn`)
+// A count standing alone. In a translated text, t() writes a number the same way.
+export const formatCount = numberText
 
 // A speed limit in whole KiB/s, for a field. At least 1 for any limit, as 0 means unlimited.
 export const toKiB = (bytes: number) => (bytes > 0 ? String(Math.max(1, Math.round(bytes / 1024))) : '0')

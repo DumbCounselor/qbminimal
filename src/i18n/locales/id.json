@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Pilih tindakan itu di menu yang terbuka",
   "Country": "Negara",
   "Host name": "Nama host",
-  "Min announce": "Pengumuman min."
+  "Min announce": "Pengumuman min.",
+  "Torrents are deleted; files stay on disk.": "Torrent dihapus; berkasnya tetap di disk.",
+  "Torrents are deleted; files are deleted.": "Torrent dihapus; berkasnya dihapus.",
+  "Torrents are deleted later; files stay on disk.": "Torrent dihapus nanti; berkasnya tetap di disk.",
+  "Torrents are deleted later; files are deleted.": "Torrent dihapus nanti; berkasnya dihapus."
 }

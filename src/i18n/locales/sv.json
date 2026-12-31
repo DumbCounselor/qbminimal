@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Välj den åtgärden i en öppen meny",
   "Country": "Land",
   "Host name": "Värdnamn",
-  "Min announce": "Min. annonsering"
+  "Min announce": "Min. annonsering",
+  "Torrents are deleted; files stay on disk.": "Torrenterna tas bort; filerna finns kvar på disken.",
+  "Torrents are deleted; files are deleted.": "Torrenterna tas bort; filerna tas bort.",
+  "Torrents are deleted later; files stay on disk.": "Torrenterna tas bort senare; filerna finns kvar på disken.",
+  "Torrents are deleted later; files are deleted.": "Torrenterna tas bort senare; filerna tas bort."
 }

@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "اختيار ذلك الإجراء في قائمة مفتوحة",
   "Country": "البلد",
   "Host name": "اسم المضيف",
-  "Min announce": "أدنى إعلان"
+  "Min announce": "أدنى إعلان",
+  "Torrents are deleted; files stay on disk.": "تُحذف التورنتات؛ وتبقى الملفات على القرص.",
+  "Torrents are deleted; files are deleted.": "تُحذف التورنتات؛ وتُحذف الملفات.",
+  "Torrents are deleted later; files stay on disk.": "تُحذف التورنتات لاحقًا؛ وتبقى الملفات على القرص.",
+  "Torrents are deleted later; files are deleted.": "تُحذف التورنتات لاحقًا؛ وتُحذف الملفات."
 }

@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "בחירת הפעולה הזאת בתפריט פתוח",
   "Country": "מדינה",
   "Host name": "שם מארח",
-  "Min announce": "הכרזה מינימלית"
+  "Min announce": "הכרזה מינימלית",
+  "Torrents are deleted; files stay on disk.": "הטורנטים נמחקים; הקבצים נשארים בדיסק.",
+  "Torrents are deleted; files are deleted.": "הטורנטים נמחקים; הקבצים נמחקים.",
+  "Torrents are deleted later; files stay on disk.": "הטורנטים נמחקים מאוחר יותר; הקבצים נשארים בדיסק.",
+  "Torrents are deleted later; files are deleted.": "הטורנטים נמחקים מאוחר יותר; הקבצים נמחקים."
 }

@@ -31,7 +31,7 @@ it('keeps the search and the levels while another page is open, and exports ever
   await screen.findByText('Entry 1199')
   fireEvent.keyDown(screen.getByRole('button', { name: 'Settings' }), { key: 'Enter' })
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Export logs' }))
-  expect(screen.getByRole('dialog').textContent).toContain('1200')
+  expect(screen.getByRole('dialog').textContent).toContain('1,200')
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Entry 7' } })
   first.unmount()

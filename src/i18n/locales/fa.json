@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "انتخاب آن عمل در منوی باز",
   "Country": "کشور",
   "Host name": "نام میزبان",
-  "Min announce": "کمینه اعلام"
+  "Min announce": "کمینه اعلام",
+  "Torrents are deleted; files stay on disk.": "تورنت‌ها حذف می‌شوند؛ فایل‌ها روی دیسک می‌مانند.",
+  "Torrents are deleted; files are deleted.": "تورنت‌ها حذف می‌شوند؛ فایل‌ها حذف می‌شوند.",
+  "Torrents are deleted later; files stay on disk.": "تورنت‌ها بعداً حذف می‌شوند؛ فایل‌ها روی دیسک می‌مانند.",
+  "Torrents are deleted later; files are deleted.": "تورنت‌ها بعداً حذف می‌شوند؛ فایل‌ها حذف می‌شوند."
 }

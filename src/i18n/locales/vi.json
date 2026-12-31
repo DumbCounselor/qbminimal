@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Chọn hành động đó trong menu đang mở",
   "Country": "Quốc gia",
   "Host name": "Tên máy chủ",
-  "Min announce": "Thông báo tối thiểu"
+  "Min announce": "Thông báo tối thiểu",
+  "Torrents are deleted; files stay on disk.": "Torrent bị xóa; các tệp vẫn còn trên đĩa.",
+  "Torrents are deleted; files are deleted.": "Torrent bị xóa; các tệp bị xóa.",
+  "Torrents are deleted later; files stay on disk.": "Torrent bị xóa sau; các tệp vẫn còn trên đĩa.",
+  "Torrents are deleted later; files are deleted.": "Torrent bị xóa sau; các tệp bị xóa."
 }

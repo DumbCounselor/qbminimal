@@ -160,13 +160,18 @@ export function perLanguage<T>(build: () => T): () => T {
 const keepOrder = (value: string) => (value && RIGHT_TO_LEFT.has(current) ? `\u2068${value}\u2069` : value)
 
 // Text in the current language. {name} in it is replaced with vars.name.
+// A count with the app language's separators, not the browser's: 1,234 reads as a fraction in German.
+// The digits stay those of the rest of the page.
+const numbers = perLanguage(() => new Intl.NumberFormat(`${current}-u-nu-latn`))
+export const numberText = (value: number): string => numbers().format(value)
+
 export function t(text: string, vars?: Record<string, string | number | null | undefined>): string {
   const template = catalog[text] || text
   if (!vars) return template
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {
     if (!(name in vars)) return match
     const value = vars[name] ?? ''
-    return typeof value === 'string' ? keepOrder(value) : String(value)
+    return typeof value === 'string' ? keepOrder(value) : numberText(value)
   })
 }
 

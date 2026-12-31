@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "열린 메뉴에서 해당 동작 선택",
   "Country": "국가",
   "Host name": "호스트 이름",
-  "Min announce": "최소 갱신"
+  "Min announce": "최소 갱신",
+  "Torrents are deleted; files stay on disk.": "토렌트는 삭제되고 파일은 디스크에 남습니다.",
+  "Torrents are deleted; files are deleted.": "토렌트가 삭제되고 파일도 삭제됩니다.",
+  "Torrents are deleted later; files stay on disk.": "토렌트는 나중에 삭제되고 파일은 디스크에 남습니다.",
+  "Torrents are deleted later; files are deleted.": "토렌트가 나중에 삭제되고 파일도 삭제됩니다."
 }

@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "खुले मेनू में वह कार्रवाई चुनें",
   "Country": "देश",
   "Host name": "होस्ट का नाम",
-  "Min announce": "न्यूनतम अनाउंस"
+  "Min announce": "न्यूनतम अनाउंस",
+  "Torrents are deleted; files stay on disk.": "टोरेंट डिलीट होंगे; फ़ाइलें डिस्क पर रहेंगी।",
+  "Torrents are deleted; files are deleted.": "टोरेंट डिलीट होंगे; फ़ाइलें डिलीट होंगी।",
+  "Torrents are deleted later; files stay on disk.": "टोरेंट बाद में डिलीट होंगे; फ़ाइलें डिस्क पर रहेंगी।",
+  "Torrents are deleted later; files are deleted.": "टोरेंट बाद में डिलीट होंगे; फ़ाइलें डिलीट होंगी।"
 }

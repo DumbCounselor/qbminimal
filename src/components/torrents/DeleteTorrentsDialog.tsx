@@ -77,9 +77,13 @@ export function DeleteTorrentsDialog({ torrents, open, onOpenChange, onConfirm, 
         <DialogHeader>
           <DialogTitle>{count === 1 ? t('Delete this torrent?') : t('Delete {count} torrents?', { count })}</DialogTitle>
           <DialogDescription>
-            {later
-              ? withFiles ? t('Torrent is deleted later; files are deleted.') : t('Torrent is deleted later; files stay on disk.')
-              : withFiles ? t('Torrent is deleted; files are deleted.') : t('Torrent is deleted; files stay on disk.')}
+            {count === 1
+              ? later
+                ? withFiles ? t('Torrent is deleted later; files are deleted.') : t('Torrent is deleted later; files stay on disk.')
+                : withFiles ? t('Torrent is deleted; files are deleted.') : t('Torrent is deleted; files stay on disk.')
+              : later
+                ? withFiles ? t('Torrents are deleted later; files are deleted.') : t('Torrents are deleted later; files stay on disk.')
+                : withFiles ? t('Torrents are deleted; files are deleted.') : t('Torrents are deleted; files stay on disk.')}
           </DialogDescription>
         </DialogHeader>
         <TorrentNames torrents={torrents} />

@@ -18,3 +18,9 @@ it('schedules with Enter from the days field, once they make sense', async () =>
   await userEvent.type(days, '{Enter}')
   expect(onSchedule).toHaveBeenCalledTimes(1)
 })
+
+it('speaks of several torrents when there are several', () => {
+  const torrents = ['a', 'b'].map(hash => ({ hash, name: hash, state: 'uploading', progress: 1 }) as Torrent)
+  render(<DeleteTorrentsDialog torrents={torrents} open onOpenChange={() => {}} onConfirm={() => {}} onSchedule={() => {}} onCancelSchedule={() => {}} />)
+  expect(screen.getByRole('dialog').textContent).toContain('Torrents are deleted; files stay on disk.')
+})

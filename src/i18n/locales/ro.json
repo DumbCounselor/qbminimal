@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Alege acea acțiune într-un meniu deschis",
   "Country": "Țară",
   "Host name": "Nume gazdă",
-  "Min announce": "Anunț minim"
+  "Min announce": "Anunț minim",
+  "Torrents are deleted; files stay on disk.": "Torrentele sunt șterse; fișierele rămân pe disc.",
+  "Torrents are deleted; files are deleted.": "Torrentele sunt șterse; fișierele sunt șterse.",
+  "Torrents are deleted later; files stay on disk.": "Torrentele sunt șterse mai târziu; fișierele rămân pe disc.",
+  "Torrents are deleted later; files are deleted.": "Torrentele sunt șterse mai târziu; fișierele sunt șterse."
 }

@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Az adott művelet kiválasztása egy nyitott menüben",
   "Country": "Ország",
   "Host name": "Gazdagépnév",
-  "Min announce": "Min. hirdetés"
+  "Min announce": "Min. hirdetés",
+  "Torrents are deleted; files stay on disk.": "A torrentek törlődnek, a fájlok a lemezen maradnak.",
+  "Torrents are deleted; files are deleted.": "A torrentek törlődnek, a fájlok is törlődnek.",
+  "Torrents are deleted later; files stay on disk.": "A torrentek később törlődnek, a fájlok a lemezen maradnak.",
+  "Torrents are deleted later; files are deleted.": "A torrentek később törlődnek, a fájlok is törlődnek."
 }

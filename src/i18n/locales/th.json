@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "เลือกการทำงานนั้นในเมนูที่เปิดอยู่",
   "Country": "ประเทศ",
   "Host name": "ชื่อโฮสต์",
-  "Min announce": "ประกาศขั้นต่ำ"
+  "Min announce": "ประกาศขั้นต่ำ",
+  "Torrents are deleted; files stay on disk.": "ลบทอร์เรนต์ แต่ไฟล์ยังอยู่ในดิสก์",
+  "Torrents are deleted; files are deleted.": "ลบทอร์เรนต์ และลบไฟล์ด้วย",
+  "Torrents are deleted later; files stay on disk.": "ลบทอร์เรนต์ภายหลัง แต่ไฟล์ยังอยู่ในดิสก์",
+  "Torrents are deleted later; files are deleted.": "ลบทอร์เรนต์ภายหลัง และลบไฟล์ด้วย"
 }

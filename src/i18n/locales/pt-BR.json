@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Escolher essa ação em um menu aberto",
   "Country": "País",
   "Host name": "Nome do host",
-  "Min announce": "Anúncio mínimo"
+  "Min announce": "Anúncio mínimo",
+  "Torrents are deleted; files stay on disk.": "Os torrents são excluídos; os arquivos permanecem no disco.",
+  "Torrents are deleted; files are deleted.": "Os torrents são excluídos; os arquivos são excluídos.",
+  "Torrents are deleted later; files stay on disk.": "Os torrents são excluídos mais tarde; os arquivos permanecem no disco.",
+  "Torrents are deleted later; files are deleted.": "Os torrents são excluídos mais tarde; os arquivos são excluídos."
 }

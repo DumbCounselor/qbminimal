@@ -23,7 +23,7 @@ export function SlidingCount({ count }: { count: number }) {
   return <span key={shown.change} className={cn('pointer-events-none inline-block', shown.slide)}>{formatCount(count)}</span>
 }
 
-// The same for a number inside a translated text, such as "3 new", put there with formatCount.
+// The same for a number inside a translated text, such as "3 new".
 export function SlidingCountText({ text, count }: { text: string; count: number }) {
   const number = formatCount(count)
   const at = text.indexOf(number)

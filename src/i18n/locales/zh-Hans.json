@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "在打开的菜单中选择该操作",
   "Country": "国家",
   "Host name": "主机名",
-  "Min announce": "最短汇报"
+  "Min announce": "最短汇报",
+  "Torrents are deleted; files stay on disk.": "删除种子；文件保留在磁盘上。",
+  "Torrents are deleted; files are deleted.": "删除种子；删除文件。",
+  "Torrents are deleted later; files stay on disk.": "稍后删除种子；文件保留在磁盘上。",
+  "Torrents are deleted later; files are deleted.": "稍后删除种子；删除文件。"
 }

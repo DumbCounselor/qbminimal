@@ -1568,5 +1568,9 @@
   "Pick that action in an open menu": "Açık bir menüde o eylemi seç",
   "Country": "Ülke",
   "Host name": "Ana makine adı",
-  "Min announce": "En az duyuru"
+  "Min announce": "En az duyuru",
+  "Torrents are deleted; files stay on disk.": "Torrentler silinir; dosyalar diskte kalır.",
+  "Torrents are deleted; files are deleted.": "Torrentler silinir; dosyalar silinir.",
+  "Torrents are deleted later; files stay on disk.": "Torrentler daha sonra silinir; dosyalar diskte kalır.",
+  "Torrents are deleted later; files are deleted.": "Torrentler daha sonra silinir; dosyalar silinir."
 }
