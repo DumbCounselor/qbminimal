@@ -24,7 +24,7 @@ export function AddResultsDialog({ adding, busy, onClose, onAdd }: AddResultsDia
   return (
     <AskToAddDialog open={!!adding} names={results.map(result => result.fileName)} busy={busy} takesOptions={takesOptions} onClose={onClose} link={single?.fileUrl} downloader={single && downloaderOf(single)} onAdd={onAdd}>
       <p className="text-muted-foreground">
-        {sizeText(results.some(result => result.fileSize < 0) ? -1 : results.reduce((sum, result) => sum + result.fileSize, 0))}
+        <bdi>{sizeText(results.some(result => result.fileSize < 0) ? -1 : results.reduce((sum, result) => sum + result.fileSize, 0))}</bdi>
         {single && <> · {t('{seeds} seeds · {leeches} leeches', { seeds: countText(single.nbSeeders), leeches: countText(single.nbLeechers) })}</>}
       </p>
     </AskToAddDialog>

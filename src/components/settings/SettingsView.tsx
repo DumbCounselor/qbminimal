@@ -25,7 +25,7 @@ import { BrowserSettings } from './BrowserSettings'
 import { Switch } from '@/components/ui/switch'
 import { setDisplayOption, useDisplayOption, type DisplayOption } from '@/lib/displayOptions'
 import { chosenTextSize, setTextSize, TEXT_SIZES, type TextSize } from '@/lib/textSize'
-import { changedLanguage, chosenLanguage, currentLanguage, LANGUAGES, qbittorrentLocale, setLanguage, t, type LanguageChoice } from '@/i18n'
+import { directionOf, changedLanguage, chosenLanguage, currentLanguage, LANGUAGES, qbittorrentLocale, setLanguage, t, type LanguageChoice } from '@/i18n'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { qbitClient } from '@/lib/api'
 import { changeRemembered, remembered, useRemembered } from '@/hooks/useRemembered'
@@ -249,7 +249,7 @@ function AppSection() {
             {about.filter((row): row is [string, string] => !!row[1]).map(([label, value]) => (
               <div key={label} className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">{label}</dt>
-                <dd className="text-end">{value}</dd>
+                <dd className="text-end"><span dir={directionOf(value)}>{value}</span></dd>
               </div>
             ))}
           </dl>

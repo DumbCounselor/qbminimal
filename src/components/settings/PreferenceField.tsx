@@ -68,7 +68,7 @@ export function PreferenceField({ def, value, getValue, onChange, onEdit, disabl
   // A list with its own fields and buttons has no one field to point at: it's a named group.
   const grouped = def.type === 'custom' && ['scanDirs', 'apiKey', 'trackerUrlList', 'bannedPeers', 'cookies'].includes(def.custom ?? '')
   const label = grouped
-    ? <p id={`${id}-name`} className="text-sm leading-none">{name}</p>
+    ? <p id={`${id}-name`} className="text-sm leading-tight">{name}</p>
     : <Label htmlFor={id} className="text-sm font-normal">{name}</Label>
 
   let control

@@ -69,7 +69,7 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} className="flex max-h-[80vh] max-w-lg flex-col overflow-hidden">
+      <DialogContent aria-describedby={undefined} className="flex max-h-[80vh] flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>{t('Search plugins')}</DialogTitle>
         </DialogHeader>
@@ -119,8 +119,9 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
 
           <form onSubmit={install} className="space-y-1 border-t pt-3">
             <Label htmlFor="plugin-source" className="text-xs text-muted-foreground">{t('Install from a link to a plugin\'s .py file')}</Label>
-            <div className="flex gap-2">
-              <Input id="plugin-source" required value={source} placeholder={t('https://example.com/plugin.py')} onChange={(e) => setSource(e.target.value)} className="h-8 text-sm" />
+            {/* The button goes below on a small phone, where it would leave the link no room. */}
+            <div className="flex flex-wrap gap-2">
+              <Input id="plugin-source" wrapperClassName="min-w-0 flex-1 basis-32" required value={source} placeholder={t('https://example.com/plugin.py')} onChange={(e) => setSource(e.target.value)} className="h-8 text-sm" />
               <Button type="submit" size="sm" variant="outline" disabled={action.isPending}><WorkIcon busy={working === 'install'} icon={Download} />{t('Install')}</Button>
             </div>
             <p className="text-xs text-muted-foreground">{t('Plugins run as code where qBittorrent is installed, so only install ones you trust.')}</p>

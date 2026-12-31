@@ -115,7 +115,9 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
+        "flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end",
+        // A long label goes onto a second line: on a small phone it would run out over the button's edges.
+        "[&>button]:h-auto [&>button]:min-h-9 [&>button]:max-w-full [&>button]:whitespace-normal",
         className
       )}
       {...props}
@@ -131,7 +133,7 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       // Clear of the close button in the corner.
-      className={cn("text-lg leading-none font-semibold hyphens-auto pe-7", className)}
+      className={cn("text-lg leading-tight font-semibold hyphens-auto pe-7", className)}
       {...props}
     />
   )

@@ -4,7 +4,7 @@ import { Copy, EyeOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CopyButton } from '@/components/CopyButton'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { t } from '@/i18n'
+import { directionOf, t } from '@/i18n'
 import type { LogField } from '@/lib/logDetails'
 import { JsonView } from '@/components/JsonView'
 import { formatLogTime } from '@/lib/logExport'
@@ -31,7 +31,7 @@ export interface LogRow {
 }
 
 export function LogBadge({ row }: { row: LogRow }) {
-  return <span className={cn('inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-medium', row.badge)}>{row.label}</span>
+  return <span className={cn('inline-flex shrink-0 items-center rounded-md px-1.5 py-0.5 text-xs font-medium', row.badge)}>{row.label}</span>
 }
 
 
@@ -48,11 +48,11 @@ export function LogEntryDialog({ row, onClose, onHide }: { row: LogRow; onClose:
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent aria-describedby={undefined} className="max-h-[85dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader className="pe-8 text-start">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <LogBadge row={row} />
             <span className="text-xs tabular-nums text-muted-foreground">{formatLogTime(row.timestamp)}</span>
           </div>
-          <DialogTitle className="px-0! break-words text-start leading-snug">{row.summary || row.message}</DialogTitle>
+          <DialogTitle className="px-0! break-words text-start leading-snug"><span dir={directionOf(row.summary || row.message)}>{row.summary || row.message}</span></DialogTitle>
         </DialogHeader>
 
         {row.fields.length > 0 && (

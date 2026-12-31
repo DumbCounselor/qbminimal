@@ -135,7 +135,8 @@ export function SidebarHeader({ title, count, filterButton, sidebarFiltered, col
   const any = sidebarFiltered || columnFiltered
   return (
     <div>
-      <div className="flex items-center gap-1">
+      {/* Clear filters goes below on a small phone with long words, instead of taking the title's place. */}
+      <div className="flex flex-wrap items-center gap-1">
         <h3 className="truncate text-sm font-medium">{title}</h3>
         {filterButton}
         {/* Always there, greyed out while nothing is filtered. */}

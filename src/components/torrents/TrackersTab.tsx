@@ -15,7 +15,7 @@ import { formatDateTime, formatDuration } from '@/lib/format'
 import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
 import { useRemembered } from '@/hooks/useRemembered'
 import { hidePasskeys } from '@/lib/passkeys'
-import { ariaSort, nextSort, SortTitle, titleWidth } from './DetailsSort'
+import { ariaSort, nextSort, SortTitle, titleWidths } from './DetailsSort'
 import { cn } from '@/lib/utils'
 import { WebSeedsSection } from './WebSeedsSection'
 import { toast } from '@/hooks/use-toast'
@@ -218,7 +218,7 @@ export function TrackersTab({ hash }: { hash: string }) {
   const offered = (field: SortField) => tellsAnnounces || !field.endsWith('_announce')
   const columnsMenu = table.columnsMenu(labels, 'url', offered)
   const fields = table.shown.filter(offered)
-  const columns = fields.map(field => (field === 'url' ? { field } : { field, width: titleWidth(labels[field], WIDTHS[field]) }))
+  const columns = titleWidths(fields, labels, WIDTHS, 12)
   const { frame, handle, titleProps, style, colgroup } = useDetailsColumns(table, columns, '4rem', '12rem')
   const sortBy = (field: SortField) => setSort(nextSort(sort ?? { field: 'tier', descending: false }, field, field !== 'url' && field !== 'tier' && field !== 'status'))
   const [search, setSearch] = useState('')

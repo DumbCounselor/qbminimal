@@ -133,6 +133,10 @@ export const pickedLanguage = () => focusLanguageField
 
 export const textDirection = (): 'ltr' | 'rtl' => (RIGHT_TO_LEFT.has(current) ? 'rtl' : 'ltr')
 
+// The direction of a text that may have stayed in English: "Detected external IP." would show its full stop
+// at the other end right to left. Not by its first letter, as a translated one can start with "IP" too.
+export const directionOf = (text: string) => (/[\u0590-\u08ff]/.test(text) ? textDirection() : 'ltr')
+
 // Changes with every new language, so whatever depends on it is drawn again.
 export function useLanguage(): number {
   return useSyncExternalStore(changes.subscribe, () => version)
@@ -157,7 +161,7 @@ export function perLanguage<T>(build: () => T): () => T {
 
 // Right to left, a name, path, size or date put into a sentence keeps its own order: without these
 // invisible marks around it, "2.3 GB" turned into "GB 2.3" and a path lost its first slash to the other end.
-const keepOrder = (value: string) => (value && RIGHT_TO_LEFT.has(current) ? `\u2068${value}\u2069` : value)
+export const keepOrder = (value: string) => (value && RIGHT_TO_LEFT.has(current) ? `\u2068${value}\u2069` : value)
 
 // Text in the current language. {name} in it is replaced with vars.name.
 // A count with the app language's separators, not the browser's: 1,234 reads as a fraction in German.

@@ -17,7 +17,7 @@ import { useGrowingList } from '@/hooks/useGrowingList'
 import { useRemembered } from '@/hooks/useRemembered'
 import { disguiseText, useIncognito } from '@/lib/incognito'
 import { formatCount } from '@/lib/format'
-import { t } from '@/i18n'
+import { directionOf, t } from '@/i18n'
 import { parseLogMessage, type ParsedLogMessage } from '@/lib/logDetails'
 import type { LogEntry } from '@/types'
 import { saveFile } from '@/lib/fileDownloads'
@@ -160,7 +160,7 @@ function useNewEntries(scroller: RefObject<HTMLElement | null>, latest: (number 
 function Message({ row }: { row: LogRow }) {
   return (
     <span className="min-w-0 basis-full [overflow-wrap:anywhere] @max-lg:line-clamp-4 @lg:basis-0 @lg:flex-1">
-      {row.summary && <span className="block">{row.summary}</span>}
+      {row.summary && <span className="block"><span dir={directionOf(row.summary)}>{row.summary}</span></span>}
       {row.fields.length > 0 && (
         <span className="block text-muted-foreground">
           {row.fields.map((field, index) => (

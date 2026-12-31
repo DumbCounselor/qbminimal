@@ -107,14 +107,14 @@ export function DeleteTorrentsDialog({ torrents, open, onOpenChange, onConfirm, 
             <CheckField id="delete-later" className="leading-normal font-medium" label={t('Delete later')} checked={later} onChange={setLater} />
             {later && (
               <>
-                {/* Enter accepts, as anywhere else in the dialog. */}
+                {/* Enter accepts, as anywhere else in the dialog. The fields stay level when one label wraps. */}
                 <div className="grid grid-cols-2 gap-2" onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); submit() } }}>
-                  <div className="space-y-1">
+                  <div className="flex flex-col justify-between gap-1">
                     <Label htmlFor="delete-later-days" className="text-xs text-muted-foreground">{t('After seeding (days)')}</Label>
                     {/* Text, as a number field reports nothing for "7,5" where it wants a dot, which would mean no limit. */}
                     <Input id="delete-later-days" inputMode="decimal" placeholder={t('No limit')} value={fields.days} onChange={(e) => changeField('days', e.target.value)} />
                   </div>
-                  <div className="space-y-1">
+                  <div className="flex flex-col justify-between gap-1">
                     <Label htmlFor="delete-later-ratio" className="text-xs text-muted-foreground">{t('Or at ratio')}</Label>
                     <Input id="delete-later-ratio" inputMode="decimal" placeholder={t('No limit')} value={fields.ratio} onChange={(e) => changeField('ratio', e.target.value)} />
                   </div>

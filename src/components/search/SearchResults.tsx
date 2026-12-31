@@ -33,7 +33,7 @@ import { webLink } from '@/lib/webLink'
 import { textScale } from '@/lib/textSize'
 import { cn } from '@/lib/utils'
 import type { SearchResult } from '@/types'
-import { t } from '@/i18n'
+import { keepOrder, t } from '@/i18n'
 
 
 // qBittorrent's search plugins only report these, so columns like a tracker's freeleech or group can't be shown.
@@ -106,7 +106,7 @@ function ResultCard({ result, size, source, date, isSelected, ticking, added, li
       </div>
       <div className="flex items-center gap-2">
         <button {...tap} className="min-w-0 flex-1 text-start text-xs text-muted-foreground tabular-nums">
-          <span className="block truncate">{[size, t('{seeds} seeds · {leeches} leeches', { seeds: countText(result.nbSeeders), leeches: countText(result.nbLeechers) })].filter(Boolean).join(' · ')}</span>
+          <span className="block truncate">{[size && keepOrder(size), t('{seeds} seeds · {leeches} leeches', { seeds: countText(result.nbSeeders), leeches: countText(result.nbLeechers) })].filter(Boolean).join(' · ')}</span>
           {(source || date) && <span className="block truncate">{source}{source && date && ' · '}{date && <ShortTime seconds={date} />}</span>}
         </button>
         <span className="-me-1.5 shrink-0">{links}</span>

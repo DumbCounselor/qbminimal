@@ -80,16 +80,17 @@ export function FolderPicker({ open, onOpenChange, start, mode, onPick }: Folder
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} className="flex max-h-[80vh] max-w-lg flex-col overflow-hidden">
+      <DialogContent aria-describedby={undefined} className="flex max-h-[80vh] flex-col overflow-hidden">
         <DialogHeader>
           <DialogTitle>{mode === 'dirs' ? t('Choose a folder') : mode === 'all' ? t('Choose a file') : t('Choose a file or folder')}</DialogTitle>
         </DialogHeader>
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); /* Not the form this was opened from. */ e.stopPropagation(); const value = (e.currentTarget.elements.namedItem('picker-path') as HTMLInputElement).value.trim(); if (value) { setDir(value); setReads(n => n + 1) } }}>
+        {/* On the smallest phones Go is only its arrow, which leaves the path its room. */}
+        <form className="@container flex gap-2" onSubmit={(e) => { e.preventDefault(); /* Not the form this was opened from. */ e.stopPropagation(); const value = (e.currentTarget.elements.namedItem('picker-path') as HTMLInputElement).value.trim(); if (value) { setDir(value); setReads(n => n + 1) } }}>
           <Button type="button" size="icon" variant="outline" className="size-8 shrink-0" aria-label={t('Up one folder')} onClick={() => setDir(parentOf(dir))}>
             <ChevronUp className="size-4" />
           </Button>
           <Input {...NO_AUTOFILL} ref={field} key={dir} name="picker-path" aria-label={t('Folder path')} defaultValue={dir} className="h-8 text-sm" />
-          <Button type="submit" size="sm" variant="outline"><ArrowRight />{t('Go')}</Button>
+          <Button type="submit" size="sm" variant="outline"><ArrowRight /><span className="@max-[15rem]:sr-only">{t('Go')}</span></Button>
         </form>
         <div className="min-h-0 flex-1 overflow-y-auto">
           {loading ? (

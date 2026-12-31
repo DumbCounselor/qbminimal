@@ -33,7 +33,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("min-w-0 leading-none font-semibold wrap-break-word", className)}
+      className={cn("min-w-0 leading-tight font-semibold wrap-break-word", className)}
       {...props}
     />
   )

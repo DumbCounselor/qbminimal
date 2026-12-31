@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from './context-menu'
-import { Dialog, DialogContent, DialogTitle } from './dialog'
+import { Dialog, DialogContent, DialogFooter, DialogTitle } from './dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './dropdown-menu'
 
 function Page() {
@@ -58,4 +58,9 @@ it('gives it back to what was right-clicked', async () => {
   fireEvent.click(item)
   fireEvent.keyDown(await screen.findByLabelText('Text'), { key: 'Escape' })
   await waitFor(() => expect(torrent).toHaveFocus())
+})
+
+it('lets a long button in a dialog take a second line', () => {
+  render(<DialogFooter><button>Mark all as read</button></DialogFooter>)
+  expect(screen.getByRole('button').parentElement).toHaveClass('[&>button]:whitespace-normal')
 })

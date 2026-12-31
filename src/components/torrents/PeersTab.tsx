@@ -17,7 +17,7 @@ import { ColumnsContextMenu, ColumnsMenu } from '@/components/ColumnMenuItems'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { SearchInput } from '@/components/SearchInput'
 import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
-import { ariaSort, nextSort, SortTitle, titleWidth, type ListSort } from './DetailsSort'
+import { ariaSort, nextSort, SortTitle, titleWidths, type ListSort } from './DetailsSort'
 import { PeerFlag } from './PeerFlag'
 import { t } from '@/i18n'
 
@@ -147,9 +147,7 @@ export function PeersTab({ hash }: { hash: string }) {
   const { sort: picked, setSort: setPicked } = table
   const labels = Object.fromEntries(sortFields.map(([field, label]) => [field, label()])) as Record<SortField, string>
   const fields = table.shown
-  // Titles too long for their columns share what the panel has to spare.
-  const needed = fields.reduce((sum, field) => sum + (field === 'ip' ? 11 : WIDTHS[field]), 2.5)
-  const { frame, handle, titleProps, style, colgroup } = useDetailsColumns(table, fields.map(field => (field === 'ip' ? { field } : { field, width: titleWidth(labels[field], WIDTHS[field], needed, fields.length) })), '2.5rem', '11rem')
+  const { frame, handle, titleProps, style, colgroup } = useDetailsColumns(table, titleWidths(fields, labels, WIDTHS, 13.5), '2.5rem', '11rem')
   const columnsMenu = table.columnsMenu(labels, 'ip')
   const sort = picked ?? DEFAULT_SORT
   // The search matches the address, client, country and host name.

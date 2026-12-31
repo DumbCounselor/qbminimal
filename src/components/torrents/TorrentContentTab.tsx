@@ -19,7 +19,7 @@ import { MultiRenameDialog } from './MultiRenameDialog'
 import { ColumnsContextMenu, ColumnsMenu } from '@/components/ColumnMenuItems'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { useDetailsColumns, useDetailsTable } from '@/hooks/useDetailsTable'
-import { ariaSort, nextSort, SortTitle, titleWidth, type ListSort } from './DetailsSort'
+import { ariaSort, nextSort, SortTitle, titleWidths, type ListSort } from './DetailsSort'
 import { formatBytes, wholePercent } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { TorrentFile } from '@/types'
@@ -117,7 +117,7 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
   const labels: Record<FileSortField, string> = { name: t('Name'), progress: t('Progress'), size: t('Size'), remaining: t('Remaining'), priority: t('Priority'), availability: t('Availability') }
   const fields = table.shown
   const columnsMenu = table.columnsMenu(labels, 'name')
-  const { frame, handle, titleProps, style, grid } = useDetailsColumns(table, fields.map(field => (field === 'name' ? { field } : { field, width: titleWidth(labels[field], WIDTHS[field], 42, 3) })), '0rem', '14rem')
+  const { frame, handle, titleProps, style, grid } = useDetailsColumns(table, titleWidths(fields, labels, WIDTHS, 11), '0rem', '14rem')
   const sort = picked ?? DEFAULT_SORT
   const noSort = { field: '' as FileSortField, descending: false }
   const sortBy = (field: FileSortField) => setPicked(nextSort(picked ?? noSort, field, field !== 'name'))

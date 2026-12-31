@@ -19,12 +19,24 @@ export function nextSort<F extends string>(sort: ListSort<F>, field: F, descendi
   return { field, descending: field === sort.field ? !sort.descending : descendingFirst }
 }
 
-// A column's width in the details' tables, in rem: at least `rem`, and up to what its title needs in
-// this language with its arrow, as far as the table (in a @container) has room to spare over `from`, shared by `parts` columns.
-export function titleWidth(label: string, rem: number, from = 40, parts = 4) {
-  // The letters are 0.3px apart; the cell's padding is 16px and the arrow 16px.
-  const needed = Math.ceil(textWidth(label.toLocaleUpperCase(), 12) + label.length * 0.3 + 34) / 16
-  return needed <= rem ? `${rem}rem` : `clamp(${rem}rem, ${rem}rem + (100cqw - ${from}rem) / ${parts}, ${needed}rem)`
+// The widths of a details' table's columns: at least `widths`, in rem, and up to what a title needs in this
+// language with its arrow. What the table (in a @container) has to spare goes to the titles that are too long
+// for their column, each by how much it lacks. `first` is what's kept, in rem, for the column without a width.
+export function titleWidths<F extends string>(fields: readonly F[], labels: Record<F, string>, widths: Partial<Record<F, number>>, first: number) {
+  const columns = fields.map(field => {
+    const rem = widths[field]
+    if (rem === undefined) return { field, rem: 0, lacks: 0 }
+    // The letters are 0.3px apart; the cell's padding is 16px and the arrow 16px.
+    const needed = Math.ceil(textWidth(labels[field].toLocaleUpperCase(), 12) + labels[field].length * 0.3 + 34) / 16
+    return { field, rem, lacks: Math.max(0, needed - rem) }
+  })
+  const from = columns.reduce((sum, { rem }) => sum + rem, first)
+  const lacking = columns.reduce((sum, { lacks }) => sum + lacks, 0)
+  // Where the table is wider than its room it scrolls sideways anyway, so there every title is whole.
+  return columns.map(({ field, rem, lacks }): { field: F; width?: string } => (
+    !rem ? { field }
+      : !lacks ? { field, width: `${rem}rem` }
+        : { field, width: `max(clamp(${rem}rem, ${rem}rem + (100cqw - ${from}rem) * ${(lacks / lacking).toFixed(3)}, ${rem + lacks}rem), min((${from}rem - 100cqw) * 999, ${rem + lacks}rem))` }))
 }
 
 // The sort menu of every list of cards: the torrents' and Search's.

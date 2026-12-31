@@ -30,4 +30,13 @@ describe.each(Object.entries(catalogs))('%s', (path, catalog) => {
     const loose = path.endsWith('/fr.json') ? / {2}|« | [;:?!»](?:\s|$)/ : / {2}/
     expect(Object.values(catalog).filter(text => loose.test(text))).toEqual([])
   })
+
+  // Between right-to-left words, ".unwanted" shows its dot at the other end without a mark before it.
+  it.runIf(/\/(ar|fa|he)\.json$/.test(path))('keeps the sign in front of a Latin word there', () => {
+    const turned = /(?<![\w}/%.!*$\u200e\u2068])[.!*$%]+[A-Za-z]/
+    expect(Object.values(catalog).filter(text => turned.test(text) && /[\u0590-\u08ff]/.test(text))).toEqual([])
+    // Firefox doesn't give a field's hint a direction of its own.
+    expect(catalog['magnet:?xt=...']).toMatch(/^\u200e.*\u200e$/)
+    expect(catalog['/path/to/name.torrent']).toMatch(/^\u200e/)
+  })
 })

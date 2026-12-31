@@ -14,7 +14,7 @@ function ActionRow({ entry, checked, onToggle, onMove }: { entry: MenuEntry; che
     <div className="flex min-h-7 items-center gap-2">
       <CheckField id={`bar-action-${entry.id}`} className="min-h-7 flex-1" checked={checked} onChange={onToggle} label={<>
         {Icon && <Icon className="size-4 shrink-0 text-muted-foreground" />}
-        <span className="truncate leading-normal">{entry.label}</span>
+        <span className="min-w-0 hyphens-auto wrap-break-word">{entry.label}</span>
       </>} />
       {onMove && (
         <span className="flex shrink-0 gap-1">
@@ -58,9 +58,9 @@ export function ActionBarDialog({ kind, open, onOpenChange, groups, pinned, onCh
           <DialogTitle>{t('Selection Bar')}</DialogTitle>
           <DialogDescription>{t('Pinned actions show as buttons in the bar.')}</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
           {pinnedEntries.length > 0 && (
-            <fieldset className="grid gap-1">
+            <fieldset className="grid min-w-0 grid-cols-1 gap-1">
               <legend className="mb-1 text-xs font-medium text-muted-foreground">{t('In the bar')}</legend>
               {pinnedEntries.map((entry, i) => (
                 <ActionRow key={entry.id} entry={entry} checked onToggle={() => toggle(entry.id)} onMove={{
@@ -73,7 +73,7 @@ export function ActionBarDialog({ kind, open, onOpenChange, groups, pinned, onCh
           {groups.map(group => {
             const rest = group.entries.filter(entry => !pinned.includes(entry.id))
             return rest.length > 0 && (
-              <fieldset key={group.name} className="grid gap-1">
+              <fieldset key={group.name} className="grid min-w-0 grid-cols-1 gap-1">
                 <legend className="mb-1 text-xs font-medium text-muted-foreground">{t(group.name)}</legend>
                 {rest.map(entry => <ActionRow key={entry.id} entry={entry} checked={false} onToggle={() => toggle(entry.id)} />)}
               </fieldset>

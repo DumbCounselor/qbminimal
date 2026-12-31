@@ -46,3 +46,11 @@ it('lists the plugins by name, as qBittorrent has them in no order', async () =>
   await screen.findByRole('checkbox', { name: 'Enable Zoo' })
   expect(screen.getAllByRole('checkbox', { name: /^Enable / }).map(box => box.getAttribute('aria-label'))).toEqual(['Enable archive', 'Enable Movies', 'Enable Zoo'])
 })
+
+it('gives the link a line of its own where the button leaves it no room', async () => {
+  vi.spyOn(qbitClient, 'searchPlugins').mockResolvedValue([])
+  render(<QueryClientProvider client={new QueryClient()}><SearchPluginsDialog open onOpenChange={() => {}} /></QueryClientProvider>)
+  const field = await screen.findByLabelText('Install from a link to a plugin\'s .py file')
+  expect(field.parentElement).toHaveClass('basis-32')
+  expect(field.parentElement!.parentElement).toHaveClass('flex-wrap')
+})

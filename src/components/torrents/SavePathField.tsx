@@ -17,7 +17,8 @@ export function Field({ label, htmlFor, aside, children }: { label: string; html
         <Label htmlFor={htmlFor} className="text-xs text-muted-foreground">{label}</Label>
         {aside}
       </div>
-      <div className="space-y-1">{children}</div>
+      {/* Not space-y: an invisible list of suggestions after a field would leave room below it too. */}
+      <div className="flex flex-col gap-1">{children}</div>
     </div>
   )
 }
