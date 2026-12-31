@@ -460,7 +460,7 @@
   "Peer added": "Пиърът е добавен",
   "Peer banned": "Пиърът е блокиран",
   "The Logs page may say why.": "Страницата с дневници може да обясни защо.",
-  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "За да видите държавата на всеки пиър, включете „Определяне на държавите на пиърите“ в Настройки, Разширени.",
+  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "За да видите държавата на всеки пиър, включете „Намиране държавата на пиърите“ в Настройки, Разширени.",
   "Unknown client": "Непознат клиент",
   "1 piece isn't available from connected peers": "1 част не е налична от свързаните пиъри",
   "Couldn't load this torrent's pieces.": "Частите на този торент не можаха да се заредят.",
@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "Торентите се изтриват; файловете остават на диска.",
   "Torrents are deleted; files are deleted.": "Торентите се изтриват; файловете се изтриват.",
   "Torrents are deleted later; files stay on disk.": "Торентите се изтриват по-късно; файловете остават на диска.",
-  "Torrents are deleted later; files are deleted.": "Торентите се изтриват по-късно; файловете се изтриват."
+  "Torrents are deleted later; files are deleted.": "Торентите се изтриват по-късно; файловете се изтриват.",
+  "About this torrent": "За този торент"
 }

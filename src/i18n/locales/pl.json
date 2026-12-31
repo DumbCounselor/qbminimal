@@ -1165,7 +1165,7 @@
   "Menu bar": "Pasek menu",
   "The speed graph fills in while the details stay open.": "Wykres prędkości wypełnia się, dopóki szczegóły pozostają otwarte.",
   "{selected}/{total} selected": "Zaznaczono {selected}/{total}",
-  "{value} will be banned from every torrent, not only this one. You can undo this under Settings > Connection > Banned peers.": "{value} zostanie zablokowany dla wszystkich torrentów, nie tylko tego. Możesz to cofnąć w Ustawienia > Połączenie > Zablokowani peerzy.",
+  "{value} will be banned from every torrent, not only this one. You can undo this under Settings > Connection > Banned peers.": "{value} zostanie zablokowany dla wszystkich torrentów, nie tylko tego. Możesz to cofnąć w Ustawienia > Połączenie > Zablokowane peery.",
   "Add peers": "Dodaj peery",
   "Priority of {name}": "Priorytet pliku {name}",
   "Mixed": "Mieszane",
@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "Torrenty zostaną usunięte; pliki pozostaną na dysku.",
   "Torrents are deleted; files are deleted.": "Torrenty zostaną usunięte; pliki zostaną usunięte.",
   "Torrents are deleted later; files stay on disk.": "Torrenty zostaną usunięte później; pliki pozostaną na dysku.",
-  "Torrents are deleted later; files are deleted.": "Torrenty zostaną usunięte później; pliki zostaną usunięte."
+  "Torrents are deleted later; files are deleted.": "Torrenty zostaną usunięte później; pliki zostaną usunięte.",
+  "About this torrent": "O tym torrencie"
 }

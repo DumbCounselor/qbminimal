@@ -17,7 +17,7 @@ import { useRemembered } from '@/hooks/useRemembered'
 import { hidePasskeys } from '@/lib/passkeys'
 import { ariaSort, nextSort, SortTitle, titleWidth } from './DetailsSort'
 import { cn } from '@/lib/utils'
-import { AddButtonLabel, WebSeedsSection } from './WebSeedsSection'
+import { WebSeedsSection } from './WebSeedsSection'
 import { toast } from '@/hooks/use-toast'
 import { qbitClient } from '@/lib/api'
 import { compareText, foldCase } from '@/lib/collate'
@@ -287,7 +287,7 @@ export function TrackersTab({ hash }: { hash: string }) {
           )}
       </section>
 
-      <AddLinesForm id="new-trackers" label={t('Add trackers, one URL per line')} placeholder={t('udp://tracker.example.com:6969/announce')} value={newUrls} onChange={setNewUrls} onSubmit={add} pending={action.isPending} button={<AddButtonLabel />} className="border-t px-2 pt-3" />
+      <AddLinesForm id="new-trackers" label={t('Add trackers, one URL per line')} placeholder={t('udp://tracker.example.com:6969/announce')} value={newUrls} onChange={setNewUrls} onSubmit={add} pending={action.isPending} button={t('Add trackers')} widthOf={t('Add web seeds')} className="border-t px-2 pt-3" />
 
       <WebSeedsSection hash={hash} />
     </div>

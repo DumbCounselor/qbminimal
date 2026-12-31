@@ -167,7 +167,7 @@
   "RSS": "RSS",
   "Refresh all feeds": "รีเฟรชฟีดทั้งหมด",
   "Refreshing all feeds": "กำลังรีเฟรชฟีดทั้งหมด",
-  "Torrent added": "เพิ่มไฟล์ทอเร้นต์แล้ว",
+  "Torrent added": "เพิ่มไฟล์ทอร์เรนต์แล้ว",
   "Couldn't check this rule. Save it first if it's new.": "ตรวจสอบกฎนี้ไม่ได้ ถ้าเป็นกฎใหม่ให้บันทึกก่อน",
   "Failed to rename rule": "เปลี่ยนชื่อกฎไม่สำเร็จ",
   "Matches for {name}": "ที่ตรงกับ {name}",
@@ -602,7 +602,7 @@
   "Source (some private trackers ask for this)": "แหล่งที่มา (แทรกเกอร์ส่วนตัวบางแห่งต้องการ)",
   "This needs qBittorrent 5.0 or newer.": "ต้องใช้ qBittorrent 5.0 ขึ้นไป",
   "Torrent creation needs qBittorrent 5.0 or newer.": "การสร้างทอร์เรนต์ต้องใช้ qBittorrent 5.0 ขึ้นไป",
-  "Torrent format": "ประเภททอเร้นต์",
+  "Torrent format": "ประเภททอร์เรนต์",
   "Trackers, one per line (a blank line starts a new tier)": "แทรกเกอร์ หนึ่งรายการต่อบรรทัด (บรรทัดว่างเริ่มระดับใหม่)",
   "Waiting": "กำลังรอ",
   "Web seeds, one per line": "เว็บซีด หนึ่งรายการต่อบรรทัด",
@@ -632,7 +632,7 @@
   "Created by": "สร้างโดย",
   "Created on": "สร้างเมื่อ",
   "Downloaded": "ดาวน์โหลด",
-  "Export .torrent": "ส่งออกทอเร้นต์",
+  "Export .torrent": "ส่งออกทอร์เรนต์",
   "Hash": "แฮช",
   "Hash (v2)": "แฮช (v2)",
   "Hash copied": "คัดลอกแฮชแล้ว",
@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "ลบทอร์เรนต์ แต่ไฟล์ยังอยู่ในดิสก์",
   "Torrents are deleted; files are deleted.": "ลบทอร์เรนต์ และลบไฟล์ด้วย",
   "Torrents are deleted later; files stay on disk.": "ลบทอร์เรนต์ภายหลัง แต่ไฟล์ยังอยู่ในดิสก์",
-  "Torrents are deleted later; files are deleted.": "ลบทอร์เรนต์ภายหลัง และลบไฟล์ด้วย"
+  "Torrents are deleted later; files are deleted.": "ลบทอร์เรนต์ภายหลัง และลบไฟล์ด้วย",
+  "About this torrent": "เกี่ยวกับทอร์เรนต์นี้"
 }

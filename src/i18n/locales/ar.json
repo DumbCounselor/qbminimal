@@ -460,7 +460,7 @@
   "Peer added": "تمت إضافة القرين",
   "Peer banned": "تم حظر القرين",
   "The Logs page may say why.": "قد تذكر صفحة السجل السبب.",
-  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "لرؤية بلد كل قرين، فعّل خيار تحديد بلدان القرناء في الإعدادات، متقدم.",
+  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "لرؤية بلد كل قرين، فعّل خيار اظهار أعلام الدول للقرناء في الإعدادات، متقدم.",
   "Unknown client": "عميل غير معروف",
   "1 piece isn't available from connected peers": "قطعة واحدة غير متاحة لدى القرناء المتصلين",
   "Couldn't load this torrent's pieces.": "تعذر تحميل قطع هذا التورنت.",
@@ -1039,7 +1039,7 @@
   "Use DHT to find more peers": "استخدام DHT للعثور على قرناء أكثر",
   "Use HTTPS": "استخدام HTTPS",
   "Use I2P": "استخدام I2P",
-  "Use UPnP / NAT-PMP port forwarding from my router": "استخدام UPnP / NAT-PMP  لفتح المنافذ تلقائيا",
+  "Use UPnP / NAT-PMP port forwarding from my router": "استخدام UPnP / NAT-PMP لفتح المنافذ تلقائيا",
   "Use a secure connection (SSL)": "استخدام اتصال آمن (SSL)",
   "Use an IP filter file": "استخدام ملف مرشح IP",
   "Use an alternative Web UI": "استخدام واجهة Web UI بديلة",
@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "تُحذف التورنتات؛ وتبقى الملفات على القرص.",
   "Torrents are deleted; files are deleted.": "تُحذف التورنتات؛ وتُحذف الملفات.",
   "Torrents are deleted later; files stay on disk.": "تُحذف التورنتات لاحقًا؛ وتبقى الملفات على القرص.",
-  "Torrents are deleted later; files are deleted.": "تُحذف التورنتات لاحقًا؛ وتُحذف الملفات."
+  "Torrents are deleted later; files are deleted.": "تُحذف التورنتات لاحقًا؛ وتُحذف الملفات.",
+  "About this torrent": "عن هذا التورنت"
 }

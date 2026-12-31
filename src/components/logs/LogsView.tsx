@@ -232,7 +232,7 @@ function LogFilter({ shown, onShownChange, counts, peerCount, hidden, onHiddenCh
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="min-w-0 max-w-48 shrink gap-1.5 rounded-md px-2.5 has-[>svg]:px-3" aria-label={`${t('Levels')}: ${label}`}>
+        <Button variant="outline" className="min-w-0 max-w-64 shrink gap-1.5 rounded-md px-2.5 has-[>svg]:px-3" aria-label={`${t('Levels')}: ${label}`}>
           <ListFilter className="size-4" />
           <span className="truncate">{label}</span>
           {hidden.length > 0 && <span className="shrink-0 text-muted-foreground max-sm:hidden">· {t('{count} hidden', { count: hidden.length })}</span>}
@@ -371,9 +371,9 @@ export function LogsView() {
       {/* It ends where the torrent table does on phones (see FILL_BOTTOM). */}
       <Card className={FILL_BOTTOM}>
         <CardContent className="space-y-3">
-          <div className="flex flex-wrap items-center gap-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {/* With a long label or larger text the filter goes below the search, rather than being cut to nothing. */}
-            <SearchInput className="me-1 min-w-32 flex-1" aria-label={t('Filter log messages')} placeholder={t('Search')} title={withKeys(t('Search'), 'S')} data-key="s" value={search} onValueChange={setSearch} />
+            <SearchInput className="min-w-32 flex-1" aria-label={t('Filter log messages')} placeholder={t('Search')} title={withKeys(t('Search'), 'S')} data-key="s" value={search} onValueChange={setSearch} />
             <div className="ms-auto flex max-w-full min-w-0 items-center gap-1">
             <LogFilter shown={shown} onShownChange={setShown} counts={counts} peerCount={peers.data?.length} hidden={hidden} onHiddenChange={changeHidden} />
             <DropdownMenu>

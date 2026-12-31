@@ -15,4 +15,19 @@ describe.each(Object.entries(catalogs))('%s', (path, catalog) => {
     expect(catalog.Stalled).not.toBe(catalog.Stopped)
     expect(catalog['Not working']).not.toBe(catalog.Stopped)
   })
+
+  // A text that sends someone to a setting under another name than the one it has there is no help.
+  it('names the settings a text points to as Settings does', () => {
+    const wrong = Object.entries(catalog).flatMap(([english, text]) => {
+      const path = /Settings(?: > |, )(\w[\w ]*?)(?: > (\w[\w ]*?))?(?=[.;:)]|$)/.exec(english)
+      const names = [...(path ? ['Settings', path[1], path[2]] : []), /turn on (Resolve peer countries)/.exec(english)?.[1]]
+      return names.filter(name => name && catalog[name] && !text.toLowerCase().includes(catalog[name].toLowerCase())).map(name => `${name}: ${text}`)
+    })
+    expect(wrong).toEqual([])
+  })
+
+  it('has no doubled spaces, and in French none that lets a sign start a line', () => {
+    const loose = path.endsWith('/fr.json') ? / {2}|« | [;:?!»](?:\s|$)/ : / {2}/
+    expect(Object.values(catalog).filter(text => loose.test(text))).toEqual([])
+  })
 })

@@ -35,8 +35,9 @@ const LINKED_SCROLL = typeof CSS !== 'undefined' && typeof CSS.supports === 'fun
 // The checkbox stays in view while the other columns scroll sideways. Its background has to be
 // solid, so it mixes the row's hover tint into the card color. Neither fades: the highlight follows
 // the pointer at once, on the whole row together.
-// Columns of words, which follow the language's direction; all others are numbers or paths.
-const WORD_COLUMNS: ReadonlySet<ColumnId> = new Set(['name', 'state', 'state_icon', 'category', 'tags'])
+// Columns that follow the language's direction: words, and the progress bar, as on the cards and in
+// the file list. All others are numbers or paths.
+const WORD_COLUMNS: ReadonlySet<ColumnId> = new Set(['name', 'progress', 'state', 'state_icon', 'category', 'tags'])
 
 // The two columns headed by an icon, centered under it.
 const CENTERED_COLUMNS: ReadonlySet<ColumnId> = new Set(['priority', 'state_icon'])

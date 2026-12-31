@@ -460,7 +460,7 @@
   "Peer added": "Jämlike tillagd",
   "Peer banned": "Jämliken bannlystes",
   "The Logs page may say why.": "Sidan Loggar kan förklara varför.",
-  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "Om du vill se varje jämlikes land, slå på Slå upp jämlikars länder i Inställningar, Avancerat.",
+  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "Om du vill se varje jämlikes land, slå på Slå upp jämlikarnas länder i Inställningar, Avancerat.",
   "Unknown client": "Okänd klient",
   "1 piece isn't available from connected peers": "1 del är inte tillgänglig från anslutna jämlikar",
   "Couldn't load this torrent's pieces.": "Kunde inte läsa in torrentens delar.",
@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "Torrenterna tas bort; filerna finns kvar på disken.",
   "Torrents are deleted; files are deleted.": "Torrenterna tas bort; filerna tas bort.",
   "Torrents are deleted later; files stay on disk.": "Torrenterna tas bort senare; filerna finns kvar på disken.",
-  "Torrents are deleted later; files are deleted.": "Torrenterna tas bort senare; filerna tas bort."
+  "Torrents are deleted later; files are deleted.": "Torrenterna tas bort senare; filerna tas bort.",
+  "About this torrent": "Om den här torrenten"
 }

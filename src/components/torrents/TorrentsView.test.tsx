@@ -55,6 +55,12 @@ describe('the torrent list', () => {
     api.reannounceTorrents.mockClear()
   })
 
+  it('lets the progress bar fill with the language, as on the cards, and keeps numbers left to right', async () => {
+    await renderView()
+    expect(within(row('bravo')).getByText('100%').closest('td')!.querySelector('[dir]')).toBeNull()
+    expect(within(row('bravo')).getAllByText(/^[\d.]+ [KMG]?i?B$/)[0].closest('[dir]')).toHaveAttribute('dir', 'ltr')
+  })
+
   it('is one stop for Tab with its tick box, not one for every row', async () => {
     await renderView()
     await userEvent.click(row('bravo'))

@@ -100,7 +100,7 @@ export function TorrentInfoTab({ torrent: x }: { torrent: Torrent }) {
       {x.error && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{x.error}</p>}
 
       <section>
-        <DetailsHeading>{t('About')}</DetailsHeading>
+        <DetailsHeading>{t('About this torrent')}</DetailsHeading>
         <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
           <Identity label={t('Name')} value={x.name} wide />
           <Identity label={t('Size')} value={formatBytes(x.size)} />

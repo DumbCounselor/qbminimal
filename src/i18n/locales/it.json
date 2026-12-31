@@ -219,10 +219,10 @@
   "Stop search": "Ferma ricerca",
   "qBittorrent downloads it with your default settings.": "qBittorrent lo scarica con le tue impostazioni predefinite.",
   "Asked the browser": "Richiesta inviata al browser",
-  "Confirm in the browser if it asks. Magnet links then open the Add page here.": "Conferma nel browser se te lo chiede. I collegamenti magnet apriranno poi qui la pagina Aggiungere.",
+  "Confirm in the browser if it asks. Magnet links then open the Add page here.": "Conferma nel browser se te lo chiede. I collegamenti magnet apriranno poi qui la pagina Aggiungi.",
   "Finished downloads": "Download completati",
   "Magnet links": "Collegamenti magnet",
-  "Magnet links you click on other websites open here, on the Add page.": "I collegamenti magnet su cui clicchi in altri siti si aprono qui, nella pagina Aggiungere.",
+  "Magnet links you click on other websites open here, on the Add page.": "I collegamenti magnet su cui clicchi in altri siti si aprono qui, nella pagina Aggiungi.",
   "Open them here": "Aprirli qui",
   "This browser can't show notifications, so finished downloads show on this page while it is open.": "Questo browser non può mostrare notifiche, quindi i download completati compaiono in questa pagina finché è aperta.",
   "Shown on this page only": "Mostrato solo in questa pagina",
@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "I torrent vengono eliminati; i file restano sul disco.",
   "Torrents are deleted; files are deleted.": "I torrent vengono eliminati; i file vengono eliminati.",
   "Torrents are deleted later; files stay on disk.": "I torrent vengono eliminati più tardi; i file restano sul disco.",
-  "Torrents are deleted later; files are deleted.": "I torrent vengono eliminati più tardi; i file vengono eliminati."
+  "Torrents are deleted later; files are deleted.": "I torrent vengono eliminati più tardi; i file vengono eliminati.",
+  "About this torrent": "Informazioni sul torrent"
 }

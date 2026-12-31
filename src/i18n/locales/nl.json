@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "Torrents worden verwijderd; bestanden blijven op de schijf.",
   "Torrents are deleted; files are deleted.": "Torrents worden verwijderd; bestanden worden verwijderd.",
   "Torrents are deleted later; files stay on disk.": "Torrents worden later verwijderd; bestanden blijven op de schijf.",
-  "Torrents are deleted later; files are deleted.": "Torrents worden later verwijderd; bestanden worden verwijderd."
+  "Torrents are deleted later; files are deleted.": "Torrents worden later verwijderd; bestanden worden verwijderd.",
+  "About this torrent": "Over deze torrent"
 }

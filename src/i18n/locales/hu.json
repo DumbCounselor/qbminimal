@@ -460,7 +460,7 @@
   "Peer added": "Partner hozzáadva",
   "Peer banned": "Partner letiltva",
   "The Logs page may say why.": "A Naplók oldal megmondhatja az okát.",
-  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "A partnerek országának megjelenítéséhez kapcsold be a Partnerországok feloldása opciót a Beállítások, Speciális részben.",
+  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "A partnerek országának megjelenítéséhez kapcsold be a Partnerek országának megjelenítése opciót a Beállítások, Haladó részben.",
   "Unknown client": "Ismeretlen kliens",
   "1 piece isn't available from connected peers": "1 darab nem érhető el a csatlakozott partnerektől",
   "Couldn't load this torrent's pieces.": "A torrent darabjai nem tölthetők be.",
@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "A torrentek törlődnek, a fájlok a lemezen maradnak.",
   "Torrents are deleted; files are deleted.": "A torrentek törlődnek, a fájlok is törlődnek.",
   "Torrents are deleted later; files stay on disk.": "A torrentek később törlődnek, a fájlok a lemezen maradnak.",
-  "Torrents are deleted later; files are deleted.": "A torrentek később törlődnek, a fájlok is törlődnek."
+  "Torrents are deleted later; files are deleted.": "A torrentek később törlődnek, a fájlok is törlődnek.",
+  "About this torrent": "A torrentről"
 }

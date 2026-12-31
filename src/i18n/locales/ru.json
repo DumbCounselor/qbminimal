@@ -460,7 +460,7 @@
   "Peer added": "Пир добавлен",
   "Peer banned": "Пир заблокирован",
   "The Logs page may say why.": "Причина может быть указана на странице Журнал.",
-  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "Чтобы видеть страну каждого пира, включите Определять страны пиров в разделе Настройки, Дополнительно.",
+  "To see each peer's country, turn on Resolve peer countries in Settings, Advanced.": "Чтобы видеть страну каждого пира, включите Определять страны пиров в разделе Настройки, Расширенные.",
   "Unknown client": "Неизвестный клиент",
   "1 piece isn't available from connected peers": "1 часть недоступна у подключённых пиров",
   "Couldn't load this torrent's pieces.": "Не удалось загрузить части этого торрента.",
@@ -1572,5 +1572,6 @@
   "Torrents are deleted; files stay on disk.": "Торренты удаляются, файлы остаются на диске.",
   "Torrents are deleted; files are deleted.": "Торренты удаляются, файлы удаляются.",
   "Torrents are deleted later; files stay on disk.": "Торренты удаляются позже, файлы остаются на диске.",
-  "Torrents are deleted later; files are deleted.": "Торренты удаляются позже, файлы удаляются."
+  "Torrents are deleted later; files are deleted.": "Торренты удаляются позже, файлы удаляются.",
+  "About this torrent": "Об этом торренте"
 }

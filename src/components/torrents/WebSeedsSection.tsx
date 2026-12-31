@@ -9,7 +9,6 @@ import { disguiseUrl, useIncognito } from '@/lib/incognito'
 import { useApiFeature, useTorrentAction, useWebSeeds } from '@/hooks/useApi'
 import { toast } from '@/hooks/use-toast'
 import { qbitClient } from '@/lib/api'
-import { cn } from '@/lib/utils'
 import { DetailsHeading } from './DetailsHeading'
 import { t } from '@/i18n'
 
@@ -68,18 +67,6 @@ function WebSeedRow({ hash, url, canEdit }: { hash: string; url: string; canEdit
   )
 }
 
-// The add buttons for trackers and web seeds are both as wide as the longer of their labels, so
-// the boxes beside them are the same width too.
-export function AddButtonLabel({ webSeeds }: { webSeeds?: boolean }) {
-  const labels = [t('Add trackers'), t('Add web seeds')]
-  const shown = webSeeds ? 1 : 0
-  return (
-    <span className="grid">
-      {labels.map((label, i) => <span key={label} className={cn('col-start-1 row-start-1', i !== shown && 'invisible')}>{label}</span>)}
-    </span>
-  )
-}
-
 // Web seeds are HTTP servers that hold the same files as the torrent.
 export function WebSeedsSection({ hash }: { hash: string }) {
   // qBittorrent before 5.1 only lists them.
@@ -108,7 +95,7 @@ export function WebSeedsSection({ hash }: { hash: string }) {
             {seeds.map(seed => <WebSeedRow key={seed.url} canEdit={canEdit} hash={hash} url={seed.url} />)}
           </ul>
         )}
-      <AddLinesForm id="new-web-seeds" label={t('Add web seeds, one URL per line')} placeholder={t('https://files.example.com/path/')} value={newUrls} onChange={setNewUrls} onSubmit={add} pending={action.isPending} disabled={!canEdit} button={<AddButtonLabel webSeeds />} className="pt-2" />
+      <AddLinesForm id="new-web-seeds" label={t('Add web seeds, one URL per line')} placeholder={t('https://files.example.com/path/')} value={newUrls} onChange={setNewUrls} onSubmit={add} pending={action.isPending} disabled={!canEdit} button={t('Add web seeds')} widthOf={t('Add trackers')} className="pt-2" />
     </section>
   )
 }
