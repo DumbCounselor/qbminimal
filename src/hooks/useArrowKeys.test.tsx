@@ -49,3 +49,22 @@ it('goes through fields, past what is greyed out and a menu button, and leaves a
   expect(press('ArrowDown')).toBe(port)
   vi.restoreAllMocks()
 })
+
+it('leaves a drop-down with the arrows, also after choosing there, and opens its list with Enter', () => {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    return new DOMRect(0, [...document.querySelectorAll('select, input')].indexOf(this) * 40, 100, 30)
+  })
+  const Filter = () => { useArrowKeys(); return <main><select aria-label="Column"><option>Name</option><option>Size</option></select><input aria-label="Text" /></main> }
+  render(<Filter />)
+  const column = screen.getByLabelText<HTMLSelectElement>('Column')
+  column.showPicker = vi.fn()
+  column.focus()
+  fireEvent.keyDown(column, { key: 'Enter' })
+  expect(column.showPicker).toHaveBeenCalled()
+  fireEvent.change(column, { target: { value: 'Size' } })
+  // With nothing above, it stays, and what's chosen too.
+  expect(fireEvent.keyDown(column, { key: 'ArrowUp' })).toBe(false)
+  fireEvent.keyDown(column, { key: 'ArrowDown' })
+  expect(document.activeElement).toBe(screen.getByLabelText('Text'))
+  vi.restoreAllMocks()
+})

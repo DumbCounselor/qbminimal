@@ -10,7 +10,8 @@ const settle = () => act(() => new Promise(resolve => setTimeout(resolve, 60)))
 describe('repeated confirmations', () => {
   afterEach(async () => {
     toast.dismiss()
-    await waitFor(() => expect(texts()).toEqual([]))
+    // Until they're really gone: a timer left over would run after the test's page is.
+    await waitFor(() => expect(document.querySelector('[data-sonner-toast]')).toBeNull())
   })
 
   it('counts torrents added one after the other in one notification', async () => {

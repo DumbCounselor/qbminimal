@@ -5,9 +5,13 @@ import { CONTROLS, isShown, startOf } from './usePaneKeys'
 type Side = 'up' | 'down' | 'left' | 'right'
 const SIDES: Record<string, Side> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
 
-// Fields whose arrows do something themselves: choose, count or move through a date.
-const OWN_ARROWS = 'select, input[type="number"], input[type="date"], input[type="range"], input[list], textarea'
+// Fields whose arrows do something themselves: count, move through a date or through suggestions.
+const OWN_ARROWS = 'input[type="number"], input[type="date"], input[type="range"], input[list], textarea'
 const MENU_BUTTON = ':is(button[aria-haspopup="menu"], button[role="combobox"]):not([aria-expanded="true"])'
+
+// Whether a drop-down shows its list, which has the arrows then. Older browsers can't tell, and keep the
+// keys for the list themselves.
+const isOpen = (element: Element) => { try { return element.matches(':open') } catch { return false } }
 
 const isScroller = (element: Element) => element.scrollHeight > element.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(element).overflowY)
 function scrollerOf(element: Element): HTMLElement | null {
@@ -90,10 +94,20 @@ function pageStart() {
   return startOf(pane) ?? [...page.querySelectorAll<HTMLElement>(CONTROLS)].find(element => element.tabIndex >= 0 && isShown(element))
 }
 
+const LAYERS = '[role="dialog"]:not([data-keeps-swipes]), [role="menu"]'
+const currentRow = () => document.querySelector<HTMLElement>('main [data-hash][tabindex="0"]')
+
+// Opens what a right-click there does, for the keyboard.
+function openMenuOf(target: HTMLElement) {
+  delete document.documentElement.dataset.pointer
+  const box = target.getBoundingClientRect()
+  return !target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: box.left + Math.min(24, box.width / 2), clientY: box.top + box.height / 2 }))
+}
+
 // The arrows go through everything on a page and in a dialog: fields, buttons, rows. A list or tabs
 // with arrow keys of their own take them first. In a text they move the cursor, and leave it at its end or
-// start. A field reached this way is left with the next arrow too, so passing a number or a choice never
-// changes it; after any other key its own arrows work.
+// start. A field reached this way is left with the next arrow too, so passing a number never changes it;
+// after any other key its own arrows work. A drop-down opens with Enter or Space, and its arrows always go on.
 // Ctrl+Enter opens what a right-click there does, on every system. Shift+F10 does so too: Windows and
 // Linux browsers do that themselves.
 export function useArrowKeys() {
@@ -120,19 +134,18 @@ export function useArrowKeys() {
     // Space open it.
     const onFirst = (event: KeyboardEvent) => {
       if (!(event.key in SIDES)) passing = null
-      const target = event.target as HTMLElement
+      // With nothing focused, as after a click beside the list, it's the list's current row.
+      const target = event.target === document.body && !document.querySelector(LAYERS) ? currentRow() ?? document.body : event.target as HTMLElement
       // Here too, as Enter on a row opens its details.
       if (((isMac && event.key === 'F10' && event.shiftKey) || (event.key === 'Enter' && event.ctrlKey && !event.altKey && !event.metaKey)) && !target.closest?.('input, textarea, select, form, [role="menu"]') && target !== document.body) {
-        const box = target.getBoundingClientRect()
-        const asked = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: box.left + Math.min(24, box.width / 2), clientY: box.top + box.height / 2 })
         // Where nothing opens, the key does what it does anyway.
-        if (target.dispatchEvent(asked)) return
+        if (!openMenuOf(target)) return
         event.preventDefault()
         event.stopPropagation()
         return
       }
       const side = arrowOf(event)
-      if (!side || !target.matches?.(MENU_BUTTON)) return
+      if (!side || event.target !== target || !target.matches?.(MENU_BUTTON)) return
       go(event, side)
       event.preventDefault()
       event.stopPropagation()
@@ -141,6 +154,16 @@ export function useArrowKeys() {
       if (event.defaultPrevented) return
       const target = event.target as HTMLElement
       const side = arrowOf(event)
+      if (target instanceof HTMLSelectElement) {
+        if (isOpen(target)) return
+        if (event.key === 'Enter' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && 'showPicker' in target) {
+          event.preventDefault()
+          target.showPicker()
+          return
+        }
+        // Also with nowhere to go, or the arrow would choose the next value.
+        if (side) event.preventDefault()
+      }
       if (!side || target.closest?.('[data-hash], [role="separator"], [role="slider"], [contenteditable="true"]')) return
       if (target.matches?.('[role="tabpanel"]')) {
         if (side !== 'up' || (isScroller(target) ? target : scrollerOf(target))?.scrollTop) return
@@ -155,14 +178,30 @@ export function useArrowKeys() {
       }
       go(event, side)
     }
-    const onPointer = () => { passing = null }
+    let pressed = false
+    const onPointer = () => { passing = null; pressed = true }
+    const onRelease = () => { setTimeout(() => { pressed = false }) }
+    // Shift+F10 or the menu key: the browser asks for the menu itself, and not every one tells of the key.
+    const onMenu = (event: MouseEvent) => {
+      if (!event.isTrusted || pressed) return
+      delete document.documentElement.dataset.pointer
+      if (event.target !== document.body && event.target !== document.documentElement) return
+      const row = document.querySelector(LAYERS) ? null : currentRow()
+      if (row && openMenuOf(row)) event.preventDefault()
+    }
     window.addEventListener('keydown', onFirst, { capture: true })
     window.addEventListener('keydown', onKey)
     window.addEventListener('pointerdown', onPointer, { capture: true })
+    window.addEventListener('pointerup', onRelease, { capture: true })
+    window.addEventListener('pointercancel', onRelease, { capture: true })
+    window.addEventListener('contextmenu', onMenu, { capture: true })
     return () => {
       window.removeEventListener('keydown', onFirst, { capture: true })
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('pointerdown', onPointer, { capture: true })
+      window.removeEventListener('pointerup', onRelease, { capture: true })
+      window.removeEventListener('pointercancel', onRelease, { capture: true })
+      window.removeEventListener('contextmenu', onMenu, { capture: true })
     }
   }, [])
 }

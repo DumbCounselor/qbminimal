@@ -52,8 +52,16 @@ function lettersOf(menu: Element) {
   // A name without a letter of its own, as in Chinese, still takes the action's key.
   return items.flatMap(({ item, text }, i) => {
     const letter = places[i] < 0 ? keys[i]?.toLowerCase() : foldCase(text.data[places[i]])
-    return letter ? [{ item, text, at: places[i], letter }] : []
+    return letter ? [{ item, text, at: places[i], letter, key: keys[i]?.toLowerCase() }] : []
   })
+}
+
+// The item a key picks: by the letter typed; from a keyboard of another script, or where Option types a
+// sign, by the Latin letter on that key; and by the action's own key.
+export function pickedBy<T extends { letter: string; key?: string }>(items: T[], { key, code }: { key: string; code: string }): T | undefined {
+  const typed = key.length === 1 ? foldCase(key) : ''
+  const latin = /^[a-z]$/.test(typed) ? typed : /^Key([A-Z])$/.exec(code)?.[1].toLowerCase()
+  return items.find(({ letter }) => letter === typed) ?? items.find(({ letter }) => letter === latin) ?? items.find(({ key: own }) => own !== undefined && own === latin)
 }
 
 const menuOf = (target: EventTarget | null) => (target instanceof Element ? target.closest('[role="menu"]') : null)
@@ -74,11 +82,24 @@ export function startMnemonics() {
   }
   // An open menu's focus goes along with what's picked in it, into a submenu too.
   if (highlights) addEventListener('focusin', event => underline(menuOf(event.target)))
+  // Alt alone shows the letters in a menu opened with the mouse too, and doesn't go to the browser's own menu.
+  const onAlt = (event: KeyboardEvent) => {
+    const menu = event.key === 'Alt' && !event.ctrlKey && !event.metaKey ? menuOf(event.target) : null
+    if (!menu) return
+    event.preventDefault()
+    delete document.documentElement.dataset.pointer
+    underline(menu)
+  }
+  addEventListener('keydown', onAlt, { capture: true })
+  addEventListener('keyup', onAlt, { capture: true })
+  // A letter alone or with Alt, as menus of other programs take it.
   addEventListener('keydown', event => {
     const menu = menuOf(event.target)
-    if (!menu || event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1 || event.key === ' ') return
-    const typed = foldCase(event.key)
-    const found = lettersOf(menu).find(({ letter }) => letter === typed)
+    const letter = event.altKey ? event.code.startsWith('Key') || event.key.length === 1 : event.key.length === 1
+    if (!menu || event.ctrlKey || event.metaKey || !letter || event.key === ' ') return
+    const found = pickedBy(lettersOf(menu), event)
+    // Alt and a letter opens the browser's own menu, or goes to its address.
+    if (!found && event.altKey) event.preventDefault()
     if (!found) return
     // Before Radix, which would only go to the next name with that letter.
     event.preventDefault()
