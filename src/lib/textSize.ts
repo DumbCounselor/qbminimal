@@ -18,14 +18,18 @@ export function chosenTextSize(): TextSize {
   return TEXT_SIZES.find(size => size.value === stored)?.value ?? 'default'
 }
 
-// How much the chosen size enlarges the layout, for widths kept in pixels.
+let measured: number | undefined
+
+// How much larger than usual the layout is, for widths kept in pixels: by the chosen size and by the
+// browser's own. Measured once for each size, as asking makes the browser work out its styles.
 export function textScale() {
-  return TEXT_SIZES.find(s => s.value === chosenTextSize())?.scale ?? 1
+  return measured ??= (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16
 }
 
 export function applyTextSize(size: TextSize = chosenTextSize()) {
   const scale = TEXT_SIZES.find(s => s.value === size)?.scale ?? 1
   document.documentElement.style.fontSize = scale === 1 ? '' : `${scale * 100}%`
+  measured = undefined
   // index.css shrinks the title on narrow phones when the text around it is larger.
   if (size === 'default') delete document.documentElement.dataset.textSize
   else document.documentElement.dataset.textSize = size

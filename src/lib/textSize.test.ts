@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
-import { applyTextSize, chosenTextSize, setTextSize } from './textSize'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { applyTextSize, chosenTextSize, setTextSize, textScale } from './textSize'
 
 describe('text size', () => {
   afterEach(() => setTextSize('default'))
@@ -20,5 +20,13 @@ describe('text size', () => {
   it('ignores an unknown stored value', () => {
     localStorage.setItem('qbminimal.textSize', 'huge')
     expect(chosenTextSize()).toBe('default')
+  })
+
+  it('counts a larger size set in the browser too, for the columns', () => {
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({ fontSize: '24px' } as CSSStyleDeclaration)
+    applyTextSize()
+    expect(textScale()).toBe(1.5)
+    vi.restoreAllMocks()
+    expect(textScale()).toBe(1.5)
   })
 })
