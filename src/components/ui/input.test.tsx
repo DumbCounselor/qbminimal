@@ -73,6 +73,23 @@ describe('a field that needs an entry', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  // Chrome and Edge do since late 2026.
+  it('drops the note where scrolling into view returns a promise', () => {
+    const own = HTMLElement.prototype.scrollIntoView
+    HTMLElement.prototype.scrollIntoView = vi.fn(() => Promise.resolve()) as unknown as typeof own
+    try {
+      render(<form><Input aria-label="Name" required /></form>)
+      fireEvent.invalid(screen.getByLabelText('Name'))
+      expect(screen.getByRole('alert')).toBeInTheDocument()
+      fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'a' } })
+      expect(screen.queryByRole('alert')).toBeNull()
+      // A crash would take the note away too, along with everything else.
+      expect(screen.getByLabelText('Name')).toBeInTheDocument()
+    } finally {
+      HTMLElement.prototype.scrollIntoView = own
+    }
+  })
+
   it('drops a note lying over other things when the field loses focus', () => {
     render(<form style={{ display: 'flex' }}><Controlled required /></form>)
     const field = screen.getByRole('textbox', { name: 'Field' })

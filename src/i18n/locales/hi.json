@@ -1166,7 +1166,7 @@
   "The speed graph fills in while the details stay open.": "जब तक विवरण खुला रहता है, गति का ग्राफ़ भरता रहता है।",
   "{selected}/{total} selected": "{selected}/{total} चयनित",
   "{value} will be banned from every torrent, not only this one. You can undo this under Settings > Connection > Banned peers.": "{value} सभी टोरेंट से प्रतिबंधित हो जाएगा, केवल इससे नहीं। आप इसे सेटिंग > कनेक्शन > बैन किए गए पीयर में पूर्ववत कर सकते हैं।",
-  "Add peers": "पियर जोड़ें",
+  "Add peers": "पीयर जोड़ें",
   "Priority of {name}": "{name} की प्राथमिकता",
   "Mixed": "मिश्रित",
   "Priority": "प्राथमिकता",

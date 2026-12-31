@@ -21,6 +21,9 @@
     <!-- iPhone Safari would otherwise turn numbers such as peer addresses into phone links in its
          own link color, which can be hard to read on the page. -->
     <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
+    <!-- Tells the browser that there is a light and a dark theme, so Safari's Adaptive Dark Mode leaves
+         the page's colors alone. A theme picked in Settings narrows it down (theme.ts). -->
+    <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fdfdfd" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#17181c" />
     <!-- The theme before the first paint. The app's script sets it too, but only after the page has
@@ -31,7 +34,7 @@
         var theme = localStorage.getItem('theme')
         var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.classList.toggle('dark', dark)
-        document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+        document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : theme === 'light' ? 'light only' : 'light dark'
       } catch (e) {}
     </script>
     <style>

@@ -1293,7 +1293,7 @@
   "New tag: {name}": "Yeni etiket: {name}",
   "1 peer": "1 kişi",
   "{count} peers": "{count} kişi",
-  "Add peers, as IP:port, one per line": "Eş ekleyin, IP:port olarak, her satıra bir tane",
+  "Add peers, as IP:port, one per line": "Kişi ekleyin, IP:port olarak, her satıra bir tane",
   "Move files to": "Dosyaları şuraya taşı",
   "Move": "Taşı",
   "Comment (changing it needs qBittorrent 5.2 or newer)": "Açıklama (değiştirmek için qBittorrent 5.2 veya daha yenisi gerekir)",

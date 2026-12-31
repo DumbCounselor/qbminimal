@@ -1166,7 +1166,7 @@
   "The speed graph fills in while the details stay open.": "O gráfico de velocidade vai sendo preenchido enquanto os detalhes estiverem abertos.",
   "{selected}/{total} selected": "{selected}/{total} selecionados",
   "{value} will be banned from every torrent, not only this one. You can undo this under Settings > Connection > Banned peers.": "{value} será banido de todos os torrents, não só deste. Pode anular em Definições > Ligação > Pares banidos.",
-  "Add peers": "Adicionar peers",
+  "Add peers": "Adicionar pares",
   "Priority of {name}": "Prioridade de {name}",
   "Mixed": "Mista",
   "Priority": "Prioridade",

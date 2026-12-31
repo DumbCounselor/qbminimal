@@ -196,8 +196,9 @@
   [dir='rtl'] :where(.tabular-nums:not(table), .tabular-nums:not(table) *) {
     unicode-bidi: plaintext;
   }
-  /* So do links and paths in fields: "/downloads" would show its slash at the other end. */
-  [dir='rtl'] :where(input, textarea, select),
+  /* So do links and paths in fields: "/downloads" would show its slash at the other end. Not on an
+     empty field itself: Firefox then doesn't draw its hint. */
+  [dir='rtl'] :where(input:not(:placeholder-shown), textarea:not(:placeholder-shown), select),
   [dir='rtl'] :where(input, textarea)::placeholder {
     unicode-bidi: plaintext;
   }

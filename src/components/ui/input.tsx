@@ -21,8 +21,9 @@ function setFieldValue(field: HTMLInputElement | HTMLTextAreaElement, value: str
 // where it lies over something of the same color.
 function InvalidNote({ message }: { message: string }) {
   const note = React.useRef<HTMLSpanElement>(null)
-  // Below the last field of a list that scrolls, it would start out of sight.
-  React.useEffect(() => note.current?.scrollIntoView?.({ block: "nearest" }), [])
+  // Below the last field of a list that scrolls, it would start out of sight. In braces, as new
+  // browsers return a promise from it, which React would take for the effect's clean-up and crash.
+  React.useEffect(() => { note.current?.scrollIntoView?.({ block: "nearest" }) }, [])
   return (
     <span ref={note} role="alert" className="absolute start-0 top-full z-20 mt-1.5 flex items-center gap-1 rounded-md bg-foreground px-2 py-1 text-xs text-background ring-2 ring-background">
       <CircleAlert className="size-3 shrink-0" aria-hidden />

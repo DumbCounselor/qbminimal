@@ -1293,7 +1293,7 @@
   "New tag: {name}": "Nový štítek: {name}",
   "1 peer": "1 peer",
   "{count} peers": "Peery: {count}",
-  "Add peers, as IP:port, one per line": "Přidat protějšky, jako IP:port, jeden na řádek",
+  "Add peers, as IP:port, one per line": "Přidat peery, jako IP:port, jeden na řádek",
   "Move files to": "Přesunout soubory do",
   "Move": "Přesunout",
   "Comment (changing it needs qBittorrent 5.2 or newer)": "Komentář (změna vyžaduje qBittorrent 5.2 nebo novější)",

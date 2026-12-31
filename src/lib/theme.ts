@@ -16,12 +16,15 @@ export function chosenTheme(): Theme {
 }
 
 // Marks the page .dark when it should be dark, and tells the browser which scheme its own parts
-// (scrollbars, form controls) should use.
+// (scrollbars, form controls) should use. Following the device, that's both: Safari's Adaptive Dark
+// Mode then knows the page has a dark theme of its own. "only" keeps it from darkening a light
+// theme that was picked on purpose.
+const SCHEMES: Record<Theme, string> = { system: 'light dark', light: 'light only', dark: 'dark' }
 export function applyTheme(theme: Theme = chosenTheme()) {
   const dark = theme === 'dark' || (theme === 'system' && darkQuery().matches)
   const changed = document.documentElement.classList.contains('dark') !== dark
   document.documentElement.classList.toggle('dark', dark)
-  document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+  document.documentElement.style.colorScheme = SCHEMES[theme]
   if (changed) repaintStatusBar()
 }
 

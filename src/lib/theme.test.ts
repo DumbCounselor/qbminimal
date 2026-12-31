@@ -21,7 +21,14 @@ describe('theme', () => {
     setTheme('light')
     expect(localStorage.getItem('theme')).toBe('light')
     expect(document.documentElement.classList.contains('dark')).toBe(false)
-    expect(document.documentElement.style.colorScheme).toBe('light')
+    expect(document.documentElement.style.colorScheme).toBe('light only')
+  })
+
+  it('tells the browser there are two themes, until one is picked', () => {
+    applyTheme()
+    expect(document.documentElement.style.colorScheme).toBe('light dark')
+    setTheme('dark')
+    expect(document.documentElement.style.colorScheme).toBe('dark')
   })
 
   describe('the strip behind the iPhone\'s clock', () => {
