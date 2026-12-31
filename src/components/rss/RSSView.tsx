@@ -2,7 +2,7 @@ import { AskToAddDialog } from '@/components/torrents/AskToAddDialog'
 import { useAddFound } from '@/components/torrents/useAddFound'
 import { useFoundSelection } from '@/components/torrents/useFoundSelection'
 import { foldCase } from '@/lib/collate'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { SectionNav } from '@/components/SectionNav'
 import { Check, CheckCheck, FolderPlus, Mail, Plus } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -26,7 +26,7 @@ import { RSSRules, type RuleDraft } from './RSSRules'
 import { withKeys } from '@/lib/shortcutKeys'
 import { EmptyNote } from '@/components/EmptyNote'
 import { t } from '@/i18n'
-import { allArticles, articleCopies, articleKey, articleSummary, folderSource, isInFolder, ruleTextFrom, sourceFolder } from '@/lib/rss'
+import { allArticles, articleCopies, articleKey, articleSummary, folderSource, isInFolder, ruleTextFrom, sourceFolder, withRead, type RSSData } from '@/lib/rss'
 import { RefreshButton } from '@/components/RefreshButton'
 import { BarButton } from '@/components/torrents/SelectionBar'
 import { cn } from '@/lib/utils'
@@ -74,16 +74,26 @@ export function RSSView() {
   const [opened, setOpened] = useRemembered('rss.opened', NOTHING_OPENED)
   const chooseFeed = (uid: string) => { setChosenFeed(uid); setOpened(NOTHING_OPENED) }
 
-  // Read state is a convenience, so a failure to save it isn't worth a message.
-  const saveRead = (work: Promise<unknown>[]) => void Promise.allSettled(work)
-      .then(outcomes => { if (outcomes.some(outcome => outcome.status === 'fulfilled')) void queryClient.invalidateQueries({ queryKey: ['rss'] }) })
+  // Shown read at once. Read state is a convenience, so a failure to save it isn't worth a message:
+  // the list, asked for again, has them unread then.
+  const saving = useRef(0)
+  const saveRead = async (isMeant: Parameters<typeof withRead>[1], send: () => Promise<unknown>[]) => {
+    saving.current++
+    // A list asked for before would have them unread.
+    await queryClient.cancelQueries({ queryKey: ['rss', 'feeds'] })
+    queryClient.setQueryData<RSSData>(['rss', 'feeds'], data => data && withRead(data, isMeant))
+    await Promise.allSettled(send())
+    // With another one still on its way, that one asks.
+    if (--saving.current === 0) void queryClient.invalidateQueries({ queryKey: ['rss'] })
+  }
 
-  const markAllRead = (path: string) => saveRead([qbitClient.markAsRead(path)])
+  const markAllRead = (path: string) => void saveRead((_article, feed) => feed.path === path || isInFolder(feed.path, path), () => [qbitClient.markAsRead(path)])
   // In every feed that has it.
   const markRead = (articles: RSSItem[]) => {
     const copies = articles.flatMap(article => articleCopies(feedsQuery.data, article)).filter(copy => !copy.isRead)
     const paths = new Map(feeds.map(f => [f.uid, f.path]))
-    if (copies.length) saveRead(copies.flatMap(copy => { const path = paths.get(copy.feedUID); return path === undefined ? [] : [qbitClient.markAsRead(path, copy.id)] }))
+    const meant = new Set(copies.map(articleKey))
+    if (copies.length) void saveRead(article => meant.has(articleKey(article)), () => copies.flatMap(copy => { const path = paths.get(copy.feedUID); return path === undefined ? [] : [qbitClient.markAsRead(path, copy.id)] }))
   }
   const openArticle = (article: RSSItem) => {
     if (article.isRead) return

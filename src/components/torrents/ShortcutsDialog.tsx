@@ -99,9 +99,9 @@ function ShortcutsList() {
               <div key={what + keys.join()} className="flex items-center justify-between gap-4">
                 <dt className="flex max-w-1/2 shrink-0 flex-wrap items-center gap-1">
                   {/* A slash between two ways to do the same. */}
-                  {keys.map((key, i) => (key === '/' ? <span key={i} className="text-muted-foreground">/</span> : <kbd key={i} className="whitespace-nowrap rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{key}</kbd>))}
+                  {keys.map((key, i) => (key === '/' ? <span key={i} className="text-muted-foreground">/</span> : <kbd key={i} className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{key}</kbd>))}
                 </dt>
-                <dd className="hyphens-auto text-end text-muted-foreground">{what}</dd>
+                <dd className="hyphens-auto wrap-anywhere text-end text-muted-foreground">{what}</dd>
               </div>
             ))}
           </dl>

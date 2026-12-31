@@ -569,7 +569,13 @@ class DemoClient implements ApiClient {
   async setUploadLimit() {}
   async setShareLimits(hashes: string[], limits: ShareLimits) { this.each(hashes, t => { t.limits = limits }) }
 
+  // The priorities chosen in Content, by torrent and file.
+  private readonly priorities = new Map<string, Map<number, number>>()
   async getTorrentFiles(hash: string): Promise<TorrentFile[]> {
+    const chosen = this.priorities.get(hash)
+    return this.filesOf(hash).map(file => ({ ...file, priority: chosen?.get(file.index) ?? file.priority }))
+  }
+  private filesOf(hash: string): TorrentFile[] {
     const t = this.find(hash)
     if (!t || lacksMetadata(t)) return []
     const many = manyFiles(t.name)
@@ -581,7 +587,9 @@ class DemoClient implements ApiClient {
     ]
   }
 
-  async setFilePriority() {}
+  async setFilePriority(hash: string, id: string, priority: number) {
+    this.priorities.set(hash, new Map([...(this.priorities.get(hash) ?? []), ...id.split('|').map((index): [number, number] => [Number(index), priority])]))
+  }
   async renameFile() {}
   async renameFolder() {}
 

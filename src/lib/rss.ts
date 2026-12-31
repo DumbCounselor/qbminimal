@@ -118,6 +118,18 @@ export function readRSSTree(tree: RawRSSTree): RSSData {
   }
 }
 
+// The same data with these articles read, as qBittorrent will have it.
+export function withRead(data: RSSData, isMeant: (article: RSSItem, feed: RSSFeed) => boolean): RSSData {
+  const articles = { ...data.articles }
+  const feeds = data.feeds.map(feed => {
+    const own = articles[feed.uid] ?? []
+    if (!own.some(article => !article.isRead && isMeant(article, feed))) return feed
+    articles[feed.uid] = own.map(article => (!article.isRead && isMeant(article, feed) ? { ...article, isRead: true } : article))
+    return { ...feed, unreadCount: articles[feed.uid].filter(article => !article.isRead).length }
+  })
+  return { ...data, feeds, articles }
+}
+
 // The same article can come from several feeds, each with its own ID for it, so it's told by its link too.
 const sameArticle = (article: RSSItem) => [article.id, article.torrentUrl || article.url, article.title].join('\n')
 

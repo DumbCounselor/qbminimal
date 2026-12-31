@@ -29,9 +29,13 @@ it('keeps the focus on a plugin while it is switched on or off', async () => {
   box.focus()
   await userEvent.keyboard(' ')
   await waitFor(() => expect(enable).toHaveBeenCalledOnce())
+  // Shown at once, and a second press undoes it.
+  expect(box).not.toBeChecked()
   await userEvent.keyboard(' ')
+  expect(box).toBeChecked()
   expect(enable).toHaveBeenCalledOnce()
   expect(box).toBeEnabled()
+  expect(box).toHaveFocus()
   answer()
 })
 

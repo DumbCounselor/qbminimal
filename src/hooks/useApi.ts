@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { keepPredictions, setPredictionCache } from '@/lib/predictedChanges'
-import { hashKey, notifyManager, useMutation, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
+import { hashKey, notifyManager, useMutation, useMutationState, useQuery, useQueryClient, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import { reportFailure, toast } from '@/hooks/use-toast'
 import { hasStatus, qbitClient, type LogLevels, type SearchPlugin } from '@/lib/api'
 import { compareText } from '@/lib/collate'
@@ -16,7 +16,7 @@ import { PIECE_DONE } from '@/lib/pieces'
 import { isErrored } from '@/lib/statusNotes'
 import { recordSpeeds, recordTorrentSpeeds } from '@/lib/speedHistory'
 import { allArticles, type RSSData } from '@/lib/rss'
-import type { RSSRule, Torrent, TorrentPeers } from '@/types'
+import type { RSSRule, Torrent, TorrentFile, TorrentPeers } from '@/types'
 import { t } from '@/i18n'
 
 // React Query hooks over the API client. Every query only runs once signed in, because the app
@@ -235,10 +235,16 @@ const perTorrent = <T>(hash: string, part: string, load: () => Promise<T>, refet
 // seconds, so that stops until the torrent is unfinished again, as during a recheck. For a while
 // after a change it goes on: qBittorrent answers a rename before the files have their new names.
 const AFTER_CHANGE = 30_000
-export const useTorrentFiles = (hash: string, finished: boolean) => useQuery({
-  ...perTorrent(hash, 'files', () => qbitClient.getTorrentFiles(hash)),
-  refetchInterval: (query) => (finished && Date.now() - lastChange > AFTER_CHANGE && query.state.data?.every(file => file.progress >= 1 || file.priority === 0) ? false : NORMAL),
-})
+export function useTorrentFiles(hash: string, finished: boolean) {
+  const { data: files, isLoading, isError } = useQuery({
+    ...perTorrent(hash, 'files', () => qbitClient.getTorrentFiles(hash)),
+    refetchInterval: (query) => (finished && Date.now() - lastChange > AFTER_CHANGE && query.state.data?.every(file => file.progress >= 1 || file.priority === 0) ? false : NORMAL),
+  })
+  // With the changes still on their way, so a tick shows at once and a second one undoes it.
+  const waiting = useMutationState({ filters: { mutationKey: filePriorityKey(hash), status: 'pending' }, select: mutation => mutation.state.variables as FilePriority })
+  const data = useMemo(() => files && waiting.reduce(withPriority, files), [files, waiting])
+  return { data, isLoading, isError }
+}
 export const useTorrentTrackers = (hash: string) => useQuery(perTorrent(hash, 'trackers', () => qbitClient.getTorrentTrackers(hash)))
 // Each refresh sends back the list it has, so only the peers that changed come again.
 const peersQuery = (client: QueryClient, hash: string) =>
@@ -300,13 +306,27 @@ export function useSessionPausedWarning() {
 export const useDeleteTorrents = () =>
   useServerChange(({ hashes, deleteFiles }: { hashes: string[]; deleteFiles?: boolean }) => qbitClient.deleteTorrents(hashes, deleteFiles), [['torrents']], t('Failed to delete'))
 
-export function useSetFilePriority() {
+// `ids` are the files' numbers.
+interface FilePriority { ids: number[]; priority: number }
+const filePriorityKey = (hash: string) => ['filePriority', hash]
+const withPriority = (files: TorrentFile[], { ids, priority }: FilePriority) => {
+  const changed = new Set(ids)
+  return files.map(file => (changed.has(file.index) ? { ...file, priority } : file))
+}
+export function useSetFilePriority(hash: string) {
   const queryClient = useQueryClient()
+  const queryKey = ['torrent', hash, 'files']
   return useMutation({
-    mutationFn: ({ hash, id, priority }: { hash: string; id: string; priority: number }) => qbitClient.setFilePriority(hash, id, priority),
-    onSuccess: (_result, { hash }) => {
+    mutationKey: filePriorityKey(hash),
+    // One after the other, so the last one made is the one that stays.
+    scope: { id: `filePriority ${hash}` },
+    mutationFn: ({ ids, priority }: FilePriority) => qbitClient.setFilePriority(hash, ids.join('|'), priority),
+    onSuccess: async (_result, change) => {
       lastChange = Date.now()
-      return queryClient.invalidateQueries({ queryKey: ['torrent', hash, 'files'] })
+      // A list asked for before the change would undo it on screen.
+      await queryClient.cancelQueries({ queryKey })
+      queryClient.setQueryData<TorrentFile[]>(queryKey, files => files && withPriority(files, change))
+      void queryClient.invalidateQueries({ queryKey })
     },
   })
 }

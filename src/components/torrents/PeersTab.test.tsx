@@ -63,3 +63,13 @@ it('sorts client versions by number, 4.9 before 4.10', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Client' }))
   expect(screen.getAllByText(/^Client\/4/).map(cell => cell.textContent)).toEqual(['Client/4.1', 'Client/4.9', 'Client/4.10'])
 })
+
+it('starts a number with the largest and a name from A, as Content and Trackers do', async () => {
+  render(<QueryClientProvider client={new QueryClient()}><PeersTab hash="h" /></QueryClientProvider>)
+  const progress = await screen.findByRole('button', { name: 'Progress' })
+  fireEvent.click(progress)
+  expect(progress.closest('th')).toHaveAttribute('aria-sort', 'descending')
+  const address = screen.getByRole('button', { name: 'IP address' })
+  fireEvent.click(address)
+  expect(address.closest('th')).toHaveAttribute('aria-sort', 'ascending')
+})

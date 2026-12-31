@@ -98,7 +98,7 @@ function RenameRow({ path, depth, onSave, onCancel }: { path: string; depth: num
 // a folder's row opens or closes it.
 export function TorrentContentTab({ hash, folder, finished = false }: { hash: string; folder?: string; finished?: boolean }) {
   const { data: files, isLoading, isError } = useTorrentFiles(hash, finished)
-  const setPriority = useSetFilePriority()
+  const setPriority = useSetFilePriority(hash)
   const action = useTorrentAction()
   const canServe = useApiFeature('fileDownload')
   const [renaming, setRenaming] = useState<string | null>(null)
@@ -126,7 +126,7 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
   const fullTree = useMemo(() => buildFileTree(incognito ? disguiseFiles(files ?? [], hash) : files ?? []), [files, incognito, hash])
 
   const prioritize = (indexes: number[], priority: number) =>
-    setPriority.mutateAsync({ hash, id: indexes.join('|'), priority }).catch((e) => reportFailure(t('Couldn\'t change which files download'), e))
+    setPriority.mutateAsync({ ids: indexes, priority }).catch((e) => reportFailure(t('Couldn\'t change which files download'), e))
   const priorityOf = useMemo(() => new Map((files ?? []).map(file => [file.index, file.priority])), [files])
   // Searched, then sorted inside each folder. While searching, the folders leading to a match open.
   const searching = search.trim() !== ''

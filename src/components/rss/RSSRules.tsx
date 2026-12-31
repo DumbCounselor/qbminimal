@@ -27,6 +27,7 @@ import { qbitClient } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { saveFile } from '@/lib/fileDownloads'
 import { selectClass } from '@/components/selectClass'
+import { useSwitches } from '@/hooks/useSwitches'
 import { t } from '@/i18n'
 
 const EMPTY_RULE: RSSRule = { enabled: true, mustContain: '', mustNotContain: '', useRegex: false, affectedFeeds: [], assignedCategory: '', savePath: '' }
@@ -90,10 +91,8 @@ export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | 
     update({ affectedFeeds: chosenFeeds ? others : [...others, ...known] })
   }
 
-  // The rule being switched on or off, shown that way while qBittorrent answers.
-  const [switching, setSwitching] = useState<{ name: string; on: boolean } | null>(null)
+  const switches = useSwitches()
   const switchRule = async (name: string, on: boolean) => {
-    setSwitching({ name, on })
     try {
       // As the rule is now: it may have added torrents or been changed elsewhere since.
       const now = (await qbitClient.getRSSRules())[name]
@@ -102,8 +101,6 @@ export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | 
       await queryClient.invalidateQueries({ queryKey: ['rss', 'rules'] })
     } catch (error) {
       reportFailure(t('Failed to save rule'), error)
-    } finally {
-      setSwitching(null)
     }
   }
   const importInput = useRef<HTMLInputElement>(null)
@@ -246,7 +243,7 @@ export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | 
       ) : (
         <ul className="list-lines">
         {shownRules.map(([name, rule]) => {
-          const on = switching?.name === name ? switching.on : rule.enabled
+          const on = switches.isOn(name, rule.enabled)
           return (
           <li key={name} className="flex items-center gap-2 px-2 py-2 hover:bg-muted/60">
               <div className="min-w-0 flex-1">
@@ -255,7 +252,7 @@ export function RSSRules({ draft = null, onDraftOpened }: { draft?: RuleDraft | 
                   {on ? t('On') : t('Off')}{rule.mustContain ? t(' · Must contain: {mustContain}', { mustContain: rule.mustContain }) : ''}
                 </p>
               </div>
-              <Switch aria-label={name} checked={on} disabled={!!switching} onCheckedChange={(next) => void switchRule(name, next)} />
+              <Switch aria-label={name} checked={on} onCheckedChange={(next) => switches.turn(name, next, () => switchRule(name, next))} />
               <RuleMenu name={name} rule={rule} existing={Object.keys(rules ?? {})} onDelete={() => { opening.current++; setRemoving(name); setRemoveOpen(true) }} onEdit={() => open({
                 name,
                 isNew: false,

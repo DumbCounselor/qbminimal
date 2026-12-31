@@ -158,3 +158,18 @@ it('takes Enter for a queue position past the end', async () => {
   act(() => field.form!.requestSubmit())
   await waitFor(() => expect(moveInQueue).toHaveBeenCalledTimes(1))
 })
+
+it('moves a torrent up once for every press, however quick', async () => {
+  const answers: (() => void)[] = []
+  const moveInQueue = vi.spyOn(qbitClient, 'moveInQueue').mockReset().mockImplementation(() => new Promise<undefined>(resolve => { answers.push(() => resolve(undefined)) }))
+  const success = vi.spyOn(toast, 'success').mockReset().mockReturnValue('')
+  const client = new QueryClient({ defaultOptions: { queries: { enabled: false } } })
+  render(<QueryClientProvider client={client}><TorrentActions torrent={{ ...torrent, priority: 5 }} /></QueryClientProvider>)
+  const up = screen.getByRole('button', { name: 'Move up' })
+  for (let i = 0; i < 3; i++) fireEvent.click(up)
+  for (let i = 1; i <= 3; i++) {
+    await waitFor(() => expect(moveInQueue).toHaveBeenCalledTimes(i))
+    await act(async () => answers[i - 1]())
+  }
+  await waitFor(() => expect(success).toHaveBeenCalledOnce())
+})

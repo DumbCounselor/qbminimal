@@ -161,7 +161,7 @@ export function PeersTab({ hash }: { hash: string }) {
     return list.sort((a, b) => (sort.descending ? -1 : 1) * comparePeers(sort.field, a, b))
   }, [peers, sort, search])
   const noSort = { field: '' as SortField, descending: false }
-  const sortBy = (field: SortField) => setPicked(nextSort(picked ?? noSort, field))
+  const sortBy = (field: SortField) => setPicked(nextSort(picked ?? noSort, field, field !== 'ip' && field !== 'port' && !TEXTS.has(field)))
 
   const status = (text: string) => <p className="py-6 text-center text-xs text-muted-foreground">{text}</p>
   const headCell = 'relative truncate px-2 py-1 text-start text-xs font-medium tracking-wide whitespace-nowrap text-muted-foreground uppercase'

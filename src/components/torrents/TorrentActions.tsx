@@ -1,5 +1,5 @@
 import { WorkIcon } from '@/components/WorkIcon'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { submitOnModEnter } from '@/lib/shortcutKeys'
 import { changeTags } from '@/lib/tagChanges'
 import { ArrowDown, ArrowDownToLine, ArrowLeftRight, ArrowUp, ArrowUpToLine, Check, FileCheck, List, FolderInput, Megaphone, Pause, Play, Trash2, Rocket, WandSparkles, Zap, type LucideIcon } from 'lucide-react'
@@ -97,9 +97,12 @@ function FieldForm({ id, label, value, onChange, onSave, type = 'text', placehol
   return (
     <form onSubmit={submit} className={cn('space-y-1', className)}>
       <Label htmlFor={id} className="text-xs text-muted-foreground">{label}</Label>
-      <div className="flex gap-2">
-        <Input id={id} type={type} min={type === 'number' ? 0 : undefined} value={value} placeholder={placeholder} disabled={!!off} title={off} onChange={(e) => onChange(e.target.value)} className="h-7 text-xs" />
-        {folder && <BrowseButton className="size-7" label={label} value={value} onPick={onChange} disabled={!!off} />}
+      <div className="flex flex-wrap gap-2">
+        {/* A folder needs room to be read, so on the narrowest phones Save goes to the next line. */}
+        <div className={cn('flex flex-1 gap-2', folder && 'min-w-44')}>
+          <Input id={id} type={type} min={type === 'number' ? 0 : undefined} value={value} placeholder={placeholder} disabled={!!off} title={off} onChange={(e) => onChange(e.target.value)} className="h-7 text-xs" />
+          {folder && <BrowseButton className="size-7" label={label} value={value} onPick={onChange} disabled={!!off} />}
+        </div>
         <Button type="submit" size="sm" variant="outline" className={SMALL} disabled={pending || !!off} title={off}><WorkIcon busy={saving} icon={SaveIcon} />{saveLabel ?? t('Save')}</Button>
       </div>
     </form>
@@ -161,6 +164,14 @@ export function TorrentActions({ torrent, onDelete }: { torrent: Torrent; onDele
   // `instead` may say something else than that it's done.
   const run = (work: () => Promise<unknown>, done: string, failed: string, after?: () => void, instead?: () => boolean, change = buttonAction) =>
     change.mutateAsync({ work, failed }).then(() => { if (!instead?.()) toast.success(done); after?.() }, () => undefined)
+
+  // Quick presses go out one after the other, so three of them move it by three. The last one says so.
+  const moves = useRef({ last: Promise.resolve(), left: 0 })
+  const move = (direction: QueueMove) => {
+    const queue = moves.current
+    queue.left++
+    queue.last = queue.last.then(() => run(() => qbitClient.moveInQueue(hashes, direction), t('Queue order changed'), t('Failed to change queue order'), undefined, () => queue.left > 1)).then(() => { queue.left-- })
+  }
 
   // Saves what a field holds, which follows the torrent again once that has been fetched anew.
   const saveField = (field: ReturnType<typeof useFollowedField<string>>, work: () => Promise<unknown>, done: string, failed: string) => {
@@ -283,7 +294,7 @@ export function TorrentActions({ torrent, onDelete }: { torrent: Torrent; onDele
             ['down', 'Move down', ArrowDown],
             ['bottom', 'Move to bottom', ArrowDownToLine],
           ] as [QueueMove, string, typeof ArrowUp][]).map(([direction, label, Icon]) => (
-            <Button key={direction} type="button" size="icon" variant="outline" className="size-7" aria-label={t(label)} title={queued ? t(label) : undefined} disabled={!queued} onClick={() => !action.isPending && run(() => qbitClient.moveInQueue(hashes, direction), t('Queue order changed'), t('Failed to change queue order'))}>
+            <Button key={direction} type="button" size="icon" variant="outline" className="size-7" aria-label={t(label)} title={queued ? t(label) : undefined} disabled={!queued} onClick={() => move(direction)}>
               <Icon className="size-4" />
             </Button>
           ))}

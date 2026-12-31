@@ -138,3 +138,31 @@ it('switches a rule off as it is now, not as the page read it', async () => {
   await userEvent.click(toggle)
   await waitFor(() => expect(setRule).toHaveBeenCalledWith('Shows', { enabled: false, mustContain: 'changed' }))
 })
+
+it('shows an article as read before qBittorrent answers, and as unread again when it refuses', async () => {
+  const article = (id: string) => ({ id, feedUID: 'f', title: `Item ${id}`, torrentUrl: `magnet:?${id}`, isRead: false })
+  feeds.mockReset().mockResolvedValue({ feeds: [{ uid: 'f', path: 'News', url: 'https://a.test/feed', title: 'News', unreadCount: 2, hasError: false }], folders: [], articles: { f: [article('1'), article('2')] } })
+  let refuse = () => {}
+  vi.spyOn(qbitClient, 'markAsRead').mockReset().mockReturnValue(new Promise((_resolve, reject) => { refuse = () => reject(new Error('refused')) }))
+  show(<RSSView />)
+  await userEvent.click(await screen.findByRole('button', { name: 'Actions for Item 1' }))
+  await userEvent.click(await screen.findByRole('menuitem', { name: 'Mark as read' }))
+  await waitFor(() => expect(screen.getByRole('option', { name: 'News (1)' })).toBeInTheDocument())
+  expect(screen.getAllByLabelText('Unread')).toHaveLength(1)
+  refuse()
+  await waitFor(() => expect(screen.getByRole('option', { name: 'News (2)' })).toBeInTheDocument())
+})
+
+it('switches a second rule while the first is still being saved', async () => {
+  rules.mockResolvedValue({ One: { enabled: true } as RSSRule, Two: { enabled: true } as RSSRule })
+  let answer = () => {}
+  setRule.mockReset().mockReturnValueOnce(new Promise<undefined>(resolve => { answer = () => resolve(undefined) })).mockResolvedValue(undefined)
+  show(<RSSRules />)
+  await userEvent.click(await screen.findByRole('switch', { name: 'One' }))
+  await waitFor(() => expect(setRule).toHaveBeenCalledOnce())
+  await userEvent.click(screen.getByRole('switch', { name: 'Two' }))
+  expect(screen.getByRole('switch', { name: 'Two' })).not.toBeChecked()
+  expect(screen.getByRole('switch', { name: 'Two' })).toHaveFocus()
+  answer()
+  await waitFor(() => expect(setRule.mock.calls.map(([name, rule]) => [name, rule.enabled])).toEqual([['One', false], ['Two', false]]))
+})

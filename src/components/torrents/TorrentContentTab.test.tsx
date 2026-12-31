@@ -72,3 +72,29 @@ it('shows a column once chosen, moves one from its title with Alt and an arrow, 
   fireEvent.click(await screen.findByRole('menuitem', { name: 'Reset columns' }))
   expect(titles()).toEqual(['name', 'progress', 'size', 'priority'])
 })
+
+it('shows a tick before qBittorrent answers, undoes it with a second, and takes a refused one back', async () => {
+  let priority = 1
+  const asked: (() => void)[] = []
+  vi.spyOn(qbitClient, 'getTorrentFiles').mockImplementation(async () => [{ index: 0, name: 'one.mkv', size: 1, progress: 0.5, priority }] as unknown as TorrentFile[])
+  const send = vi.spyOn(qbitClient, 'setFilePriority').mockImplementation((_hash, _id, value) => new Promise<void>(resolve => { asked.push(() => { priority = value; resolve() }) }))
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><TorrentContentTab hash="h" /></QueryClientProvider>)
+  const box = await screen.findByRole('checkbox', { name: 'Download one.mkv' })
+  fireEvent.click(box)
+  await waitFor(() => expect(box).not.toBeChecked())
+  fireEvent.click(box)
+  await waitFor(() => expect(box).toBeChecked())
+  // The second waits for the first, so it's the one that stays.
+  expect(send.mock.calls).toEqual([['h', '0', 0]])
+  await act(async () => asked[0]())
+  await waitFor(() => expect(send.mock.calls).toEqual([['h', '0', 0], ['h', '0', 1]]))
+  expect(box).toBeChecked()
+  await act(async () => asked[1]())
+  await waitFor(() => expect(priority).toBe(1))
+  expect(box).toBeChecked()
+
+  send.mockRejectedValue(new Error('refused'))
+  fireEvent.click(box)
+  await waitFor(() => expect(send).toHaveBeenCalledTimes(3))
+  await waitFor(() => expect(box).toBeChecked())
+})

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useSearchPluginAction, useSearchPlugins } from '@/hooks/useApi'
 import { toast } from '@/hooks/use-toast'
+import { useSwitches } from '@/hooks/useSwitches'
 import { qbitClient } from '@/lib/api'
 import { t } from '@/i18n'
 
@@ -24,6 +25,8 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
   // Also once it's closed: the page behind it says there are no plugins until the new one is listed.
   const { data: plugins, isLoading, isError } = useSearchPlugins(watching ? WATCH_INTERVAL_MS : false)
   const action = useSearchPluginAction()
+  const switching = useSearchPluginAction()
+  const switches = useSwitches()
   const [source, setSource] = useState('')
   const [working, setWorking] = useState<'install' | 'check' | null>(null)
 
@@ -84,12 +87,11 @@ export function SearchPluginsDialog({ open, onOpenChange }: { open: boolean; onO
                 <li key={plugin.name} className="flex items-center gap-2 py-2">
                   <Checkbox
                     aria-label={t('Enable {value}', { value: plugin.fullName || plugin.name })}
-                    checked={plugin.enabled}
-                    // Not greyed out meanwhile: the keyboard would lose its place.
-                    onCheckedChange={(checked) => !action.isPending && action.mutate({
+                    checked={switches.isOn(plugin.name, plugin.enabled)}
+                    onCheckedChange={(checked) => switches.turn(plugin.name, !!checked, () => switching.mutateAsync({
                       work: () => qbitClient.enableSearchPlugin([plugin.name], !!checked),
                       failed: t('Failed to change plugin'),
-                    })}
+                    }))}
                   />
                   <div className="min-w-0 flex-1">
                     <p className="break-words">{plugin.fullName || plugin.name}</p>
