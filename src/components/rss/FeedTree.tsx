@@ -65,8 +65,8 @@ export function FeedTree({ feeds, folders, selected, search = '', onSelect, onRe
           <span className="block truncate text-xs text-muted-foreground">{feed.url}</span>
           {(feed.isLoading || feed.hasError) && (
             <span className="block text-xs">
-              {feed.isLoading && <span className="text-muted-foreground">{t('Refreshing...')}</span>}
-              {feed.hasError && <span className="text-destructive">{t('Couldn\'t fetch')}</span>}
+              {/* A failed feed being fetched again is only that: the new answer decides. */}
+              {feed.isLoading ? <span className="text-muted-foreground">{t('Refreshing...')}</span> : <span className="text-destructive">{t('Couldn\'t fetch')}</span>}
             </span>
           )}
         </span>

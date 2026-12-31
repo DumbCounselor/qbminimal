@@ -154,8 +154,6 @@ export function SearchView() {
     // In the frame (wide screens) the page fills the window: the search field stays, only the
     // results scroll, and the sidebar beside them on its own. Phones scroll the whole page.
     <div className="flex flex-col gap-4 frame:h-full">
-      {/* The results put their filter, columns and view buttons here, as the torrent list does,
-          shown before a search too so the view can be picked first. */}
       {/* The results put their columns and view buttons here, as the torrent list does, shown before
           a search too so the view can be picked first. The sidebar button comes last. */}
       <PageHeader

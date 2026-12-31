@@ -278,7 +278,9 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
           <div data-columns style={style}>
             <ContextMenu>
             <ContextMenuTrigger asChild>
-            <div className="sticky top-0 z-10 grid border-b bg-card" style={{ gridTemplateColumns: grid }}>
+            <div role="table" aria-label={t('Columns')} className="sticky top-0 z-10 grid border-b bg-card" style={{ gridTemplateColumns: grid }}>
+              {/* Screen readers only read a title's sort order inside a table's row. */}
+              <div role="row" className="contents">
               {fields.map(field => (
                 <div key={field} {...titleProps(field)} role="columnheader" aria-sort={ariaSort(picked, field)} className={cn(CELL, 'relative flex items-center gap-2 py-1', titleCell, titleProps(field).className)}>
                   {/* Opens or closes every folder, before the Name title. */}
@@ -287,6 +289,7 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
                   {handle(field, labels[field])}
                 </div>
               ))}
+              </div>
             </div>
             </ContextMenuTrigger>
             <ColumnsContextMenu {...columnsMenu} />

@@ -64,6 +64,7 @@ export function GlobalSpeeds({ onOpen }: { onOpen: () => void }) {
     <Tooltip side="bottom" label={summary}>
     <button
       type="button"
+      translate="no"
       onClick={onOpen}
       aria-label={`${t('Current speeds')}: ↓ ${formatBytes(speeds.down)}/s, ↑ ${formatBytes(speeds.up)}/s${alternative ? `. ${t('Alternative speed limits are on')}` : ''}. ${t('Statistics')}`}
       className={cn(

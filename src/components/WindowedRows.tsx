@@ -84,7 +84,7 @@ export function WindowedRows<T>({ rows, render, className, role }: { rows: reado
     return known?.rows === chunks[i].length ? known.height : chunks[i].length * (view.row ?? ROW_HEIGHT)
   }
   return (
-    <div ref={box} role={role} className={className}>
+    <div ref={box} translate="no" role={role} className={className}>
       {chunks.map((chunk, i) => {
         const drawn = !windowed || (i >= view.from && i < view.to) || i === view.keep
         return drawn

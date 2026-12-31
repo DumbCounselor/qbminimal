@@ -32,7 +32,7 @@ function Fact({ icon, label, value, className }: { icon?: ReactNode; label: stri
       <div className="min-w-0">
         <p className="text-xs text-muted-foreground">{label}</p>
         {/* A long IPv6 address goes on below after a colon, not in the middle of a group. */}
-        <p className="text-sm wrap-break-word tabular-nums">{value.split(/(?<=:)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</p>
+        <p translate="no" className="text-sm wrap-break-word tabular-nums">{value.split(/(?<=:)/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>)}</p>
       </div>
     </div>
   )
@@ -138,8 +138,8 @@ function TransferTotals({ state }: { state: ServerState }) {
         {rows.filter(([, session, all]) => session !== '-' || all !== '-').map(([label, session, all]) => (
           <tr key={label} className="*:py-1.5">
             <th scope="row" className="text-start font-normal text-muted-foreground">{label}</th>
-            <td className="ps-4 text-end whitespace-nowrap tabular-nums">{session}</td>
-            <td className="ps-4 text-end whitespace-nowrap tabular-nums">{all}</td>
+            <td translate="no" className="ps-4 text-end whitespace-nowrap tabular-nums">{session}</td>
+            <td translate="no" className="ps-4 text-end whitespace-nowrap tabular-nums">{all}</td>
           </tr>
         ))}
       </tbody>
@@ -259,7 +259,7 @@ function Statistics() {
                     <div key={index} className="flex justify-between gap-4 py-1.5">
                       {/* A long name wraps; the value never does. */}
                       <dt className="min-w-0 wrap-break-word text-muted-foreground">{label}</dt>
-                      <dd className="shrink-0 text-end tabular-nums">{value}</dd>
+                      <dd translate="no" className="shrink-0 text-end tabular-nums">{value}</dd>
                     </div>
                   ))}
                 </dl>

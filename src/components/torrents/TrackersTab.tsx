@@ -279,7 +279,7 @@ export function TrackersTab({ hash }: { hash: string }) {
               </ContextMenuTrigger>
               <ColumnsContextMenu {...columnsMenu} />
               </ContextMenu>
-              <tbody>
+              <tbody translate="no">
                 {real.map(tracker => <TrackerRow key={tracker.url} hash={hash} tracker={tracker} fields={fields} bare={bare} {...edit(tracker.url)} />)}
               </tbody>
             </table>

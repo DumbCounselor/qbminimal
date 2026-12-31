@@ -3,7 +3,7 @@ import type { RSSFeed, RSSItem } from '@/types'
 
 export interface RawArticle {
   id: string
-  title: string
+  title?: string
   date?: string
   author?: string
   description?: string
@@ -78,7 +78,8 @@ export function flattenRSSTree(tree: RawRSSTree, parent = ''): FlatFeed[] {
       articles: articles.map(article => ({
         id: article.id,
         feedUID: node.uid,
-        title: article.title,
+        // qBittorrent leaves out what the feed's article doesn't have.
+        title: article.title ?? '',
         url: article.link || article.torrentURL || '',
         torrentUrl: article.torrentURL,
         author: article.author,

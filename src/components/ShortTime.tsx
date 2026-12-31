@@ -21,5 +21,5 @@ export function ShortTime({ seconds }: { seconds: number | undefined }) {
   const text = useSyncExternalStore(onMinute, () => formatShortTime(seconds))
   if (text === '-') return text
   // Its own direction, so "2 س" reads right in a cell that runs left to right.
-  return <time dir="auto" className="tabular-nums" dateTime={new Date(seconds! * 1000).toISOString()} title={formatDateTime(seconds)}>{text}</time>
+  return <time translate="no" dir="auto" className="tabular-nums" dateTime={new Date(seconds! * 1000).toISOString()} title={formatDateTime(seconds)}>{text}</time>
 }

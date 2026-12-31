@@ -206,7 +206,7 @@ export function PeersTab({ hash }: { hash: string }) {
                   </ContextMenuTrigger>
                   <ColumnsContextMenu {...columnsMenu} />
                   </ContextMenu>
-                  <tbody>
+                  <tbody translate="no">
                     {entries.map(([id, peer]) => (
                       <PeerRow key={id} id={id} peer={peer} fields={fields}>{banButton(id, peer)}</PeerRow>
                     ))}

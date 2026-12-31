@@ -387,10 +387,12 @@ export function TorrentTable({ torrents, layout, onLayoutChange, onResetSort, se
       {/* Compact: the rows lose most of their padding (about 25px instead of 37px, as qui's dense
           rows), so more fit in the same height. */}
       {/* A grid, whose rows can be selected: screen readers say so only there. */}
+      {/* translate="no", here and wherever something changes by itself: a browser translating the page puts its own
+          texts in place of these, which then never change again, so the speeds would stand still. */}
       <table role="grid" aria-label={t('Torrents')} aria-multiselectable className={cn('list-table table-fixed caption-bottom text-sm tabular-nums', compact && COMPACT_ROWS)} style={tableWidth}>
         {colgroup}
         {wrapBody(
-          <tbody data-taps={selected.size > 0 || undefined}>
+          <tbody translate="no" data-taps={selected.size > 0 || undefined}>
             {/* Space for the rows above and below those drawn, so the scrollbar is as for all of them. */}
             {rows.before > 0 && <tr aria-hidden style={{ height: rows.before }} />}
             {drawn.map((torrent, i) => (

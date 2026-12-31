@@ -389,7 +389,7 @@ export const SearchResults = memo(function SearchResults({ searchId, results, on
         <div ref={scroller} onScroll={titleScroll.follow} className="@container min-h-0 scroll-pb-3 overflow-auto overscroll-x-none rounded-b-xl">
           <table className={cn('list-table table-fixed text-sm tabular-nums', compact && COMPACT_ROWS)} style={{ width: `max(100%, ${total}px)` }}>
             {colgroup}
-            <tbody>
+            <tbody translate="no">
               {/* Space for the rows above and below those drawn, so the scrollbar is as for all of them. */}
               {rows.before > 0 && <tr aria-hidden style={{ height: rows.before }} />}
               {sorted.slice(rows.start, rows.end).map(result => (

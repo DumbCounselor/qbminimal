@@ -65,13 +65,13 @@ export function SpeedChart({ hash }: { hash?: string } = {}) {
           <span key={series.key} className="flex items-center gap-1.5">
             <span className={`size-2 rounded-full ${series.dot}`} aria-hidden />
             <span className="text-muted-foreground">{series.label}</span>
-            <span className="tabular-nums">{speed(latest[series.key])}</span>
+            <span translate="no" className="tabular-nums">{speed(latest[series.key])}</span>
           </span>
         ))}
         <span className="sr-only">{t('Highest in this period: {speed}.', { speed: speed(peak) })}</span>
       </figcaption>
 
-      <div className="flex gap-2 text-xs text-muted-foreground tabular-nums">
+      <div translate="no" className="flex gap-2 text-xs text-muted-foreground tabular-nums">
         <div className="flex flex-col justify-between py-0.5 text-end" aria-hidden>
           <span>{speed(top)}</span>
           <span>{speed(top / 2)}</span>

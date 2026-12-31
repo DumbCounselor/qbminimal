@@ -127,7 +127,7 @@ export function RSSView() {
   const needle = foldCase(articleSearch.trim())
   const { data: listed } = articlesQuery
   const articles = useMemo(() => (listed ?? []).filter(a => (!unreadOnly || !a.isRead || opened.has(articleKey(a)))
-    && (!needle || foldCase(a.title).includes(needle) || foldCase(articleSummary(a)).includes(needle))), [listed, needle, unreadOnly, opened])
+    && (!needle || foldCase(a.title || a.url || '').includes(needle) || foldCase(articleSummary(a)).includes(needle))), [listed, needle, unreadOnly, opened])
   // Each article once, as the list has them.
   const unreadIn = useMemo(() => {
     const { data } = feedsQuery

@@ -17,6 +17,11 @@ describe('flattenRSSTree', () => {
     expect(feeds).toEqual([['c', 'https://c.test/rss', 'Feed C'], ['b', 'Folder\\Nested', 'Nested'], ['a', 'Movies', 'Movies']])
   })
 
+  // The page works with every title, so one without stopped it from opening at all.
+  it('reads an article the feed gave no title', () => {
+    expect(flattenRSSTree({ F: { uid: 'f', url: 'https://f.test', articles: [{ id: '1', torrentURL: 'magnet:?x' }] } })[0].articles[0].title).toBe('')
+  })
+
   it('lists folders, including empty ones', () => {
     expect(listRSSFolders({ ...tree, Empty: {}, Folder: { Nested: tree.Folder.Nested, Inner: {} } })).toEqual(['Empty', 'Folder', 'Folder\\Inner'])
   })

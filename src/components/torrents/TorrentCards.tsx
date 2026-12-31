@@ -178,7 +178,7 @@ export function TorrentCards({ torrents, fields, selected, showCheckboxes, onTog
   const handlersFor = useRowHandlers(torrents, rowProps, onToggle)
   return <div className="max-sm:-mx-2">{wrapList(
     // A grid of one-cell rows for screen readers, which say what's selected only there.
-    <ul role="grid" aria-label={t('Torrents')} aria-multiselectable data-list-edge className="card-grid">
+    <ul translate="no" role="grid" aria-label={t('Torrents')} aria-multiselectable data-list-edge className="card-grid">
       {torrents.map(torrent => (
         <TorrentCard
           key={torrent.hash}

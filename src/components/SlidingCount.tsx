@@ -20,7 +20,7 @@ export function SlidingCount({ count }: { count: number }) {
     return () => clearTimeout(timer)
   }, [shown.change])
   // A new element for each change starts the slide over. The pointer goes to what's around it, which stays.
-  return <span key={shown.change} className={cn('pointer-events-none inline-block', shown.slide)}>{formatCount(count)}</span>
+  return <span key={shown.change} translate="no" className={cn('pointer-events-none inline-block', shown.slide)}>{formatCount(count)}</span>
 }
 
 // The same for a number inside a translated text, such as "3 new".

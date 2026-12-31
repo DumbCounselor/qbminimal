@@ -35,7 +35,7 @@ function Identity({ label, value, wide, full, empty, extra, mark }: { label: str
     <div {...mark} className={cn('min-w-0', (wide || full) && 'sm:col-span-2')}>
       <dt className="text-xs text-muted-foreground">{label}</dt>
       {/* The name wraps, so it's always whole, with the copy button beside its first line. */}
-      <dd className={cn('flex min-h-6 min-w-0 gap-1', wide ? 'items-start' : 'items-center')}>
+      <dd translate="no" className={cn('flex min-h-6 min-w-0 gap-1', wide ? 'items-start' : 'items-center')}>
         {value ? (
           <>
             <span className={cn('min-w-0', wide ? 'py-0.5 text-sm font-medium wrap-anywhere' : 'truncate font-mono text-xs')} dir={wide ? 'auto' : 'ltr'} title={value}>{wide ? breakable(value) : value}</span>
@@ -55,7 +55,7 @@ function Stat({ label, value, className, mark }: { label: string; value: Value; 
   return (
     <div {...mark} className="flex items-baseline justify-between gap-3 py-0.5 text-xs">
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className={cn('truncate text-end font-medium tabular-nums', className)} title={typeof value === 'string' ? value : undefined}>{value}</dd>
+      <dd translate="no" className={cn('truncate text-end font-medium tabular-nums', className)} title={typeof value === 'string' ? value : undefined}>{value}</dd>
     </div>
   )
 }
