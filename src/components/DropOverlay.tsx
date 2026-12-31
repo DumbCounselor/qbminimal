@@ -11,23 +11,22 @@ export function DropOverlay() {
   const [over, setOver] = useState(false)
 
   useEffect(() => {
-    // Entering and leaving fire for every element passed over, so they're counted.
-    let depth = 0
+    // Entering and leaving fire for every element passed over, the next one's entering first. So only
+    // leaving the last one entered leaves the page. Counting goes wrong when a row is removed meanwhile.
+    let last: EventTarget | null = null
     const enter = (event: DragEvent) => {
       if (!carriesFiles(event)) return
-      depth++
+      last = event.target
       setOver(true)
     }
     const leave = (event: DragEvent) => {
       if (!carriesFiles(event)) return
-      depth = Math.max(0, depth - 1)
-      if (depth === 0) setOver(false)
+      if (event.target === last) setOver(false)
     }
     const overPage = (event: DragEvent) => {
       if (carriesFiles(event)) event.preventDefault()
     }
     const drop = (event: DragEvent) => {
-      depth = 0
       setOver(false)
       // A drop zone of a page's own, like the Add page's, has dealt with it already.
       if (!carriesFiles(event) || event.defaultPrevented) return

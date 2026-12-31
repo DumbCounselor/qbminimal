@@ -26,7 +26,7 @@ import {
   type AddTorrentOptions,
 } from '@/lib/addTorrent'
 import { rememberPath } from '@/lib/recentPaths'
-import { hasIncoming, onIncoming, takeIncoming } from '@/lib/incoming'
+import { hasIncoming, isTorrentFile, onIncoming, takeIncoming } from '@/lib/incoming'
 import { holdsTorrent } from '@/lib/torrentFile'
 import { isIOS } from '@/lib/platform'
 import { submitOnModEnter } from '@/lib/shortcutKeys'
@@ -111,7 +111,7 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
   }), [])
 
   const addFiles = (list: FileList | null) => {
-    const torrents = Array.from(list ?? []).filter(file => file.name.toLowerCase().endsWith('.torrent'))
+    const torrents = Array.from(list ?? []).filter(isTorrentFile)
     if (list?.length && torrents.length < list.length) toast.error(t('Only .torrent files can be added'))
     setFiles(prev => withFiles(prev, torrents))
   }
@@ -135,6 +135,17 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
     e.preventDefault()
     setDragging(false)
     addFiles(e.dataTransfer.files)
+    dropLinks(e)
+  }
+
+  // A link dropped on the form gets a line of its own. The text field would put it where it's let go,
+  // in the middle of another link.
+  const dropLinks = (e: DragEvent) => {
+    const dropped = e.dataTransfer.getData('text/uri-list').split(/\r?\n/).filter(line => line && !line.startsWith('#'))
+    // A picture dragged from a page is a file with an address too.
+    if (!dropped.length || e.dataTransfer.files.length) return
+    e.preventDefault()
+    setLinks(now => [now.trimEnd(), ...dropped].filter(Boolean).join('\n'))
   }
 
   // The hashes of the .torrent files, to name the ones already in the list. Older versions can't tell.
@@ -230,6 +241,7 @@ function AddTorrentForm({ onAdded }: { onAdded?: () => void }) {
                   rows={3}
                   value={links}
                   onChange={(e) => setLinks(e.target.value)}
+                  onDrop={dropLinks}
                   onKeyDown={submitOnModEnter}
                   placeholder={t('magnet:?xt=...')}
                   className="pe-9 text-sm"
