@@ -129,6 +129,10 @@
   --color-ring: var(--ring);
 }
 
+/* Hyphens are for long words in languages that build them, not for "qBittor-rent's". */
+.hyphens-auto { hyphenate-limit-chars: 14; }
+.hyphens-auto:lang(en) { hyphens: manual; }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

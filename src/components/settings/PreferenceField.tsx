@@ -45,6 +45,9 @@ function TimeField({ id, def, minutes, getValue, onEdit, disabled }: { id: strin
   )
 }
 
+// About how wide a label is: a short one asks for no more room, so its drop-down stays beside it on phones.
+const labelWidth = (label: string) => Math.ceil([...label].reduce((sum, letter) => sum + (letter > '\u2e80' ? 0.875 : 0.45), 0) * 10) / 10
+
 export function PreferenceField({ def, value, getValue, onChange, onEdit, disabled, hasUnsavedChanges }: PreferenceFieldProps) {
   const id = `pref-${def.key}`
   const libtorrent = useBuildInfo().data?.libtorrent
@@ -167,7 +170,7 @@ export function PreferenceField({ def, value, getValue, onChange, onEdit, disabl
     return (
       <div className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 ${disabled ? 'opacity-60' : ''}`}>
         {/* Beside the two times there's room for their short label only as it is. */}
-        <div className={`min-w-0 space-y-0.5 hyphens-auto wrap-break-word ${def.until ? 'flex-auto' : 'flex-1 basis-40'}`}>
+        <div className={`min-w-0 space-y-0.5 hyphens-auto wrap-break-word ${def.until ? 'flex-auto' : 'flex-1 basis-40'}`} style={def.until || def.help ? undefined : { flexBasis: `min(10rem, ${labelWidth(def.label)}rem)` }}>
           {label}
           {help}
         </div>
