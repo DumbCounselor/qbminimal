@@ -37,9 +37,10 @@ A minimal, phone-friendly Web UI for [qBittorrent](https://www.qbittorrent.org/)
 - **Torrent details**: pieces, speed graph, files, trackers, peers and every per-torrent setting.
 - **Bulk actions** from the selection bar or a right-click, and **Delete later** once a torrent has seeded enough.
 - **Add torrents** from links or files, choosing which files to download first, and **create** them from files on the server.
-- **RSS** feeds and download rules, **search** with qBittorrent's plugins, **logs** and **statistics**.
-- **Every qBittorrent setting** your version has.
-- **Made for phones and desktops**, with light and dark themes, keyboard shortcuts (press `?`) and notifications.
+- **RSS** articles, feeds and download rules, **search** with qBittorrent's plugins, **logs** and **statistics**.
+- **Every qBittorrent setting** your version has, with a search to find it.
+- **Made for phones, tablets and desktops**, with light and dark themes and notifications.
+- **Works without a mouse**: press `?` for the keys.
 - **Accessible**: color-blind-safe colors, four text sizes and screen reader support.
 - **Incognito mode** hides torrent names for screenshots.
 - **Updates itself** with one click.
