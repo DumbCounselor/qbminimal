@@ -29,7 +29,7 @@ function Form({ onMenu }: { onMenu: () => void }) {
   )
 }
 
-it('goes through fields, past what is greyed out and a menu button, and leaves a typed-in number alone', () => {
+it('goes through fields, past what is greyed out and a menu button, and a number, which stays as it is', () => {
   // jsdom lays nothing out: one below the other, in their order.
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     return new DOMRect(0, [...document.querySelectorAll('input, button')].indexOf(this) * 40, 100, 30)
@@ -45,8 +45,10 @@ it('goes through fields, past what is greyed out and a menu button, and leaves a
   expect(onMenu).not.toHaveBeenCalled()
   press('ArrowUp')
   expect(press('ArrowUp')).toBe(port)
+  // Also after typing there, and without counting.
   press('5')
-  expect(press('ArrowDown')).toBe(port)
+  expect(press('ArrowDown')).toBe(more)
+  expect(port).toHaveValue(1)
   vi.restoreAllMocks()
 })
 

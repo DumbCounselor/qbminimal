@@ -78,8 +78,9 @@ export function useListShortcuts(keys: ListShortcuts) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.altKey || !LIST_KEYS.has(event.key) || !isListShortcut(event)) return
-      // A row has its own, and the details, tabs and handles use the arrows themselves.
-      if ((event.target as HTMLElement).closest?.('[data-hash], section[data-pane], [role="separator"], [role="tablist"], [role="radiogroup"]')) return
+      // A row has its own, and the details, tabs and handles use the arrows themselves. From the handle of the
+      // details on phones they go on through the list, with the details following.
+      if ((event.target as HTMLElement).closest?.('[data-hash], section[data-pane], [data-details-sheet] :not([data-sheet-handle]), [role="separator"], [role="tablist"], [role="radiogroup"]')) return
       move(event)
     }
     document.addEventListener('keydown', onKey)

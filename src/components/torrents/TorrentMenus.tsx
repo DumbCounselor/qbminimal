@@ -25,7 +25,7 @@ type Item = ComponentType<{ className?: string; title?: string; disabled?: boole
 interface MenuKit {
   Item: Item
   Separator: ComponentType
-  Label: ComponentType<{ className?: string; title?: string; children?: ReactNode }>
+  Label: ComponentType<{ className?: string; title?: string; dir?: string; children?: ReactNode }>
   Sub: ComponentType<{ children?: ReactNode }>
   SubTrigger: ComponentType<{ children?: ReactNode }>
   SubContent: ComponentType<{ children?: ReactNode }>
@@ -89,7 +89,7 @@ function MenuBody({ kit, torrents, groups, onDetails, detailsHash, onStart, onSt
   return (
     <>
       {/* The name takes the menu's width without setting it: the menu is as wide as its actions. */}
-      <Label className="w-0 min-w-full truncate" title={torrents.length === 1 ? torrents[0].name : undefined}>{countLabel(torrents)}</Label>
+      <Label className="w-0 min-w-full truncate rtl:text-right" dir={torrents.length === 1 ? 'auto' : undefined} title={torrents.length === 1 ? torrents[0].name : undefined}>{countLabel(torrents)}</Label>
       {torrents.length === 1 && (
         <Item title={keyTitle(t('Details'), t('Enter'))} onSelect={() => onDetails(torrents[0])} role="menuitemcheckbox" aria-checked={detailsHash === torrents[0].hash}>
           <Eye />{t('Details')}

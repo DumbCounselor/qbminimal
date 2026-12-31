@@ -263,12 +263,12 @@ export function TorrentContentTab({ hash, folder, finished = false }: { hash: st
   return (
     <div className="@container flex min-h-0 flex-1 flex-col pt-1">
       {/* The search, how many files there are and their size, and the sorting, on one row. */}
-      <div className="flex flex-wrap items-center gap-2 px-2 pb-1.5">
-        <SearchInput aria-label={t('Search')} placeholder={t('Search')} value={search} onValueChange={setSearch} className="max-w-40 min-w-0 flex-1 basis-24 sm:max-w-64" inputClassName="h-7 text-xs" />
+      <div className="flex items-center gap-2 px-2 pb-1.5">
+        <SearchInput aria-label={t('Search')} placeholder={t('Search')} value={search} onValueChange={setSearch} className="max-w-40 min-w-20 flex-1 basis-20 sm:max-w-64" inputClassName="h-7 text-xs" />
         <Button type="button" variant="ghost" size="icon" className="size-7 shrink-0" disabled={incognito || !all.length} aria-label={t('Rename files')} title={incognito ? t('Renaming is off in incognito mode') : t('Rename files')} onClick={() => setMultiRename(true)}>
           <Replace className="size-3.5" />
         </Button>
-        <span className="ms-auto shrink-0 text-xs text-muted-foreground tabular-nums">
+        <span className="ms-auto min-w-0 truncate text-xs text-muted-foreground tabular-nums">
           {files && (all.length === 1 ? t('1 file ({size})', { size: bytes(all) }) : t('{count} files ({size})', { count: all.length, size: bytes(all) }))}
         </span>
         <ColumnsMenu {...columnsMenu} small />

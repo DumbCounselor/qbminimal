@@ -5,8 +5,8 @@ import { CONTROLS, isShown, startOf } from './usePaneKeys'
 type Side = 'up' | 'down' | 'left' | 'right'
 const SIDES: Record<string, Side> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
 
-// Fields whose arrows do something themselves: count, move through a date or through suggestions.
-const OWN_ARROWS = 'input[type="number"], input[type="date"], input[type="range"], input[list], textarea'
+// Fields whose arrows do something themselves: move through a date or through suggestions.
+const OWN_ARROWS = 'input[type="date"], input[type="range"], input[list], textarea'
 const MENU_BUTTON = ':is(button[aria-haspopup="menu"], button[role="combobox"]):not([aria-expanded="true"])'
 
 // Whether a drop-down shows its list, which has the arrows then. Older browsers can't tell, and keep the
@@ -101,18 +101,23 @@ const currentRow = () => document.querySelector<HTMLElement>('main [data-hash][t
 function openMenuOf(target: HTMLElement) {
   delete document.documentElement.dataset.pointer
   const box = target.getBoundingClientRect()
-  return !target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: box.left + Math.min(24, box.width / 2), clientY: box.top + box.height / 2 }))
+  const inset = Math.min(24, box.width / 2)
+  // At its start, also of a row that is scrolled sideways.
+  const x = getComputedStyle(target).direction === 'rtl' ? Math.min(box.right, innerWidth) - inset : Math.max(box.left, 0) + inset
+  return !target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: x, clientY: box.top + box.height / 2 }))
 }
 
 // The arrows go through everything on a page and in a dialog: fields, buttons, rows. A list or tabs
 // with arrow keys of their own take them first. In a text they move the cursor, and leave it at its end or
-// start. A field reached this way is left with the next arrow too, so passing a number never changes it;
-// after any other key its own arrows work. A drop-down opens with Enter or Space, and its arrows always go on.
+// start. A field reached this way is left with the next arrow too, so passing a date never changes it;
+// after any other key its own arrows work. A drop-down opens with Enter or Space, and its arrows always go on, as
+// do up and down in a number.
 // Ctrl+Enter opens what a right-click there does, on every system. Shift+F10 does so too: Windows and
 // Linux browsers do that themselves.
 export function useArrowKeys() {
   useEffect(() => {
     let passing: EventTarget | null = null
+    let pressed = false
     const go = (event: KeyboardEvent, side: Side) => {
       const target = event.target as HTMLElement
       const layer = [...document.querySelectorAll('[role="dialog"]:not([data-keeps-swipes])')].at(-1)
@@ -133,6 +138,7 @@ export function useArrowKeys() {
     // Before a menu's button opens its menu with the arrows, which would stop the way through. Enter and
     // Space open it.
     const onFirst = (event: KeyboardEvent) => {
+      pressed = false
       if (!(event.key in SIDES)) passing = null
       // With nothing focused, as after a click beside the list, it's the list's current row.
       const target = event.target === document.body && !document.querySelector(LAYERS) ? currentRow() ?? document.body : event.target as HTMLElement
@@ -164,6 +170,7 @@ export function useArrowKeys() {
         // Also with nowhere to go, or the arrow would choose the next value.
         if (side) event.preventDefault()
       }
+      if ((side === 'up' || side === 'down') && target instanceof HTMLInputElement && target.type === 'number') event.preventDefault()
       if (!side || target.closest?.('[data-hash], [role="separator"], [role="slider"], [contenteditable="true"]')) return
       if (target.matches?.('[role="tabpanel"]')) {
         if (side !== 'up' || (isScroller(target) ? target : scrollerOf(target))?.scrollTop) return
@@ -178,7 +185,6 @@ export function useArrowKeys() {
       }
       go(event, side)
     }
-    let pressed = false
     const onPointer = () => { passing = null; pressed = true }
     const onRelease = () => { setTimeout(() => { pressed = false }) }
     // Shift+F10 or the menu key: the browser asks for the menu itself, and not every one tells of the key.
