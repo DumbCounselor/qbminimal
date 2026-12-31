@@ -618,17 +618,39 @@ class DemoClient implements ApiClient {
     // The message a tracker with a problem would send.
     const messages: Record<string, string> = { unregistered: 'Unregistered torrent', error: 'Tracker error', down: 'Connection timed out', warning: 'Slow down' }
     const msg = messages[torrent.trackerIssue ?? ''] ?? ''
-    return [
+    const trackers: TorrentTracker[] = [
       { url: '** [DHT] **', status: 2, tier: '', num_peers: dht, num_seeds: Math.round(dht * 0.7), num_leeches: dht - Math.round(dht * 0.7), num_downloaded: 0, msg: '' },
       { url, status: torrent.trackerIssue && torrent.trackerIssue !== 'warning' ? 4 : 2, tier: 0, num_peers: allSeeds + allLeeches, num_seeds: allSeeds, num_leeches: allLeeches, num_downloaded: ownNumber(torrent, 'downloads', 100, 5000), msg, next_announce: NOW + ownNumber(torrent, 'announce', 60, 1700), min_announce: NOW + 45 },
       // A made-up private one, to show how its key is hidden.
       ...(torrent.category === 'Movies' ? [{ url: 'https://private.example.org/0a1b2c3d4e5f60718293a4b5c6d7e8f9/announce', status: 2, tier: 1, num_peers: 9, num_seeds: 7, num_leeches: 2, num_downloaded: 64, msg: '', next_announce: NOW + 1320, min_announce: NOW + 240 }] : []),
     ]
+    return (this.trackerChanges.get(hash) ?? []).reduce((list, change) => change(list), trackers)
   }
 
-  async addTrackers() {}
-  async editTracker() {}
-  async removeTrackers() {}
+  // What was added, changed and removed in Trackers, by torrent, until a reload.
+  private readonly trackerChanges = new Map<string, ((trackers: TorrentTracker[]) => TorrentTracker[])[]>()
+  private changeTrackers(hash: string, change: (trackers: TorrentTracker[]) => TorrentTracker[]) {
+    this.trackerChanges.set(hash, [...(this.trackerChanges.get(hash) ?? []), change])
+  }
+  // One qBittorrent hasn't asked yet, so it knows no numbers.
+  private static newTracker(url: string, tier: TorrentTracker['tier']): TorrentTracker {
+    return { url, tier, status: 1, num_peers: -1, num_seeds: -1, num_leeches: -1, num_downloaded: -1, msg: '' }
+  }
+
+  async addTrackers(hash: string, urls: string) {
+    const added = [...new Set(urls.split('\n').map(url => url.trim()).filter(Boolean))]
+    // As in qBittorrent, one the torrent has already isn't added again.
+    this.changeTrackers(hash, trackers => {
+      const tier = Math.max(-1, ...trackers.map(tracker => Number(tracker.tier) || 0)) + 1
+      return [...trackers, ...added.filter(url => !trackers.some(tracker => tracker.url === url)).map(url => DemoClient.newTracker(url, tier))]
+    })
+  }
+  async editTracker(hash: string, url: string, newUrl: string) {
+    this.changeTrackers(hash, trackers => trackers.map(tracker => (tracker.url === url ? DemoClient.newTracker(newUrl, tracker.tier) : tracker)))
+  }
+  async removeTrackers(hash: string, urls: string[]) {
+    this.changeTrackers(hash, trackers => trackers.filter(tracker => !urls.includes(tracker.url)))
+  }
 
   async getTorrentPeers(hash: string): Promise<TorrentPeers> {
     const torrent = this.find(hash)

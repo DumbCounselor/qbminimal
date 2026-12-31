@@ -53,6 +53,22 @@ describe('what the demo keeps', () => {
     expect(await names()).toEqual(expect.arrayContaining([article.title, 'Some name']))
   })
 
+  it('keeps trackers added, changed and removed, for that torrent only', async () => {
+    const [one, other] = await demoClient.getTorrentsInfo()
+    const urls = async (hash: string) => (await demoClient.getTorrentTrackers(hash)).map(tracker => tracker.url).filter(url => !url.startsWith('**'))
+    const before = await urls(one.hash)
+    const others = await urls(other.hash)
+    const [a, b, c] = ['a', 'b', 'c'].map(name => `udp://${name}.example.org:1/announce`)
+    // An empty line, one twice, and one it has already.
+    await demoClient.addTrackers(one.hash, `${a}\n\n${b}\n${b}\n${before[0]}`)
+    expect(await urls(one.hash)).toEqual([...before, a, b])
+    await demoClient.editTracker(one.hash, a, c)
+    expect(await urls(one.hash)).toEqual([...before, c, b])
+    await demoClient.removeTrackers(one.hash, [c, b])
+    expect(await urls(one.hash)).toEqual(before)
+    expect(await urls(other.hash)).toEqual(others)
+  })
+
   it('lists a new tag until it is deleted', async () => {
     await demoClient.createTags(['brand new'])
     expect(await demoClient.getTags()).toContain('brand new')
